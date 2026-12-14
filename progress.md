@@ -21,7 +21,7 @@
 - **Marka:** Açık Kur'an kitabı formunda özel SVG favicon (`scripts/icons/icon.svg`); `sharp` ile üretilen 16/32/180/192/512 PNG türevleri, 512 maskable ikon ve 1200×630 OG görseli. Üretim `npm run icons:generate` ile tekrarlanabilir.
 - **Splash:** `useAppReady` en az 1,5 sn görünürlük, yazı tipleri için en fazla 2,2 sn bekleme ve 600 ms yumuşak kapanış uygular. Ortada animasyonlu açık Mushaf SVG'si, Arapça "وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا" ifadesi ve marka adı bulunur. `prefers-reduced-motion` desteği vardır.
 - **Tipografi:** Playfair Display (başlıklar), Manrope (arayüz), Amiri Quran (Arapça), Caveat ve Architects Daughter (defter) Google Fonts üzerinden yüklenir; çevrimdışı için Workbox önbelleğine alınır.
-- **Site adresi:** `https://mushafnotes.vercel.app` varsayılan kanonik adres olarak `site.config.json` içinde tutulur. `robots.txt` ve `sitemap.xml` bu dosyadan `npm run seo:generate` ile üretilir.
+- **Site adresi:** `https://defter.farukozdemir.com` kanonik adres olarak `site.config.json` içinde tutulur. `robots.txt` ve `sitemap.xml` bu dosyadan `npm run seo:generate` ile üretilir. Canonical/OG/JSON-LD (`index.html`), `public/auth.html` ve `public/llms*.txt` bağlantıları aynı adresi kullanır; PWA manifestinde `start_url` ve `scope` `/` değerindedir. Ortam değişkenleri için `.env.example` (`VITE_APP_URL`, `VITE_GOOGLE_CLIENT_ID`) eklenmiştir.
 - **SEO/GEO:** `robots.txt`, `sitemap.xml` (ana sayfa + `auth.html` + 114 sure rotası = 116 URL), `llms.txt`, `llms-full.txt`, herkese açık `auth.html` gizlilik/veri dokümanı, JSON-LD `WebSite` + `WebApplication` ve sayfa kaynağında görünür doğal Türkçe `<article>` metni. Gizli metin/anahtar kelime doldurma tekniği kullanılmaz.
 - **Vercel:** `vercel.json` uzantısız rotaları `/index.html` dosyasına yönlendirir; `sw.js` için yeniden doğrulama, temel güvenlik başlıkları ve manifest içerik tipi tanımlıdır.
 - **Yerel veri (Faz 2+):** Dexie.js 4 / IndexedDB veritabanı `mushafnotes`; `notes` (`&[page+line]` benzersiz), `bookmarks`, `readingProgress` (`key: 'last'`) ve `settings` tabloları. Notlar, yer imleri ve okuma geçmişi yalnızca cihazda tutulur.
@@ -50,6 +50,15 @@
 - [x] Faz 2: Sol katalog (Sureler/Cüzler/Sayfalar, arama, mobil çekmece, masaüstü daraltma)
 - [x] Faz 2: Alt sayfa kontrol çubuğu, klavye ok tuşları, URL senkronizasyonu, ayar ve okuma konumu kalıcılığı
 - [x] Faz 2: Ana sayfa giriş bağlantıları (`/oku`), PWA veri önbelleği ve dokümantasyon güncellemesi
+- [x] Ara görev: Canlı domain `https://defter.farukozdemir.com` güncellemesi (SEO/GEO dosyaları, meta/JSON-LD, `.env.example`)
+
+## Doğrulama (Ara Görev — Domain Güncellemesi)
+
+- `npm run seo:generate`: 116 URL'in tamamı `https://defter.farukozdemir.com` altında üretildi; `robots.txt` `Sitemap` satırı güncellendi.
+- `index.html` canonical, `og:url`, `og:image`, Twitter görseli ve JSON-LD `WebSite` / `WebApplication` adresleri güncellendi; JSON-LD geçerli olarak ayrıştırıldı.
+- `public/llms.txt`, `public/llms-full.txt` ve `public/auth.html` bağlantıları güncellendi; eski `mushafnotes.vercel.app` referansı kalmadı.
+- `npm run check` (oxlint + `tsc -b` + `vite build`): başarılı; üretilen `dist/manifest.webmanifest` içinde `start_url: "/"` ve `scope: "/"` doğrulandı.
+- `.env.example` (`VITE_APP_URL`, `VITE_GOOGLE_CLIENT_ID` şablonları) oluşturuldu.
 
 ## Doğrulama (Faz 2)
 
@@ -98,3 +107,13 @@ e386fee feat: add Quran data layer and Mushaf reader
 
 - **e386fee** — Dexie.js şeması, Kur'an veri üreticisi ve statik sayfa/sure parçaları, Mushaf ve kesintisiz akış okuyucuları, aranabilir katalog, süslemeler, sayfa/kaydırma kontrolleri, URL senkronizasyonu, PWA veri önbelleği, ana sayfa bağlantıları ve README güncellemesi.
 - Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
+
+### 2026-12-15 — Canlı domain güncellemesi (`defter.farukozdemir.com`)
+
+```text
+cdf5f6a chore: switch canonical domain to defter.farukozdemir.com
+80ad81c docs: record phase 2 progress and verification
+```
+
+- **cdf5f6a** — `site.config.json`, `index.html` (canonical, OG, Twitter, JSON-LD), `public/sitemap.xml`, `public/robots.txt`, `public/llms.txt`, `public/llms-full.txt`, `public/auth.html`, `.env.example` ve README adres güncellemeleri.
+- Bu ilerleme güncellemesi ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
