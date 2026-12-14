@@ -2,7 +2,7 @@
 
 Mushaf & Çalışma Defteri PWA — Kur'an-ı Kerim'i 604 sayfalık Mushaf düzeninde veya kesintisiz akışta okumak, Türkçe satır arası meali takip etmek ve ayet satırlarıyla hizalı çizgili deftere not almak için geliştirilen ücretsiz web uygulaması.
 
-> Durum: **Faz 4 tamamlandı** (Dexie şeması, Kur'an veri katmanı, Mushaf ve kesintisiz okuma modları, katalog, çizgili çalışma defteri, satır içi biçimlendirme, isimlendirilebilir yer imleri ve çevrimiçi tilavet takibi). Uygulama kabuğu Vite + React + TypeScript + Tailwind CSS v4 üzerinde çalışır.
+> Durum: **Faz 5 tamamlandı** (Dexie şeması, Kur'an veri katmanı, Mushaf ve kesintisiz okuma modları, katalog, çizgili çalışma defteri, satır içi biçimlendirme, isimlendirilebilir yer imleri, çevrimiçi tilavet takibi ve isteğe bağlı Google Drive yedeği). Uygulama kabuğu Vite + React + TypeScript + Tailwind CSS v4 üzerinde çalışır.
 
 ## Teknoloji
 
@@ -12,7 +12,7 @@ Mushaf & Çalışma Defteri PWA — Kur'an-ı Kerim'i 604 sayfalık Mushaf düze
 - Dexie.js / IndexedDB (notlar, yer imleri, okuma geçmişi, ayarlar)
 - Google Fonts: Playfair Display, Manrope, Amiri Quran, Caveat, Architects Daughter
 - Tilavet: EveryAyah ayet bazlı MP3 CDN'i (HTMLAudioElement), seçilebilir hafız tercihi IndexedDB'de
-- İlerleyen faz: Google Identity Services + Drive `appDataFolder` (Faz 5)
+- Bulut yedeği (isteğe bağlı): Google Identity Services (OAuth 2.0 token modeli) + Google Drive API `appDataFolder`; sunucu yoktur, yalnızca kullanıcının kendi Drive uygulama klasörüne JSON yedek yazılır
 
 ## Çalışma Defteri ve Yer İmleri
 
@@ -29,6 +29,16 @@ Mushaf & Çalışma Defteri PWA — Kur'an-ı Kerim'i 604 sayfalık Mushaf düze
 - Ayet bazlı EveryAyah MP3 kaynağı; oynat/duraklat, önceki/sonraki ayet, ilerleme çubuğu, oynatma hızı ve otomatik sonraki ayete geçiş
 - Çalan ayet Mushaf sayfasında ve kesintisiz akışta vurgulanır; "Takip" açıkken Mushaf sayfası ve akış konumu okunan ayete göre otomatik kayar
 - Ayet surah sonuna gelince bir sonraki sureye geçer; çevrimdışıyken panelde ve bildirimde internet gerektiği nazikçe bildirilir
+
+## Google Drive Yedeği (İsteğe Bağlı)
+
+- Yerel kullanım her zaman açıktır; Google ile giriş zorunlu değildir. Üst bardaki "Yedek" düğmesi yedek panelini açar.
+- Giriş yapan kullanıcının notları, yer imleri ve son okuma konumu (sayfa/sure/ayet) Google Drive hesabında yalnızca bu uygulamaya görünen `appDataFolder` içinde `mushafnotes-backup.json` dosyasına yedeklenir.
+- Notlarda ve yer imlerinde silme işlemleri tombstone kayıtlarıyla korunur; iki cihazdaki veriler son güncelleme zamanına göre birleştirilir, veri kaybı önlenir.
+- Not yazma, yer imi ekleme/silme ve okuma konumu değişiklikleri kısa bir gecikmeyle (debounce) otomatik olarak eşitlenir; panelden "Şimdi yedekle" ile elle de tetiklenebilir.
+- Başka bir cihazda veya yeniden girişte Drive'daki yedek indirilip yerel verilerle birleştirilir; açık bir sayfa/sure rotası yoksa uygulama doğrudan son kalınan sayfayı açar.
+- Google istemci kimliği `VITE_GOOGLE_CLIENT_ID` ortam değişkeni ile verilir (bkz. `.env.example`). Google Cloud Console'da OAuth 2.0 Web uygulaması oluşturup `https://defter.farukozdemir.com` ve yerel geliştirme adresini yetkili JavaScript kaynağı olarak ekleyin; yetkili yönlendirme adresi gerekmez. Değişken boşsa uygulama çalışmaya devam eder, panel yapılandırılmamış bilgisini gösterir.
+- Erişim belirteci yalnızca sekme oturumu boyunca `sessionStorage` içinde tutulur; çıkışta Google jetonu iptal edilir ve yerel veriler silinmez. Ayrıntılar için `public/auth.html` sayfasına bakın.
 
 ## Komutlar
 
@@ -70,9 +80,10 @@ scripts/
 site.config.json         Kanonik site adresi ve SEO sabitleri
 src/
   App.tsx                Tanıtım / okuyucu rota seçimi
-  db/database.ts         Dexie şeması (notes, bookmarks, readingProgress, settings)
+  db/database.ts         Dexie şeması (notes, bookmarks, readingProgress, settings, tombstones)
   hooks/                 Splash, okuyucu ayarları, sayfa notları ve yer imleri
   audio/                 Hafız listesi, EveryAyah ses motoru (useQuranAudio), oynatıcı paneli
+  cloud/                 Google OAuth, Drive appDataFolder yedeği, birleştirme motoru, yedek paneli
   lib/                   Kur'an veri yükleyici, Arapça yardımcıları, rota ayrıştırıcı
   notebook/              Çizgili defter, satır düzenleyici, biçimlendirme ayrıştırıcı, yer imi penceresi
   reader/                Mushaf sayfası, kesintisiz akış, katalog, süslemeler, sayfa kontrolleri

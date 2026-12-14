@@ -1,4 +1,16 @@
-import { BookOpen, Home, Languages, Menu, PanelLeft, ScrollText, Volume2 } from 'lucide-react'
+import {
+  BookOpen,
+  Cloud,
+  CloudOff,
+  Home,
+  Languages,
+  LoaderCircle,
+  Menu,
+  PanelLeft,
+  ScrollText,
+  Volume2,
+} from 'lucide-react'
+import type { CloudStatus } from '../cloud/syncEngine'
 import type { ReadingMode } from '../hooks/useReaderSettings'
 
 interface ReaderHeaderProps {
@@ -7,12 +19,17 @@ interface ReaderHeaderProps {
   catalogOpen: boolean
   audioOpen: boolean
   audioPlaying: boolean
+  cloudOpen: boolean
+  cloudConfigured: boolean
+  cloudSignedIn: boolean
+  cloudStatus: CloudStatus
   title: string
   subtitle: string
   onModeChange: (mode: ReadingMode) => void
   onToggleMeal: () => void
   onToggleCatalog: () => void
   onToggleAudio: () => void
+  onToggleCloud: () => void
 }
 
 export function ReaderHeader({
@@ -21,13 +38,19 @@ export function ReaderHeader({
   catalogOpen,
   audioOpen,
   audioPlaying,
+  cloudOpen,
+  cloudConfigured,
+  cloudSignedIn,
+  cloudStatus,
   title,
   subtitle,
   onModeChange,
   onToggleMeal,
   onToggleCatalog,
   onToggleAudio,
+  onToggleCloud,
 }: ReaderHeaderProps) {
+  const cloudBusy = cloudStatus === 'connecting' || cloudStatus === 'syncing'
   return (
     <header className="sticky top-0 z-40 border-b border-gold-400/25 bg-parchment-50/90 backdrop-blur-xl">
       <div className="flex h-[3.9rem] items-center justify-between gap-2 px-3 sm:px-5">
@@ -133,6 +156,35 @@ export function ReaderHeader({
               )}
             </span>
             <span className="hidden md:inline">Dinle</span>
+          </button>
+
+
+          <button
+            type="button"
+            onClick={onToggleCloud}
+            aria-expanded={cloudOpen}
+            aria-label={cloudOpen ? 'Bulut yedek panelini kapat' : 'Google Drive yedek panelini aç'}
+            className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-2.5 text-[0.7rem] font-bold transition sm:px-3 ${
+              cloudOpen || cloudSignedIn
+                ? 'border-emerald-deep/25 bg-emerald-soft/80 text-emerald-deep'
+                : 'border-emerald-deep/12 bg-cream/80 text-ink-500 hover:text-emerald-deep'
+            }`}
+            title={
+              !cloudConfigured
+                ? 'Google Drive yedeği (yapılandırılmamış)'
+                : cloudSignedIn
+                  ? 'Google Drive yedeği bağlı'
+                  : 'Google Drive ile yedekle'
+            }
+          >
+            {cloudBusy ? (
+              <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+            ) : cloudConfigured && cloudSignedIn ? (
+              <Cloud className="h-3.5 w-3.5" aria-hidden="true" />
+            ) : (
+              <CloudOff className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+            <span className="hidden xl:inline">Yedek</span>
           </button>
 
           <button

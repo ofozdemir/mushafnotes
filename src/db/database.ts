@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie'
+import { notifyLocalChange } from '../cloud/syncBus'
 
 export interface NoteRecord {
   id?: number
@@ -10,6 +11,7 @@ export interface NoteRecord {
 
 export interface BookmarkRecord {
   id?: number
+  uid?: string
   name: string
   page: number
   surah?: number
@@ -19,6 +21,7 @@ export interface BookmarkRecord {
 }
 
 export interface NewBookmark {
+  uid?: string
   name: string
   page: number
   surah?: number
@@ -39,11 +42,25 @@ export interface SettingRecord {
   value: unknown
 }
 
+export interface TombstoneRecord {
+  key: string
+  updatedAt: number
+}
+
+export function createUid(): string {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+}
+
+export const noteTombstoneKey = (page: number, line: number) => `note:${page}:${line}`
+export const bookmarkTombstoneKey = (uid: string) => `bookmark:${uid}`
+
 class MushafNotesDatabase extends Dexie {
   notes!: Table<NoteRecord, number>
   bookmarks!: Table<BookmarkRecord, number>
   readingProgress!: Table<ReadingProgressRecord, string>
   settings!: Table<SettingRecord, string>
+  tombstones!: Table<TombstoneRecord, string>
 
   constructor() {
     super('mushafnotes')
@@ -52,6 +69,13 @@ class MushafNotesDatabase extends Dexie {
       bookmarks: '++id, page, createdAt',
       readingProgress: 'key, page, updatedAt',
       settings: 'key',
+    })
+    this.version(2).stores({
+      notes: '++id, &[page+line], page, updatedAt',
+      bookmarks: '++id, page, createdAt',
+      readingProgress: 'key, page, updatedAt',
+      settings: 'key',
+      tombstones: '&key',
     })
   }
 }
@@ -67,6 +91,7 @@ export async function saveProgress(page: number, surah?: number, verseKey?: stri
       verseKey,
       updatedAt: Date.now(),
     })
+    notifyLocalChange()
   } catch {
     // IndexedDB kullanılamıyorsa okuma deneyimi kesilmez.
   }
@@ -91,8 +116,13 @@ export async function getNotesForPage(page: number): Promise<NoteRecord[]> {
 export async function saveNote(page: number, line: number, text: string) {
   try {
     const existing = await db.notes.where('[page+line]').equals([page, line]).first()
+    const tombstoneKey = noteTombstoneKey(page, line)
     if (!text.trim()) {
-      if (existing?.id !== undefined) await db.notes.delete(existing.id)
+      if (existing?.id !== undefined) {
+        await db.notes.delete(existing.id)
+        await db.tombstones.put({ key: tombstoneKey, updatedAt: Date.now() })
+        notifyLocalChange()
+      }
       return
     }
     const updatedAt = Date.now()
@@ -101,6 +131,8 @@ export async function saveNote(page: number, line: number, text: string) {
     } else {
       await db.notes.add({ page, line, text, updatedAt })
     }
+    await db.tombstones.delete(tombstoneKey)
+    notifyLocalChange()
   } catch {
     // Kayıt başarısız olsa da yazma deneyimi kesilmez.
   }
@@ -117,8 +149,9 @@ export async function listBookmarks(): Promise<BookmarkRecord[]> {
 
 export async function addBookmark(input: NewBookmark): Promise<BookmarkRecord | undefined> {
   try {
-    const record: BookmarkRecord = { ...input, createdAt: Date.now() }
+    const record: BookmarkRecord = { ...input, uid: input.uid ?? createUid(), createdAt: Date.now() }
     const id = await db.bookmarks.add(record)
+    notifyLocalChange()
     return { ...record, id }
   } catch {
     return undefined
@@ -127,8 +160,24 @@ export async function addBookmark(input: NewBookmark): Promise<BookmarkRecord | 
 
 export async function deleteBookmark(id: number) {
   try {
+    const existing = await db.bookmarks.get(id)
     await db.bookmarks.delete(id)
+    if (existing?.uid) {
+      await db.tombstones.put({
+        key: bookmarkTombstoneKey(existing.uid),
+        updatedAt: Date.now(),
+      })
+    }
+    notifyLocalChange()
   } catch {
     // Silme hatası kullanıcı deneyimini kesmez.
+  }
+}
+
+export async function listTombstones(): Promise<TombstoneRecord[]> {
+  try {
+    return await db.tombstones.toArray()
+  } catch {
+    return []
   }
 }

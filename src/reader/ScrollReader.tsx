@@ -13,7 +13,12 @@ interface ScrollReaderProps {
   playingVerseKey?: string
   followVerseKey?: string
   onBookmarkVerse?: (verse: Verse) => void
-  onPositionChange: (surah: number, page: number, verseKey: string) => void
+  onPositionChange: (
+    surah: number,
+    page: number,
+    verseKey: string,
+    userInitiated: boolean,
+  ) => void
 }
 
 export function ScrollReader({
@@ -160,7 +165,7 @@ export function ScrollReader({
     if (loaded.length === 0) return
     let frame = 0
 
-    const update = () => {
+    const update = (userInitiated: boolean) => {
       frame = 0
       const blocks = document.querySelectorAll<HTMLElement>('.verse-block[data-page]')
       let current: HTMLElement | null = null
@@ -173,15 +178,20 @@ export function ScrollReader({
       const page = Number(current.dataset.page)
       if (!key) return
       const [surah] = key.split(':').map(Number)
-      onPositionChange(surah, Number.isFinite(page) && page > 0 ? page : 1, key)
+      onPositionChange(
+        surah,
+        Number.isFinite(page) && page > 0 ? page : 1,
+        key,
+        userInitiated,
+      )
     }
 
     const onScroll = () => {
       if (frame) return
-      frame = window.requestAnimationFrame(update)
+      frame = window.requestAnimationFrame(() => update(true))
     }
 
-    update()
+    update(false)
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
       window.removeEventListener('scroll', onScroll)

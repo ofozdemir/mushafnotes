@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { subscribeSyncChanges } from '../cloud/syncBus'
 import {
   addBookmark,
   deleteBookmark,
@@ -19,6 +20,9 @@ export function useBookmarks() {
 
   useEffect(() => {
     void reload()
+    return subscribeSyncChanges((source) => {
+      if (source === 'remote') void reload()
+    })
   }, [reload])
 
   const add = useCallback(

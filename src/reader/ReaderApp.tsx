@@ -2,6 +2,9 @@ import { BookOpen, NotebookPen } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AudioPanel } from '../audio/AudioPanel'
 import { useQuranAudio } from '../audio/useQuranAudio'
+import { CloudPanel } from '../cloud/CloudPanel'
+import { subscribeSyncChanges } from '../cloud/syncBus'
+import { useCloudSync } from '../cloud/useCloudSync'
 import { getLastProgress, saveProgress, type BookmarkRecord } from '../db/database'
 import { useBookmarks } from '../hooks/useBookmarks'
 import { useReaderSettings, type ReadingMode } from '../hooks/useReaderSettings'
@@ -39,6 +42,8 @@ const clampPage = (value: number) => Math.min(PAGE_COUNT, Math.max(1, Math.round
 
 export function ReaderApp() {
   const { settings, updateSettings, loaded: settingsLoaded } = useReaderSettings()
+  const cloud = useCloudSync()
+  const [cloudOpen, setCloudOpen] = useState(false)
   const [meta, setMeta] = useState<QuranMeta | null>(null)
   const [metaError, setMetaError] = useState<string | null>(null)
   const [metaReload, setMetaReload] = useState(0)
@@ -70,6 +75,9 @@ export function ReaderApp() {
 
   const initialRouteRef = useRef(parseReaderRoute(window.location.pathname, window.location.search))
   const nextSessionRef = useRef(1)
+  const userNavigatedRef = useRef(false)
+  const progressDirtyRef = useRef(false)
+  const [progressSyncNonce, setProgressSyncNonce] = useState(0)
 
   const showToast = useCallback((message: string) => {
     setToast(message)
@@ -108,6 +116,7 @@ export function ReaderApp() {
     let cancelled = false
 
     const init = async () => {
+      progressDirtyRef.current = false
       const route = initialRouteRef.current ?? {}
       if (route.mode === 'mushaf') {
         setMode('mushaf')
@@ -153,14 +162,50 @@ export function ReaderApp() {
     }
   }, [initialized, meta, mode, currentPage, currentSurah])
 
-  // Son okunan yeri debounce ile kaydet.
+  // Kullanıcı kaynaklı konum değişimlerini debounce ile kaydet.
   useEffect(() => {
-    if (!initialized) return
+    if (!initialized || !progressDirtyRef.current) return
     const timer = window.setTimeout(() => {
+      progressDirtyRef.current = false
       void saveProgress(currentPage, currentSurah, currentVerseKey)
     }, 450)
     return () => window.clearTimeout(timer)
   }, [initialized, currentPage, currentSurah, currentVerseKey])
+
+  // Buluttan daha yeni bir okuma konumu geldiğinde uygula.
+  useEffect(() => {
+    return subscribeSyncChanges((source, detail) => {
+      if (source === 'remote' && detail?.progressUpdated) {
+        setProgressSyncNonce((value) => value + 1)
+      }
+    })
+  }, [])
+
+  useEffect(() => {
+    if (!progressSyncNonce || !initialized || !meta || userNavigatedRef.current) return
+    const route = initialRouteRef.current ?? {}
+    if (route.page !== undefined || route.surah !== undefined) return
+    let cancelled = false
+    void getLastProgress().then((last) => {
+      if (cancelled || !last || userNavigatedRef.current) return
+      const page = clampPage(last.page)
+      const surahFromPage = surahAtPage(meta, page)?.number
+      const surah =
+        last.surah && last.surah >= 1 && last.surah <= 114
+          ? last.surah
+          : (surahFromPage ?? 1)
+      progressDirtyRef.current = false
+      setCurrentPage(page)
+      setCurrentSurah(surah)
+      setCurrentVerseKey(last.verseKey)
+      if (mode === 'scroll') {
+        setScrollStart({ surah, verse: last.verseKey, session: nextSessionRef.current++ })
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [progressSyncNonce, initialized, meta, mode])
 
   // Mushaf sayfasını yükle.
   useEffect(() => {
@@ -196,6 +241,8 @@ export function ReaderApp() {
   const closeMobileCatalog = useCallback(() => setMobileCatalogOpen(false), [])
 
   const goToPage = useCallback((page: number) => {
+    userNavigatedRef.current = true
+    progressDirtyRef.current = true
     setCurrentPage(clampPage(page))
     setCurrentVerseKey(undefined)
     setMushafTarget(null)
@@ -302,6 +349,8 @@ export function ReaderApp() {
   )
 
   const goToSurah = useCallback((surah: number, verse?: string, page?: number) => {
+    userNavigatedRef.current = true
+    progressDirtyRef.current = true
     setCurrentSurah(surah)
     setCurrentVerseKey(verse)
     if (page) setCurrentPage(page)
@@ -339,6 +388,8 @@ export function ReaderApp() {
   const handleModeChange = useCallback(
     (nextMode: ReadingMode) => {
       if (nextMode === mode) return
+      userNavigatedRef.current = true
+      progressDirtyRef.current = true
       if (nextMode === 'scroll' && meta) {
         const surah = currentSurah ?? surahAtPage(meta, currentPage)?.number ?? 1
         setCurrentSurah(surah)
@@ -393,11 +444,18 @@ export function ReaderApp() {
     [mode, goToPage, goToSurah],
   )
 
-  const handlePositionChange = useCallback((surah: number, page: number, verseKey: string) => {
-    setCurrentSurah((previous) => (previous === surah ? previous : surah))
-    setCurrentPage((previous) => (previous === page ? previous : page))
-    setCurrentVerseKey((previous) => (previous === verseKey ? previous : verseKey))
-  }, [])
+  const handlePositionChange = useCallback(
+    (surah: number, page: number, verseKey: string, userInitiated: boolean) => {
+      if (userInitiated) {
+        userNavigatedRef.current = true
+        progressDirtyRef.current = true
+      }
+      setCurrentSurah((previous) => (previous === surah ? previous : surah))
+      setCurrentPage((previous) => (previous === page ? previous : page))
+      setCurrentVerseKey((previous) => (previous === verseKey ? previous : verseKey))
+    },
+    [],
+  )
 
   // Klavye ok tuşlarıyla sayfa çevirme.
   useEffect(() => {
@@ -416,9 +474,13 @@ export function ReaderApp() {
       }
       if (event.key === 'ArrowLeft') {
         event.preventDefault()
+        userNavigatedRef.current = true
+        progressDirtyRef.current = true
         setCurrentPage((page) => Math.min(PAGE_COUNT, page + 1))
       } else if (event.key === 'ArrowRight') {
         event.preventDefault()
+        userNavigatedRef.current = true
+        progressDirtyRef.current = true
         setCurrentPage((page) => Math.max(1, page - 1))
       }
     }
@@ -457,6 +519,8 @@ export function ReaderApp() {
 
   const handleToggleAudio = useCallback(() => setAudioOpen((open) => !open), [])
   const handleCloseAudio = useCallback(() => setAudioOpen(false), [])
+  const handleToggleCloud = useCallback(() => setCloudOpen((open) => !open), [])
+  const handleCloseCloud = useCallback(() => setCloudOpen(false), [])
 
   if (metaError) {
     return (
@@ -528,12 +592,17 @@ export function ReaderApp() {
         catalogOpen={isDesktop ? desktopCatalogOpen : mobileCatalogOpen}
         audioOpen={audioOpen}
         audioPlaying={audio.isPlaying}
+        cloudOpen={cloudOpen}
+        cloudConfigured={cloud.configured}
+        cloudSignedIn={cloud.signedIn}
+        cloudStatus={cloud.status}
         title={headerTitle}
         subtitle={headerSubtitle}
         onModeChange={handleModeChange}
         onToggleMeal={() => updateSettings({ showMeal: !settings.showMeal })}
         onToggleCatalog={handleToggleCatalog}
         onToggleAudio={handleToggleAudio}
+        onToggleCloud={handleToggleCloud}
       />
 
       {audioOpen && (
@@ -561,6 +630,21 @@ export function ReaderApp() {
           onPlaybackRateChange={audio.setPlaybackRate}
           onToggleFollow={audio.toggleFollow}
           onSeek={audio.seek}
+        />
+      )}
+
+      {cloudOpen && (
+        <CloudPanel
+          configured={cloud.configured}
+          signedIn={cloud.signedIn}
+          status={cloud.status}
+          user={cloud.user}
+          lastSyncedAt={cloud.lastSyncedAt}
+          error={cloud.error}
+          onClose={handleCloseCloud}
+          onSignIn={cloud.signIn}
+          onSignOut={cloud.signOut}
+          onSyncNow={cloud.syncNow}
         />
       )}
 

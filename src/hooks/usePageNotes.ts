@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { subscribeSyncChanges } from '../cloud/syncBus'
 import { getNotesForPage, saveNote } from '../db/database'
 
 interface PendingWrite {
@@ -58,6 +59,26 @@ export function usePageNotes(page: number) {
       })
     return () => {
       active = false
+    }
+  }, [page])
+
+  // Buluttan gelen not güncellemelerini yansıt; aktif yazım varsa bekle.
+  useEffect(() => {
+    let active = true
+    const unsubscribe = subscribeSyncChanges((source) => {
+      if (source !== 'remote' || pendingRef.current.size > 0) return
+      getNotesForPage(page)
+        .then((records) => {
+          if (!active) return
+          const map: Record<number, string> = {}
+          for (const record of records) map[record.line] = record.text
+          setNotes(map)
+        })
+        .catch(() => undefined)
+    })
+    return () => {
+      active = false
+      unsubscribe()
     }
   }, [page])
 
