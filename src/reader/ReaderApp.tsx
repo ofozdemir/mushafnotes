@@ -1,5 +1,7 @@
+import { BookOpen, NotebookPen } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { getLastProgress, saveProgress } from '../db/database'
+import { getLastProgress, saveProgress, type BookmarkRecord } from '../db/database'
+import { useBookmarks } from '../hooks/useBookmarks'
 import { useReaderSettings, type ReadingMode } from '../hooks/useReaderSettings'
 import {
   juzForPage,
@@ -11,8 +13,11 @@ import {
   type QuranMeta,
   type QuranPageData,
   type SurahMeta,
+  type Verse,
 } from '../lib/quran'
 import { parseReaderRoute } from '../lib/readerRoute'
+import { BookmarkDialog, type BookmarkDraft } from '../notebook/BookmarkDialog'
+import { NotebookPanel, type NotebookTarget } from '../notebook/NotebookPanel'
 import { CatalogSidebar } from './CatalogSidebar'
 import { MushafPage } from './MushafPage'
 import { ErrorBlock, LoadingBlock } from './Ornaments'
@@ -49,6 +54,14 @@ export function ReaderApp() {
   const [isDesktop, setIsDesktop] = useState(() => window.matchMedia('(min-width: 1024px)').matches)
   const [desktopCatalogOpen, setDesktopCatalogOpen] = useState(true)
   const [mobileCatalogOpen, setMobileCatalogOpen] = useState(false)
+  const [mobileView, setMobileView] = useState<'reader' | 'notebook'>('reader')
+
+  const { bookmarks, add: addBookmark, remove: deleteBookmark } = useBookmarks()
+  const [bookmarkDraft, setBookmarkDraft] = useState<BookmarkDraft | null>(null)
+  const [notebookTarget, setNotebookTarget] = useState<NotebookTarget | null>(null)
+  const [mushafTarget, setMushafTarget] = useState<{ page: number; verseKey: string } | null>(null)
+  const [highlightVerseKey, setHighlightVerseKey] = useState<string | undefined>(undefined)
+  const [toast, setToast] = useState<string | null>(null)
 
   const initialRouteRef = useRef(parseReaderRoute(window.location.pathname, window.location.search))
   const nextSessionRef = useRef(1)
@@ -166,8 +179,89 @@ export function ReaderApp() {
   const goToPage = useCallback((page: number) => {
     setCurrentPage(clampPage(page))
     setCurrentVerseKey(undefined)
+    setMushafTarget(null)
+    setHighlightVerseKey(undefined)
     setMobileCatalogOpen(false)
   }, [])
+
+  const showToast = useCallback((message: string) => {
+    setToast(message)
+  }, [])
+
+  useEffect(() => {
+    if (!toast) return
+    const timer = window.setTimeout(() => setToast(null), 2400)
+    return () => window.clearTimeout(timer)
+  }, [toast])
+
+  // Yer imiyle hedeflenen Mushaf ayetine kaydır ve vurgula.
+  useEffect(() => {
+    if (!mushafTarget || mode !== 'mushaf' || !pageData || pageData.p !== mushafTarget.page) return
+    let cancelled = false
+    const { verseKey } = mushafTarget
+    const timer = window.setTimeout(() => {
+      if (cancelled) return
+      const element = document.getElementById(`ayet-${verseKey.replace(':', '-')}`)
+      element?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      setHighlightVerseKey(verseKey)
+      setMushafTarget(null)
+    }, 160)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [mushafTarget, mode, pageData])
+
+  useEffect(() => {
+    if (!highlightVerseKey) return
+    const timer = window.setTimeout(() => setHighlightVerseKey(undefined), 3400)
+    return () => window.clearTimeout(timer)
+  }, [highlightVerseKey])
+
+  const handleBookmarkVerse = useCallback(
+    (verse: Verse) => {
+      setBookmarkDraft({
+        page: verse.p ?? currentPage,
+        surah: verse.s,
+        verseKey: verse.k,
+        defaultName: `${verse.s}:${verse.a} ayeti`,
+      })
+    },
+    [currentPage],
+  )
+
+  const handleBookmarkLine = useCallback((page: number, line: number) => {
+    setBookmarkDraft({
+      page,
+      line,
+      defaultName: `${page}. sayfa · Defter satırı ${line + 1}`,
+    })
+  }, [])
+
+  const handleSaveBookmark = useCallback(
+    async (name: string) => {
+      const draft = bookmarkDraft
+      if (!draft) return
+      setBookmarkDraft(null)
+      await addBookmark({
+        name,
+        page: draft.page,
+        surah: draft.surah,
+        verseKey: draft.verseKey,
+        line: draft.line,
+      })
+      showToast('Yer imi kaydedildi')
+    },
+    [bookmarkDraft, addBookmark, showToast],
+  )
+
+  const handleDeleteBookmark = useCallback(
+    (id: number) => {
+      void deleteBookmark(id)
+      showToast('Yer imi silindi')
+    },
+    [deleteBookmark, showToast],
+  )
 
   const goToSurah = useCallback((surah: number, verse?: string, page?: number) => {
     setCurrentSurah(surah)
@@ -176,6 +270,33 @@ export function ReaderApp() {
     setScrollStart({ surah, verse, session: nextSessionRef.current++ })
     setMobileCatalogOpen(false)
   }, [])
+
+  const handleOpenBookmark = useCallback(
+    (bookmark: BookmarkRecord) => {
+      setMobileCatalogOpen(false)
+      if (bookmark.line !== undefined) {
+        setNotebookTarget({ page: bookmark.page, line: bookmark.line, nonce: Date.now() })
+      }
+      if (mode === 'mushaf') {
+        setMobileView(bookmark.line !== undefined && !bookmark.verseKey ? 'notebook' : 'reader')
+        goToPage(bookmark.page)
+        if (bookmark.verseKey) {
+          setMushafTarget({ page: bookmark.page, verseKey: bookmark.verseKey })
+          setHighlightVerseKey(bookmark.verseKey)
+        }
+        return
+      }
+      const surah =
+        bookmark.surah ??
+        (bookmark.verseKey ? Number(bookmark.verseKey.split(':')[0]) : undefined) ??
+        (meta ? surahAtPage(meta, bookmark.page)?.number : undefined) ??
+        1
+      if (bookmark.line !== undefined && !bookmark.verseKey) setMobileView('notebook')
+      else setMobileView('reader')
+      goToSurah(surah, bookmark.verseKey, bookmark.page)
+    },
+    [mode, meta, goToPage, goToSurah],
+  )
 
   const handleModeChange = useCallback(
     (nextMode: ReadingMode) => {
@@ -333,9 +454,21 @@ export function ReaderApp() {
     meta,
     currentPage,
     currentSurah: activeSurahNumber,
+    bookmarks,
     onSelectSurah: handleSelectSurah,
     onSelectJuz: handleSelectJuz,
     onSelectPage: (page: number) => void handleSelectPage(page),
+    onOpenBookmark: handleOpenBookmark,
+    onDeleteBookmark: handleDeleteBookmark,
+  }
+
+  const notebookProps = {
+    page: currentPage,
+    surahName: activeSurah?.name,
+    font: settings.notebookFont,
+    onFontChange: (font: typeof settings.notebookFont) => updateSettings({ notebookFont: font }),
+    target: notebookTarget,
+    onBookmarkLine: handleBookmarkLine,
   }
 
   return (
@@ -381,50 +514,128 @@ export function ReaderApp() {
         )}
 
         <main className="flex min-h-[calc(100dvh-3.9rem)] min-w-0 flex-1 flex-col">
-          <div className="flex-1 py-4 sm:py-6">
-            {mode === 'mushaf' ? (
-              <div key={currentPage} className="mushaf-page-enter">
-                {pageError ? (
-                  <div className="mx-auto max-w-3xl px-5 py-10">
-                    <ErrorBlock
-                      message={pageError}
-                      onRetry={() => setPageReload((value) => value + 1)}
+          <div
+            className="sticky top-[3.9rem] z-30 flex h-11 shrink-0 items-center gap-1 border-b border-gold-400/20 bg-parchment-50/95 px-3 backdrop-blur-xl lg:hidden"
+            role="tablist"
+            aria-label="Görünüm seçimi"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mobileView === 'reader'}
+              onClick={() => setMobileView('reader')}
+              className={`inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-full text-xs font-bold transition ${
+                mobileView === 'reader'
+                  ? 'bg-emerald-deep text-cream shadow-sm'
+                  : 'text-ink-700 hover:bg-emerald-soft/60 hover:text-emerald-deep'
+              }`}
+            >
+              <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+              Mushaf
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mobileView === 'notebook'}
+              onClick={() => setMobileView('notebook')}
+              className={`inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-full text-xs font-bold transition ${
+                mobileView === 'notebook'
+                  ? 'bg-emerald-deep text-cream shadow-sm'
+                  : 'text-ink-700 hover:bg-emerald-soft/60 hover:text-emerald-deep'
+              }`}
+            >
+              <NotebookPen className="h-3.5 w-3.5" aria-hidden="true" />
+              Defter
+            </button>
+          </div>
+
+          <div
+            className={`${
+              !isDesktop && mobileView === 'notebook' ? 'hidden' : 'flex'
+            } min-h-0 flex-1 flex-col`}
+          >
+            <div className="flex-1 py-4 sm:py-6">
+              {mode === 'mushaf' ? (
+                <div key={currentPage} className="mushaf-page-enter">
+                  {pageError ? (
+                    <div className="mx-auto max-w-3xl px-5 py-10">
+                      <ErrorBlock
+                        message={pageError}
+                        onRetry={() => setPageReload((value) => value + 1)}
+                      />
+                    </div>
+                  ) : pageLoading || !pageData ? (
+                    <div className="mx-auto max-w-3xl px-5 py-10">
+                      <LoadingBlock label={`${currentPage}. sayfa yükleniyor…`} />
+                    </div>
+                  ) : (
+                    <MushafPage
+                      meta={meta}
+                      page={pageData}
+                      showMeal={settings.showMeal}
+                      activeVerseKey={highlightVerseKey}
+                      onBookmarkVerse={handleBookmarkVerse}
                     />
-                  </div>
-                ) : pageLoading || !pageData ? (
-                  <div className="mx-auto max-w-3xl px-5 py-10">
-                    <LoadingBlock label={`${currentPage}. sayfa yükleniyor…`} />
-                  </div>
-                ) : (
-                  <MushafPage meta={meta} page={pageData} showMeal={settings.showMeal} />
-                )}
-              </div>
-            ) : (
-              scrollStart && (
-                <ScrollReader
-                  key={`${scrollStart.surah}-${scrollStart.verse ?? ''}-${scrollStart.session}`}
-                  meta={meta}
-                  showMeal={settings.showMeal}
-                  startSurah={scrollStart.surah}
-                  targetVerse={scrollStart.verse}
-                  onPositionChange={handlePositionChange}
-                />
-              )
+                  )}
+                </div>
+              ) : (
+                scrollStart && (
+                  <ScrollReader
+                    key={`${scrollStart.surah}-${scrollStart.verse ?? ''}-${scrollStart.session}`}
+                    meta={meta}
+                    showMeal={settings.showMeal}
+                    startSurah={scrollStart.surah}
+                    targetVerse={scrollStart.verse}
+                    onBookmarkVerse={handleBookmarkVerse}
+                    onPositionChange={handlePositionChange}
+                  />
+                )
+              )}
+            </div>
+
+            {mode === 'mushaf' && !pageError && !pageLoading && pageData && (
+              <PageControls
+                page={currentPage}
+                pageCount={meta.pageCount}
+                juz={currentJuz.number}
+                surahName={activeSurah?.name}
+                onNext={() => goToPage(currentPage + 1)}
+                onPrevious={() => goToPage(currentPage - 1)}
+              />
             )}
           </div>
 
-          {mode === 'mushaf' && !pageError && !pageLoading && pageData && (
-            <PageControls
-              page={currentPage}
-              pageCount={meta.pageCount}
-              juz={currentJuz.number}
-              surahName={activeSurah?.name}
-              onNext={() => goToPage(currentPage + 1)}
-              onPrevious={() => goToPage(currentPage - 1)}
-            />
+          {!isDesktop && mobileView === 'notebook' && (
+            <div className="h-[calc(100dvh-6.65rem)] min-h-[26rem]">
+              <NotebookPanel {...notebookProps} />
+            </div>
           )}
         </main>
+
+        {isDesktop && (
+          <aside className="sticky top-[3.9rem] hidden h-[calc(100dvh-3.9rem)] w-[21rem] shrink-0 self-start border-l border-gold-400/25 lg:block xl:w-[23rem]">
+            <NotebookPanel {...notebookProps} />
+          </aside>
+        )}
       </div>
+
+      {bookmarkDraft && (
+        <BookmarkDialog
+          key={`${bookmarkDraft.page}-${bookmarkDraft.verseKey ?? ''}-${bookmarkDraft.line ?? ''}-${bookmarkDraft.defaultName}`}
+          draft={bookmarkDraft}
+          onSave={(name) => void handleSaveBookmark(name)}
+          onCancel={() => setBookmarkDraft(null)}
+        />
+      )}
+
+      {toast && (
+        <div
+          role="status"
+          className="fixed bottom-6 left-1/2 z-[80] -translate-x-1/2 rounded-full border border-gold-400/45 bg-emerald-deep px-4 py-2 text-xs font-bold text-cream shadow-xl"
+        >
+          {toast}
+        </div>
+      )}
     </div>
   )
 }

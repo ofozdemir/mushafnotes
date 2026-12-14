@@ -1,4 +1,4 @@
-import type { QuranMeta, QuranPageData } from '../lib/quran'
+import type { QuranMeta, QuranPageData, Verse } from '../lib/quran'
 import { hizbForPage, juzForPage } from '../lib/quran'
 import { HizbMark, JuzMark, JuzRose, SurahBanner } from './Ornaments'
 import { VerseView } from './VerseView'
@@ -8,9 +8,16 @@ interface MushafPageProps {
   page: QuranPageData
   showMeal: boolean
   activeVerseKey?: string
+  onBookmarkVerse?: (verse: Verse) => void
 }
 
-export function MushafPage({ meta, page, showMeal, activeVerseKey }: MushafPageProps) {
+export function MushafPage({
+  meta,
+  page,
+  showMeal,
+  activeVerseKey,
+  onBookmarkVerse,
+}: MushafPageProps) {
   const juz = juzForPage(meta, page.p)
   const hizb = hizbForPage(meta, page.p)
   const juzStartsHere = juz.firstPage === page.p
@@ -64,7 +71,12 @@ export function MushafPage({ meta, page, showMeal, activeVerseKey }: MushafPageP
                 )}
                 {startsJuz && <JuzMark number={verse.j} />}
                 {startsHizb && !startsJuz && <HizbMark number={verse.h} juz={verse.j} />}
-                <VerseView verse={verse} showMeal={showMeal} active={activeVerseKey === verse.k} />
+                <VerseView
+                  verse={verse}
+                  showMeal={showMeal}
+                  active={activeVerseKey === verse.k}
+                  onBookmark={onBookmarkVerse}
+                />
               </div>
             )
           })}

@@ -2,7 +2,7 @@
 
 Mushaf & Çalışma Defteri PWA — Kur'an-ı Kerim'i 604 sayfalık Mushaf düzeninde veya kesintisiz akışta okumak, Türkçe satır arası meali takip etmek ve ayet satırlarıyla hizalı çizgili deftere not almak için geliştirilen ücretsiz web uygulaması.
 
-> Durum: **Faz 2 tamamlandı** (Dexie şeması, Kur'an veri katmanı, Mushaf ve kesintisiz okuma modları, katalog). Uygulama kabuğu Vite + React + TypeScript + Tailwind CSS v4 üzerinde çalışır.
+> Durum: **Faz 3 tamamlandı** (Dexie şeması, Kur'an veri katmanı, Mushaf ve kesintisiz okuma modları, katalog, çizgili çalışma defteri, satır içi biçimlendirme ve isimlendirilebilir yer imleri). Uygulama kabuğu Vite + React + TypeScript + Tailwind CSS v4 üzerinde çalışır.
 
 ## Teknoloji
 
@@ -11,7 +11,16 @@ Mushaf & Çalışma Defteri PWA — Kur'an-ı Kerim'i 604 sayfalık Mushaf düze
 - `vite-plugin-pwa` (Workbox `generateSW`, otomatik güncelleme, çevrimdışı kabuk ve Kur'an veri parçaları önbelleği)
 - Dexie.js / IndexedDB (notlar, yer imleri, okuma geçmişi, ayarlar)
 - Google Fonts: Playfair Display, Manrope, Amiri Quran, Caveat, Architects Daughter
-- İlerleyen fazlar: çizgili defter ve yer imleri (Faz 3), çevrimiçi tilavet (Faz 4), Google Identity Services + Drive `appDataFolder` (Faz 5)
+- İlerleyen fazlar: çevrimiçi tilavet ve imleç takibi (Faz 4), Google Identity Services + Drive `appDataFolder` (Faz 5)
+
+## Çalışma Defteri ve Yer İmleri
+
+- Mushaf sayfasının yanında (masaüstünde yan yana, mobilde Mushaf/Defter sekmesiyle) satır bazlı çizgili defter
+- Satıra tıklayınca doğrudan düzenleme, Enter/ok tuşlarıyla satır geçişi, boş satırların otomatik yönetimi
+- Caveat ve Architects Daughter el yazısı fontları arasında geçiş; tercih IndexedDB'de saklanır
+- Satır içi biçimlendirme: `*kalın*`, `_italik_`, `~üstü çizili~`, `` `vurgu` ``, `==fosforlu==`; aktif satırda Ctrl/Cmd+B ve Ctrl/Cmd+I kısayolları, satırdan çıkınca biçimlenmiş görünüm
+- Yazımlar debounce ile IndexedDB'ye ham metin olarak kaydedilir
+- Ayetlere ve defter satırlarına özel ad verilerek eklenen yer imleri; katalogdaki "Yer İmi" sekmesinden tıklayınca ilgili sayfa/ayet/satır kaydırılıp vurgulanır
 
 ## Komutlar
 
@@ -54,8 +63,9 @@ site.config.json         Kanonik site adresi ve SEO sabitleri
 src/
   App.tsx                Tanıtım / okuyucu rota seçimi
   db/database.ts         Dexie şeması (notes, bookmarks, readingProgress, settings)
-  hooks/                 Splash ve okuyucu ayarları
+  hooks/                 Splash, okuyucu ayarları, sayfa notları ve yer imleri
   lib/                   Kur'an veri yükleyici, Arapça yardımcıları, rota ayrıştırıcı
+  notebook/              Çizgili defter, satır düzenleyici, biçimlendirme ayrıştırıcı, yer imi penceresi
   reader/                Mushaf sayfası, kesintisiz akış, katalog, süslemeler, sayfa kontrolleri
   data/features.ts
   components/            Splash, QuranBook, Header, Hero, HeroPreview, FeatureGrid, HowItWorks, About, Footer

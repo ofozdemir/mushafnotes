@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import type { QuranMeta, SurahData } from '../lib/quran'
+import type { QuranMeta, SurahData, Verse } from '../lib/quran'
 import { loadSurah } from '../lib/quran'
 import { ErrorBlock, HizbMark, JuzMark, LoadingBlock, SurahBanner } from './Ornaments'
 import { VerseView } from './VerseView'
@@ -10,6 +10,7 @@ interface ScrollReaderProps {
   startSurah: number
   targetVerse?: string
   activeVerseKey?: string
+  onBookmarkVerse?: (verse: Verse) => void
   onPositionChange: (surah: number, page: number, verseKey: string) => void
 }
 
@@ -19,6 +20,7 @@ export function ScrollReader({
   startSurah,
   targetVerse,
   activeVerseKey,
+  onBookmarkVerse,
   onPositionChange,
 }: ScrollReaderProps) {
   const [loaded, setLoaded] = useState<SurahData[]>([])
@@ -208,6 +210,7 @@ export function ScrollReader({
                   verse={verse}
                   showMeal={showMeal}
                   active={activeVerseKey === verse.k || highlightKey === verse.k}
+                  onBookmark={onBookmarkVerse}
                 />
               </div>
             )

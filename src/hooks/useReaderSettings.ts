@@ -2,15 +2,18 @@ import { useCallback, useEffect, useState } from 'react'
 import { db } from '../db/database'
 
 export type ReadingMode = 'mushaf' | 'scroll'
+export type NotebookFont = 'caveat' | 'architects'
 
 export interface ReaderSettings {
   readingMode: ReadingMode
   showMeal: boolean
+  notebookFont: NotebookFont
 }
 
 const DEFAULT_SETTINGS: ReaderSettings = {
   readingMode: 'mushaf',
   showMeal: true,
+  notebookFont: 'caveat',
 }
 
 const SETTINGS_KEY = 'reader'
@@ -21,6 +24,7 @@ function normalize(value: unknown): ReaderSettings {
   return {
     readingMode: candidate.readingMode === 'scroll' ? 'scroll' : 'mushaf',
     showMeal: candidate.showMeal !== false,
+    notebookFont: candidate.notebookFont === 'architects' ? 'architects' : 'caveat',
   }
 }
 

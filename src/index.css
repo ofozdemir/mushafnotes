@@ -339,6 +339,10 @@
   pointer-events: none;
 }
 
+.notebook-paper {
+  background: linear-gradient(180deg, #fffef9 0%, #fdf8ec 100%);
+}
+
 .notebook-lines {
   background-image:
     linear-gradient(
@@ -356,6 +360,55 @@
       rgba(49, 112, 150, 0.22) 31px,
       rgba(49, 112, 150, 0.22) 32px
     );
+}
+
+.notebook-input {
+  caret-color: var(--color-emerald-deep);
+}
+
+.notebook-paper strong {
+  font-weight: 700;
+}
+
+.notebook-paper em {
+  font-style: italic;
+}
+
+.notebook-paper del {
+  text-decoration-line: line-through;
+  opacity: 0.62;
+}
+
+.notebook-paper code {
+  border-radius: 0.3rem;
+  background: rgba(28, 106, 83, 0.14);
+  padding: 0 0.24em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.84em;
+  color: var(--color-emerald-deep);
+}
+
+.notebook-paper mark {
+  border-radius: 0.24rem;
+  background: rgba(253, 224, 71, 0.68);
+  color: inherit;
+  padding: 0 0.08em;
+}
+
+.notebook-line-flash {
+  animation: notebook-line-flash 3s ease-out both;
+}
+
+@keyframes notebook-line-flash {
+  0%,
+  35% {
+    background-color: rgba(220, 189, 120, 0.55);
+    box-shadow: inset 3px 0 0 rgba(15, 76, 58, 0.65);
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: inset 3px 0 0 transparent;
+  }
 }
 
 .notebook-caret {

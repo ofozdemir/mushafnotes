@@ -1,17 +1,21 @@
-import { BookOpen, FileText, Layers, Search, X } from 'lucide-react'
+import { BookOpen, Bookmark, FileText, Layers, Search, Trash2, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import type { BookmarkRecord } from '../db/database'
 import type { JuzMeta, QuranMeta, SurahMeta } from '../lib/quran'
 import { juzForPage, surahAtPage } from '../lib/quran'
 
-type CatalogTab = 'surahs' | 'juzs' | 'pages'
+type CatalogTab = 'surahs' | 'juzs' | 'pages' | 'bookmarks'
 
 interface CatalogSidebarProps {
   meta: QuranMeta
   currentPage: number
   currentSurah?: number
+  bookmarks: BookmarkRecord[]
   onSelectSurah: (surah: SurahMeta) => void
   onSelectJuz: (juz: JuzMeta) => void
   onSelectPage: (page: number) => void
+  onOpenBookmark: (bookmark: BookmarkRecord) => void
+  onDeleteBookmark: (id: number) => void
   onClose: () => void
 }
 
@@ -19,6 +23,7 @@ const tabs: Array<{ id: CatalogTab; label: string; icon: typeof BookOpen }> = [
   { id: 'surahs', label: 'Sureler', icon: BookOpen },
   { id: 'juzs', label: 'Cüzler', icon: Layers },
   { id: 'pages', label: 'Sayfalar', icon: FileText },
+  { id: 'bookmarks', label: 'Yer İmi', icon: Bookmark },
 ]
 
 function normalize(text: string) {
@@ -29,9 +34,12 @@ export function CatalogSidebar({
   meta,
   currentPage,
   currentSurah,
+  bookmarks,
   onSelectSurah,
   onSelectJuz,
   onSelectPage,
+  onOpenBookmark,
+  onDeleteBookmark,
   onClose,
 }: CatalogSidebarProps) {
   const [tab, setTab] = useState<CatalogTab>('surahs')
@@ -72,6 +80,15 @@ export function CatalogSidebar({
     return pages.filter((page) => String(page).includes(normalizedQuery))
   }, [meta, normalizedQuery])
 
+  const filteredBookmarks = useMemo(() => {
+    if (!normalizedQuery) return bookmarks
+    return bookmarks.filter((bookmark) =>
+      normalize(
+        `${bookmark.name} ${bookmark.page} ${bookmark.verseKey ?? ''} ${(bookmark.line ?? 0) + 1}`,
+      ).includes(normalizedQuery),
+    )
+  }, [bookmarks, normalizedQuery])
+
   return (
     <div className="flex h-full min-h-0 flex-col bg-cream/95">
       <div className="flex items-center justify-between gap-2 border-b border-gold-400/25 px-4 py-3">
@@ -106,13 +123,13 @@ export function CatalogSidebar({
                   setTab(item.id)
                   setQuery('')
                 }}
-                className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-2 py-1.5 text-xs font-bold transition ${
+                className={`inline-flex flex-1 items-center justify-center gap-1 rounded-full px-1 py-1.5 text-[0.68rem] font-bold transition ${
                   active
                     ? 'bg-emerald-deep text-cream shadow-sm'
                     : 'text-ink-700 hover:bg-emerald-soft/60 hover:text-emerald-deep'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                <Icon className="h-3 w-3 shrink-0" aria-hidden="true" />
                 {item.label}
               </button>
             )
@@ -131,7 +148,9 @@ export function CatalogSidebar({
                 ? 'Sure adı veya numarası ara…'
                 : tab === 'juzs'
                   ? 'Cüz numarası veya ayet ara…'
-                  : 'Sayfa numarası ara…'
+                  : tab === 'pages'
+                    ? 'Sayfa numarası ara…'
+                    : 'Yer imi adı veya sayfa ara…'
             }
             className="w-full bg-transparent text-sm text-ink-900 outline-none placeholder:text-ink-500/70"
           />
@@ -257,6 +276,76 @@ export function CatalogSidebar({
             </ul>
             {filteredPages.length === 0 && (
               <p className="px-3 py-6 text-center text-sm text-ink-500">Eşleşen sayfa bulunamadı.</p>
+            )}
+          </>
+        )}
+
+        {tab === 'bookmarks' && (
+          <>
+            {filteredBookmarks.length === 0 ? (
+              <div className="px-4 py-8 text-center">
+                <Bookmark className="mx-auto h-7 w-7 text-gold-400" aria-hidden="true" />
+                <p className="mt-2 text-sm font-semibold text-ink-700">
+                  {bookmarks.length === 0 ? 'Henüz yer imi yok.' : 'Eşleşen yer imi bulunamadı.'}
+                </p>
+                {bookmarks.length === 0 && (
+                  <p className="mt-1 text-xs leading-5 text-ink-500">
+                    Ayetlerin yanındaki veya defter satırlarındaki yer imi simgesiyle özel adlı
+                    yer imleri ekleyebilirsiniz.
+                  </p>
+                )}
+              </div>
+            ) : (
+              <ul className="space-y-1.5">
+                {filteredBookmarks.map((bookmark) => {
+                  const surah =
+                    bookmark.verseKey ? undefined : surahAtPage(meta, bookmark.page)
+                  return (
+                    <li key={bookmark.id}>
+                      <div
+                        className={`group flex items-start gap-2 rounded-xl border px-2.5 py-2 transition ${
+                          currentPage === bookmark.page
+                            ? 'border-emerald-deep/25 bg-emerald-soft/60'
+                            : 'border-gold-400/20 bg-parchment-50/70 hover:border-gold-400/55 hover:bg-cream'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => onOpenBookmark(bookmark)}
+                          className="min-w-0 flex-1 text-left"
+                        >
+                          <span className="flex items-center gap-1.5">
+                            <Bookmark
+                              className="h-3.5 w-3.5 shrink-0 text-gold-500"
+                              aria-hidden="true"
+                            />
+                            <span className="truncate text-sm font-bold text-ink-950">
+                              {bookmark.name}
+                            </span>
+                          </span>
+                          <span className="mt-0.5 block truncate text-[0.66rem] font-medium text-ink-500">
+                            {bookmark.page}. sayfa
+                            {surah ? ` · ${surah.name}` : ''}
+                            {bookmark.verseKey ? ` · Ayet ${bookmark.verseKey}` : ''}
+                            {bookmark.line !== undefined ? ` · Satır ${bookmark.line + 1}` : ''}
+                          </span>
+                        </button>
+                        {bookmark.id !== undefined && (
+                          <button
+                            type="button"
+                            onClick={() => onDeleteBookmark(bookmark.id!)}
+                            className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink-500 opacity-70 transition hover:bg-[#fdf3ef] hover:text-[#b85644] focus-visible:opacity-100"
+                            aria-label={`${bookmark.name} yer imini sil`}
+                            title="Yer imini sil"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
             )}
           </>
         )}
