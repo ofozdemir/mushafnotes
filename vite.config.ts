@@ -58,7 +58,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest,txt,xml}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest,txt,xml}', 'quran/meta.json'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [
           /^\/auth\.html$/,
@@ -83,6 +83,15 @@ export default defineConfig({
               cacheName: 'google-fonts-webfonts',
               cacheableResponse: { statuses: [0, 200] },
               expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 365 },
+            },
+          },
+          {
+            urlPattern: /\/quran\/(?:pages|surahs)\/.*\.json$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'quran-text-chunks',
+              cacheableResponse: { statuses: [0, 200] },
+              expiration: { maxEntries: 800, maxAgeSeconds: 60 * 60 * 24 * 365 },
             },
           },
         ],

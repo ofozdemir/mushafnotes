@@ -11,9 +11,11 @@
     "preview": "vite preview",
     "seo:generate": "node scripts/generate-seo.mjs",
     "icons:generate": "node scripts/generate-icons.mjs",
+    "quran:generate": "node scripts/generate-quran-data.mjs",
     "check": "npm run lint && npm run build"
   },
   "dependencies": {
+    "dexie": "^4.4.7",
     "lucide-react": "^1.91.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

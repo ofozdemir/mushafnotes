@@ -1,0 +1,257 @@
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import type { QuranMeta, SurahData } from '../lib/quran'
+import { loadSurah } from '../lib/quran'
+import { ErrorBlock, HizbMark, JuzMark, LoadingBlock, SurahBanner } from './Ornaments'
+import { VerseView } from './VerseView'
+
+interface ScrollReaderProps {
+  meta: QuranMeta
+  showMeal: boolean
+  startSurah: number
+  targetVerse?: string
+  activeVerseKey?: string
+  onPositionChange: (surah: number, page: number, verseKey: string) => void
+}
+
+export function ScrollReader({
+  meta,
+  showMeal,
+  startSurah,
+  targetVerse,
+  activeVerseKey,
+  onPositionChange,
+}: ScrollReaderProps) {
+  const [loaded, setLoaded] = useState<SurahData[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [reloadToken, setReloadToken] = useState(0)
+  const sentinelRef = useRef<HTMLDivElement | null>(null)
+  const loadingNextRef = useRef(false)
+  const initialScrollDoneRef = useRef(false)
+  const [highlightKey, setHighlightKey] = useState<string | null>(null)
+
+  // Başlangıç suresi değişince akışı sıfırla.
+  useEffect(() => {
+    let active = true
+    initialScrollDoneRef.current = false
+    loadingNextRef.current = false
+    setLoaded([])
+    setLoading(true)
+    setError(null)
+
+    loadSurah(startSurah)
+      .then((data) => {
+        if (!active) return
+        setLoaded([data])
+        setLoading(false)
+      })
+      .catch((err: unknown) => {
+        if (!active) return
+        setError(err instanceof Error ? err.message : 'Bilinmeyen hata')
+        setLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [startSurah, reloadToken])
+
+  const loadNext = useCallback(async () => {
+    if (loadingNextRef.current) return
+    const currentLast = loaded[loaded.length - 1]
+    if (!currentLast || currentLast.number >= 114) return
+
+    loadingNextRef.current = true
+    try {
+      const next = await loadSurah(currentLast.number + 1)
+      setLoaded((previous) => {
+        if (previous.some((item) => item.number === next.number)) return previous
+        return [...previous, next]
+      })
+    } catch {
+      // Sonraki sure yüklenemezse mevcut içerik görünmeye devam eder.
+    } finally {
+      loadingNextRef.current = false
+    }
+  }, [loaded])
+
+  // İlk sure yüklendiğinde hedef ayete veya sayfa başına konumlan.
+  useEffect(() => {
+    if (loading || loaded.length === 0 || initialScrollDoneRef.current) return
+    if (loaded[0].number !== startSurah) return
+    initialScrollDoneRef.current = true
+
+    if (targetVerse) {
+      const timer = window.setTimeout(() => {
+        const element = document.getElementById(`ayet-${targetVerse.replace(':', '-')}`)
+        if (element) {
+          element.scrollIntoView({ block: 'start', behavior: 'smooth' })
+          setHighlightKey(targetVerse)
+          window.setTimeout(() => setHighlightKey(null), 3200)
+        } else {
+          window.scrollTo({ top: 0, behavior: 'auto' })
+        }
+      }, 120)
+      return () => window.clearTimeout(timer)
+    }
+
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }, [loaded, loading, startSurah, targetVerse])
+
+  // Sonsuz akış: alt sensör görünür alana yaklaşınca sonraki sureyi yükle.
+  useEffect(() => {
+    const sentinel = sentinelRef.current
+    if (!sentinel || loaded.length === 0 || loaded[loaded.length - 1].number >= 114) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) void loadNext()
+      },
+      { rootMargin: '1400px 0px' },
+    )
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [loaded, loadNext])
+
+  // Görünürdeki ayete göre aktif sure/sayfa bildirimi.
+  useEffect(() => {
+    if (loaded.length === 0) return
+    let frame = 0
+
+    const update = () => {
+      frame = 0
+      const blocks = document.querySelectorAll<HTMLElement>('.verse-block[data-page]')
+      let current: HTMLElement | null = null
+      for (const block of blocks) {
+        if (block.getBoundingClientRect().top <= 170) current = block
+        else break
+      }
+      if (!current) return
+      const key = current.dataset.verseKey
+      const page = Number(current.dataset.page)
+      if (!key) return
+      const [surah] = key.split(':').map(Number)
+      onPositionChange(surah, Number.isFinite(page) && page > 0 ? page : 1, key)
+    }
+
+    const onScroll = () => {
+      if (frame) return
+      frame = window.requestAnimationFrame(update)
+    }
+
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      if (frame) window.cancelAnimationFrame(frame)
+    }
+  }, [loaded, onPositionChange])
+
+  const loadPrevious = async () => {
+    const first = loaded[0]
+    if (!first || first.number <= 1) return
+    try {
+      const previous = await loadSurah(first.number - 1)
+      const beforeHeight = document.documentElement.scrollHeight
+      const beforeScroll = window.scrollY
+      setLoaded((items) => {
+        if (items.some((item) => item.number === previous.number)) return items
+        return [previous, ...items]
+      })
+      window.requestAnimationFrame(() => {
+        const added = document.documentElement.scrollHeight - beforeHeight
+        window.scrollTo({ top: beforeScroll + added, behavior: 'auto' })
+      })
+    } catch {
+      // Önceki sure yüklenemezse mevcut akış korunur.
+    }
+  }
+
+  if (error) {
+    return (
+      <div className="mx-auto max-w-3xl px-5 py-12">
+        <ErrorBlock message={error} onRetry={() => setReloadToken((value) => value + 1)} />
+      </div>
+    )
+  }
+
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-3xl px-5 py-12">
+        <LoadingBlock label="Sure yükleniyor…" />
+      </div>
+    )
+  }
+
+  const blocks: ReactNode[] = loaded.map((surah, surahIndex) => {
+    const metaSurah = meta.surahs.find((item) => item.number === surah.number)
+    const previousSurahLast = surahIndex > 0 ? loaded[surahIndex - 1].verses.at(-1) : undefined
+
+    return (
+      <section
+        key={`surah-${surah.number}`}
+        data-surah={surah.number}
+        className="scroll-mt-24"
+        aria-label={`${surah.number}. sure: ${surah.name}`}
+      >
+        <SurahBanner surah={metaSurah ?? surah} showBasmala={surah.bismillahPre} />
+        <div className="space-y-1">
+          {surah.verses.map((verse, index) => {
+            const previousVerse = index > 0 ? surah.verses[index - 1] : previousSurahLast
+            const startsJuz = previousVerse !== undefined && previousVerse.j !== verse.j
+            const startsHizb = previousVerse !== undefined && previousVerse.h !== verse.h
+            return (
+              <div key={verse.k}>
+                {startsJuz && <JuzMark number={verse.j} />}
+                {startsHizb && !startsJuz && <HizbMark number={verse.h} juz={verse.j} />}
+                <VerseView
+                  verse={verse}
+                  showMeal={showMeal}
+                  active={activeVerseKey === verse.k || highlightKey === verse.k}
+                />
+              </div>
+            )
+          })}
+        </div>
+      </section>
+    )
+  })
+
+  const first = loaded[0]
+  const last = loaded[loaded.length - 1]
+
+  return (
+    <div className="relative mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pb-16 sm:px-6">
+      {first && first.number > 1 && (
+        <button
+          type="button"
+          onClick={() => void loadPrevious()}
+          className="mx-auto mt-2 rounded-full border border-gold-400/40 bg-cream/80 px-4 py-2 text-xs font-bold text-emerald-deep transition hover:border-gold-500 hover:bg-cream"
+        >
+          Önceki sureyi yükle ({first.number - 1})
+        </button>
+      )}
+
+      <div className="mushaf-page tezhip-frame relative rounded-[1.55rem] px-4 pb-7 pt-5 sm:px-8 sm:pb-9 sm:pt-7">
+        <span className="mushaf-page-corner mushaf-page-corner-tl" aria-hidden="true" />
+        <span className="mushaf-page-corner mushaf-page-corner-tr" aria-hidden="true" />
+        <span className="mushaf-page-corner mushaf-page-corner-bl" aria-hidden="true" />
+        <span className="mushaf-page-corner mushaf-page-corner-br" aria-hidden="true" />
+        {blocks}
+      </div>
+
+      <div ref={sentinelRef} className="flex justify-center py-6 text-xs font-semibold text-ink-500">
+        {last && last.number < 114 ? (
+          <span className="inline-flex items-center gap-2">
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-gold-400/35 border-t-emerald-deep" aria-hidden="true" />
+            Sonraki sure yükleniyor…
+          </span>
+        ) : (
+          <span className="rounded-full border border-gold-400/35 bg-cream/70 px-4 py-2">
+            Kur'an-ı Kerim'in sonuna ulaştınız.
+          </span>
+        )}
+      </div>
+    </div>
+  )
+}

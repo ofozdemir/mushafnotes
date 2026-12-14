@@ -1,4 +1,4 @@
-import { ArrowRight, LockKeyhole, ShieldCheck, Sparkles, WifiOff } from 'lucide-react'
+import { ArrowRight, BookOpen, LockKeyhole, ShieldCheck, Sparkles, WifiOff } from 'lucide-react'
 import { HeroPreview } from './HeroPreview'
 
 const trustItems = [
@@ -44,11 +44,18 @@ export function Hero() {
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a
-              href="#ozellikler"
+              href="/oku"
               className="inline-flex items-center gap-2 rounded-full bg-emerald-deep px-5 py-3 text-sm font-bold text-cream shadow-[0_18px_32px_-18px_rgba(15,76,58,0.9)] transition hover:-translate-y-0.5 hover:bg-emerald-mid"
             >
-              Özellikleri keşfet
+              <BookOpen className="h-4 w-4" aria-hidden="true" />
+              Mushaf'ı aç
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <a
+              href="#ozellikler"
+              className="inline-flex items-center gap-2 rounded-full border border-emerald-deep/15 bg-cream/80 px-5 py-3 text-sm font-bold text-emerald-deep transition hover:border-gold-400 hover:bg-cream"
+            >
+              Özellikleri keşfet
             </a>
             <a
               href="/auth.html"

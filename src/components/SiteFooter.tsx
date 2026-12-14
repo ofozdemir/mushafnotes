@@ -1,4 +1,5 @@
 const discoverLinks = [
+  { label: 'Mushaf\'ı Aç', href: '/oku' },
   { label: 'Özellikler', href: '#ozellikler' },
   { label: 'Nasıl Çalışır?', href: '#nasil-calisir' },
   { label: 'Hakkında', href: '#hakkinda' },

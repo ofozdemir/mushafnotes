@@ -8,6 +8,8 @@ const navItems = [
   { label: 'Gizlilik', href: '/auth.html' },
 ]
 
+const readerHref = '/oku'
+
 export function SiteHeader() {
   const [open, setOpen] = useState(false)
 
@@ -60,11 +62,11 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-2">
           <a
-            href="#onizleme"
+            href={readerHref}
             className="hidden items-center gap-2 rounded-full bg-emerald-deep px-4 py-2.5 text-sm font-bold text-cream shadow-[0_14px_28px_-16px_rgba(15,76,58,0.85)] transition hover:-translate-y-0.5 hover:bg-emerald-mid sm:inline-flex"
           >
             <BookOpen className="h-4 w-4" aria-hidden="true" />
-            Önizlemeyi gör
+            Mushaf'ı aç
           </a>
 
           <button
@@ -97,12 +99,12 @@ export function SiteHeader() {
               </a>
             ))}
             <a
-              href="#onizleme"
+              href={readerHref}
               onClick={() => setOpen(false)}
               className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-emerald-deep px-4 py-3 text-sm font-bold text-cream"
             >
               <BookOpen className="h-4 w-4" aria-hidden="true" />
-              Önizlemeyi gör
+              Mushaf'ı aç
             </a>
           </nav>
         </div>

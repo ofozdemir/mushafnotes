@@ -7,9 +7,12 @@ import { SiteFooter } from './components/SiteFooter'
 import { SiteHeader } from './components/SiteHeader'
 import { SplashScreen } from './components/SplashScreen'
 import { useAppReady } from './hooks/useAppReady'
+import { isReaderPath } from './lib/readerRoute'
+import { ReaderApp } from './reader/ReaderApp'
 
 export function App() {
   const { phase, showSplash } = useAppReady()
+  const isReader = isReaderPath(window.location.pathname, window.location.search)
 
   useEffect(() => {
     if (phase !== 'visible') return
@@ -21,6 +24,15 @@ export function App() {
       document.body.style.overflow = previousOverflow
     }
   }, [phase])
+
+  if (isReader) {
+    return (
+      <>
+        <ReaderApp />
+        {showSplash && <SplashScreen leaving={phase === 'leaving'} />}
+      </>
+    )
+  }
 
   return (
     <>

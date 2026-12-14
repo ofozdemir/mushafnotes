@@ -380,6 +380,185 @@
   }
 }
 
+/* ---------- Reader / Mushaf ---------- */
+.mushaf-page {
+  background:
+    radial-gradient(circle at 18% 8%, rgba(255, 255, 255, 0.85), transparent 42%),
+    radial-gradient(circle at 82% 96%, rgba(220, 189, 120, 0.16), transparent 38%),
+    linear-gradient(180deg, #fffdf8 0%, #fdf8ec 52%, #f8efdd 100%);
+  box-shadow:
+    0 30px 60px -32px rgba(19, 32, 27, 0.4),
+    0 2px 10px rgba(19, 32, 27, 0.06);
+  min-height: 62vh;
+}
+
+.mushaf-page-corner {
+  position: absolute;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-color: rgba(199, 159, 81, 0.65);
+  pointer-events: none;
+}
+
+.mushaf-page-corner-tl {
+  top: 0.55rem;
+  left: 0.55rem;
+  border-top: 1.5px solid;
+  border-left: 1.5px solid;
+  border-top-left-radius: 0.45rem;
+}
+
+.mushaf-page-corner-tr {
+  top: 0.55rem;
+  right: 0.55rem;
+  border-top: 1.5px solid;
+  border-right: 1.5px solid;
+  border-top-right-radius: 0.45rem;
+}
+
+.mushaf-page-corner-bl {
+  bottom: 0.55rem;
+  left: 0.55rem;
+  border-bottom: 1.5px solid;
+  border-left: 1.5px solid;
+  border-bottom-left-radius: 0.45rem;
+}
+
+.mushaf-page-corner-br {
+  bottom: 0.55rem;
+  right: 0.55rem;
+  border-bottom: 1.5px solid;
+  border-right: 1.5px solid;
+  border-bottom-right-radius: 0.45rem;
+}
+
+.mushaf-page-enter {
+  animation: page-enter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0.35;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ayah-rose {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.72em;
+  height: 1.72em;
+  margin-inline-start: 0.24em;
+  vertical-align: -0.4em;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 1px rgba(135, 98, 37, 0.18));
+}
+
+.surah-banner-frame {
+  position: relative;
+  padding: 1.15rem 1rem 1.1rem;
+  border: 1.5px solid rgba(199, 159, 81, 0.7);
+  border-radius: 1.05rem;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 253, 248, 0.95), transparent 60%),
+    linear-gradient(180deg, #fbf3e2 0%, #f5e8cf 52%, #f1dfbe 100%);
+  box-shadow:
+    inset 0 0 0 3px #fffdf8,
+    inset 0 0 0 4px rgba(199, 159, 81, 0.36),
+    0 10px 22px -20px rgba(19, 32, 27, 0.45);
+}
+
+.surah-banner-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0.42rem;
+  border: 1px solid rgba(199, 159, 81, 0.28);
+  border-radius: 0.78rem;
+  pointer-events: none;
+}
+
+.surah-banner-corner {
+  position: absolute;
+  width: 0.46rem;
+  height: 0.46rem;
+  background: #dcbd78;
+  border: 1px solid #fffdf8;
+  box-shadow: 0 0 0 1px rgba(199, 159, 81, 0.75);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.surah-banner-corner-tl {
+  top: -0.26rem;
+  left: 1.15rem;
+}
+
+.surah-banner-corner-tr {
+  top: -0.26rem;
+  right: 1.15rem;
+}
+
+.surah-banner-corner-bl {
+  bottom: -0.26rem;
+  left: 1.15rem;
+}
+
+.surah-banner-corner-br {
+  bottom: -0.26rem;
+  right: 1.15rem;
+}
+
+.surah-banner-rule {
+  width: 2.2rem;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(199, 159, 81, 0.85));
+}
+
+.surah-banner-rule:last-child {
+  background: linear-gradient(90deg, rgba(199, 159, 81, 0.85), transparent);
+}
+
+.surah-banner-rank {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #876225;
+}
+
+.juz-rose {
+  position: relative;
+  display: flex;
+  width: 3.5rem;
+  height: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 8px 14px rgba(19, 32, 27, 0.2));
+}
+
+.catalog-drawer {
+  animation: catalog-slide-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  background: #fffdf8;
+}
+
+@keyframes catalog-slide-in {
+  from {
+    transform: translateX(-18px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
 @media (max-width: 640px) {
   .splash-screen::before {
     inset: 0.65rem;
