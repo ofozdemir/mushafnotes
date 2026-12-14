@@ -9,7 +9,7 @@
 | --- | --- | --- |
 | Faz 1 | Kurulum, marka, Splash, PWA & SEO temeli | Tamamlandı |
 | Faz 2 | Kur'an veri katmanı & Mushaf görünümü | Tamamlandı |
-| Faz 3 | Çizgili defter & yer imleri | Bekliyor |
+| Faz 3 | Çizgili defter & yer imleri (3.1 biçimlendirme dahil) | Tamamlandı |
 | Faz 4 | Seslendirme & imleç takibi | Bekliyor |
 | Faz 5 | Google Auth & Drive senkronizasyonu | Bekliyor |
 
@@ -32,6 +32,9 @@
 - **Mushaf görünümü:** 604 sayfalık Mushaf bölünmesine göre kağıt dokulu tezhip çerçeveli sayfa, süslü sure banner'ı (besmele dahil), Arapça-Indic rakamlı gül ayet durakları, cüz/hizb geçiş işaretleri ve kenarda cüz gülü; her ayetin altında açılıp kapanabilen sağa hizalı Türkçe meal.
 - **Kesintisiz akış:** Seçilen sureden başlayıp 114. sureye kadar sonsuz kaydırma (IntersectionObserver ile sonraki sure önceden yüklenir, önceki sure isteğe bağlı eklenir); görünür ayete göre aktif sure/sayfa ve okuma konumu güncellenir, hedef ayete yumuşak kaydırma + vurgulama yapılır.
 - **Ayarlar & konum:** `settings` tablosunda `reader` kaydı olarak okuma modu ve meal görünürlüğü; `readingProgress` tablosunda son sayfa/sure/ayet debounce ile kaydedilir, `/oku` açılışında geri yüklenir.
+- **Çizgili defter (Faz 3):** Masaüstünde okuyucunun sağında yapışkan yan panel (`21rem`, geniş ekranda `23rem`), mobilde `Mushaf` / `Defter` sekmesi. Her satır sabit `32px` yükseklikte tek satırlık input olarak düzenlenir; tıklanan satıra doğrudan odaklanır, Enter/ok tuşlarıyla satır geçişi yapılır, boş satırlar yalnızca dolu satırlar kaydedilerek otomatik yönetilir. Her satır için `450 ms` debounce + blur'da anlık kayıt (`saveNote`, `&[page+line]` benzersiz kaydı günceller, boşalan satırı siler); sayfa değişiminde bekleyen yazımlar `usePageNotes` tarafından boşaltılır. El yazısı fontu (`caveat` / `architects`) `settings.reader.notebookFont` içinde saklanır.
+- **Satır içi biçimlendirme (Faz 3.1):** `src/notebook/formatting.ts` sözdizimini (`*kalın*`, `_italik_`, `~üstü çizili~`, `` `vurgu` ``, `==fosforlu==`) güvenli token'lara ayrıştırır; `RichText` React düğümleri üretir (`dangerouslySetInnerHTML` yok). Aktif satır ham metni input içinde gösterir; Ctrl/Cmd+B ve Ctrl/Cmd+I seçimi `toggleWrap` ile sarar/kaldırır. Blur sonrası biçimlenmiş görünüme geçilir; satır yüksekliği `32px` sabit kalır. Veritabanına ham metin yazılır.
+- **Yer imleri (Faz 3):** `bookmarks` tablosuna ad, sayfa, sure, ayet anahtarı ve/veya defter satırı ile kaydedilir (`addBookmark`, `deleteBookmark`, `useBookmarks`). Ayetlerdeki ve defter satırlarındaki `BookmarkPlus` düğmesi `BookmarkDialog` ile özel ad ister. Katalogdaki "Yer İmi" sekmesinde aranabilir liste bulunur; tıklanan yer imi Mushaf modunda ilgili sayfaya gidip ayeti `scrollIntoView` + vurgu ile gösterir, Akış modunda `goToSurah` ile hedefe kaydırır, defter satırı hedefini sayfayı değiştirip satırı kaydırıp `notebook-line-flash` animasyonuyla vurgular (mobilde satır yer iminde Defter sekmesini açar).
 - **Bulut yedek (Faz 5):** Google Identity Services (OAuth 2.0, tarayıcı token modeli) + Google Drive `appDataFolder`. Sunucu yok; yalnızca kullanıcının kendi Drive alanına JSON yedek.
 
 ## Tamamlanan Modüller
@@ -51,6 +54,23 @@
 - [x] Faz 2: Alt sayfa kontrol çubuğu, klavye ok tuşları, URL senkronizasyonu, ayar ve okuma konumu kalıcılığı
 - [x] Faz 2: Ana sayfa giriş bağlantıları (`/oku`), PWA veri önbelleği ve dokümantasyon güncellemesi
 - [x] Ara görev: Canlı domain `https://defter.farukozdemir.com` güncellemesi (SEO/GEO dosyaları, meta/JSON-LD, `.env.example`)
+- [x] Faz 3: Çizgili defter paneli (masaüstü yan yana, mobil sekme), satır odaklı düzenleme, Enter/ok tuşları, debounce ile IndexedDB kaydı
+- [x] Faz 3: Caveat / Architects Daughter font seçici ve tercihin kalıcılığı
+- [x] Faz 3: İsimlendirilebilir ayet ve defter satırı yer imleri, katalogda aranabilir liste, silme, hedefe kaydırma ve vurgulama
+- [x] Faz 3.1: Satır içi biçimlendirme (`*kalın*`, `_italik_`, `~çizili~`, `` `vurgu` ``, `==fosforlu==`), Ctrl/Cmd+B/I kısayolları, blur'da biçimlenmiş görünüm, ham metin kalıcılığı
+
+## Doğrulama (Faz 3 & 3.1)
+
+- `npm run check` (oxlint + `tsc -b` + `vite build`): başarılı; PWA 32 ön-önbellek girdisi. Yeni 3 `react(set-state-in-effect)` uyarısı bilinçli veri yükleme/başlatma etkilerinden gelir; hata yoktur.
+- Playwright + Chrome (1440×900):
+  - Defter satırına tıklayınca input odaklandı; `*kalın* ve ==fosforlu== ve _italik_ ve ~çizili~ ve \`kod\`` satırı blur sonrası `<strong>`, `<mark>`, `<em>`, `<del>`, `<code>` olarak render edildi; satır yüksekliği 32px sabit kaldı.
+  - Enter sonrası bir alt satıra odak geçti; `Meta+B` seçili metni `*kelime*` olarak sardı ve blur'da kalın render edildi; sayfa yenilendikten sonra notlar IndexedDB'den geri yüklendi.
+  - Caveat → Architects Daughter font geçişi hesaplanan `font-family` değerinde doğrulandı ve ayar kalıcı oldu.
+  - Defter satırı ve ayet için özel adlı yer imleri eklendi; 2. sayfaya geçilip "Yer İmi" sekmesinden satır yer imi tıklanınca `/oku/sayfa/1`'e dönüldü ve satır `notebook-line-flash` ile vurgulandı; ayet yer imi tıklanınca ilgili sayfa ve ayet vurgusu (`bg-gold-200/35`) doğrulandı; silme 2 → 1 kayda düştü.
+- Playwright + Chrome (390×844):
+  - `Mushaf` / `Defter` sekmeleri görünür; Defter sekmesinde satır düzenleme, Enter ile alt satıra geçiş ve blur kaydı çalıştı; yatay taşma yok.
+  - Katalogdan satır yer imine tıklanınca mobilde Defter sekmesi açıldı ve satır görünür oldu.
+  - Konsol ve sayfa hatası yok.
 
 ## Doğrulama (Ara Görev — Domain Güncellemesi)
 
@@ -117,3 +137,18 @@ cdf5f6a chore: switch canonical domain to defter.farukozdemir.com
 
 - **cdf5f6a** — `site.config.json`, `index.html` (canonical, OG, Twitter, JSON-LD), `public/sitemap.xml`, `public/robots.txt`, `public/llms.txt`, `public/llms-full.txt`, `public/auth.html`, `.env.example` ve README adres güncellemeleri.
 - Bu ilerleme güncellemesi ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
+
+### 2026-12-15 — Faz 3 & 3.1 tamamlandı
+
+`git log --oneline` (Faz 3 özellik commit'i sonrası):
+
+```text
+6ee845d feat: add lined notebook, inline formatting and bookmarks
+3975b80 docs: record domain update and verification
+cdf5f6a chore: switch canonical domain to defter.farukozdemir.com
+80ad81c docs: record phase 2 progress and verification
+e386fee feat: add Quran data layer and Mushaf reader
+```
+
+- **6ee845d** — Çizgili defter paneli ve mobil sekmeler, satır odaklı düzenleyici, font seçici, IndexedDB not kaydı, ayet/satır yer imleri ve katalog listesi, satır içi biçimlendirme ayrıştırıcısı ve kısayolları, README güncellemesi.
+- Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
