@@ -8,6 +8,7 @@ interface MushafPageProps {
   page: QuranPageData
   showMeal: boolean
   activeVerseKey?: string
+  playingVerseKey?: string
   onBookmarkVerse?: (verse: Verse) => void
 }
 
@@ -16,6 +17,7 @@ export function MushafPage({
   page,
   showMeal,
   activeVerseKey,
+  playingVerseKey,
   onBookmarkVerse,
 }: MushafPageProps) {
   const juz = juzForPage(meta, page.p)
@@ -75,6 +77,7 @@ export function MushafPage({
                   verse={verse}
                   showMeal={showMeal}
                   active={activeVerseKey === verse.k}
+                  playing={playingVerseKey === verse.k}
                   onBookmark={onBookmarkVerse}
                 />
               </div>

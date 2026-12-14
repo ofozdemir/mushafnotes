@@ -108,6 +108,17 @@ export function verseSurah(verseKey: string) {
   return { surah, ayah }
 }
 
+export async function pageForVerse(verseKey: string) {
+  const { surah, ayah } = verseSurah(verseKey)
+  if (!Number.isFinite(surah) || !Number.isFinite(ayah)) return undefined
+  try {
+    const data = await loadSurah(surah)
+    return data.verses.find((verse) => verse.a === ayah)?.p
+  } catch {
+    return undefined
+  }
+}
+
 export function findSurahForVerse(meta: QuranMeta, verseKey: string) {
   const { surah, ayah } = verseSurah(verseKey)
   const info = meta.surahs.find((item) => item.number === surah)

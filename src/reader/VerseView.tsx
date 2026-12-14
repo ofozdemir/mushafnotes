@@ -6,18 +6,31 @@ interface VerseViewProps {
   verse: Verse
   showMeal: boolean
   active?: boolean
+  playing?: boolean
   onBookmark?: (verse: Verse) => void
 }
 
-export function VerseView({ verse, showMeal, active = false, onBookmark }: VerseViewProps) {
+export function VerseView({
+  verse,
+  showMeal,
+  active = false,
+  playing = false,
+  onBookmark,
+}: VerseViewProps) {
   const anchor = `ayet-${verse.s}-${verse.a}`
   return (
     <article
       id={anchor}
       data-verse-key={verse.k}
       data-page={verse.p ?? ''}
+      data-playing={playing ? 'true' : undefined}
+      aria-current={playing ? 'true' : undefined}
       className={`verse-block group relative scroll-mt-28 rounded-xl px-1.5 py-2 transition-colors sm:px-2 ${
-        active ? 'bg-gold-200/35' : ''
+        playing
+          ? 'verse-playing bg-emerald-soft/55 ring-1 ring-emerald-deep/20'
+          : active
+            ? 'bg-gold-200/35'
+            : ''
       }`}
     >
       {onBookmark && (

@@ -10,6 +10,8 @@ interface ScrollReaderProps {
   startSurah: number
   targetVerse?: string
   activeVerseKey?: string
+  playingVerseKey?: string
+  followVerseKey?: string
   onBookmarkVerse?: (verse: Verse) => void
   onPositionChange: (surah: number, page: number, verseKey: string) => void
 }
@@ -20,6 +22,8 @@ export function ScrollReader({
   startSurah,
   targetVerse,
   activeVerseKey,
+  playingVerseKey,
+  followVerseKey,
   onBookmarkVerse,
   onPositionChange,
 }: ScrollReaderProps) {
@@ -30,6 +34,7 @@ export function ScrollReader({
   const sentinelRef = useRef<HTMLDivElement | null>(null)
   const loadingNextRef = useRef(false)
   const initialScrollDoneRef = useRef(false)
+  const lastFollowKeyRef = useRef<string | null>(null)
   const [highlightKey, setHighlightKey] = useState<string | null>(null)
 
   // Başlangıç suresi değişince akışı sıfırla.
@@ -99,6 +104,41 @@ export function ScrollReader({
 
     window.scrollTo({ top: 0, behavior: 'auto' })
   }, [loaded, loading, startSurah, targetVerse])
+
+  // Seslendirme takibi: okunan ayetin suresi yüklü değilse getir ve ayeti görünüme kaydır.
+  useEffect(() => {
+    if (!followVerseKey) {
+      lastFollowKeyRef.current = null
+      return
+    }
+    const surahNumber = Number(followVerseKey.split(':')[0])
+    if (!Number.isFinite(surahNumber)) return
+
+    if (!loaded.some((item) => item.number === surahNumber)) {
+      let cancelled = false
+      loadSurah(surahNumber)
+        .then((data) => {
+          if (cancelled) return
+          setLoaded((items) => {
+            if (items.some((item) => item.number === data.number)) return items
+            return [...items, data].sort((a, b) => a.number - b.number)
+          })
+        })
+        .catch(() => undefined)
+      return () => {
+        cancelled = true
+      }
+    }
+
+    if (lastFollowKeyRef.current === followVerseKey) return
+    const timer = window.setTimeout(() => {
+      const element = document.getElementById(`ayet-${followVerseKey.replace(':', '-')}`)
+      if (!element) return
+      element.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      lastFollowKeyRef.current = followVerseKey
+    }, 140)
+    return () => window.clearTimeout(timer)
+  }, [followVerseKey, loaded])
 
   // Sonsuz akış: alt sensör görünür alana yaklaşınca sonraki sureyi yükle.
   useEffect(() => {
@@ -210,6 +250,7 @@ export function ScrollReader({
                   verse={verse}
                   showMeal={showMeal}
                   active={activeVerseKey === verse.k || highlightKey === verse.k}
+                  playing={playingVerseKey === verse.k}
                   onBookmark={onBookmarkVerse}
                 />
               </div>

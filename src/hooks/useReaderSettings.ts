@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { DEFAULT_RECITER_ID, isReciterId } from '../audio/reciters'
 import { db } from '../db/database'
 
 export type ReadingMode = 'mushaf' | 'scroll'
@@ -8,12 +9,14 @@ export interface ReaderSettings {
   readingMode: ReadingMode
   showMeal: boolean
   notebookFont: NotebookFont
+  reciterId: string
 }
 
 const DEFAULT_SETTINGS: ReaderSettings = {
   readingMode: 'mushaf',
   showMeal: true,
   notebookFont: 'caveat',
+  reciterId: DEFAULT_RECITER_ID,
 }
 
 const SETTINGS_KEY = 'reader'
@@ -25,6 +28,7 @@ function normalize(value: unknown): ReaderSettings {
     readingMode: candidate.readingMode === 'scroll' ? 'scroll' : 'mushaf',
     showMeal: candidate.showMeal !== false,
     notebookFont: candidate.notebookFont === 'architects' ? 'architects' : 'caveat',
+    reciterId: isReciterId(candidate.reciterId) ? candidate.reciterId : DEFAULT_RECITER_ID,
   }
 }
 

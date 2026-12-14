@@ -1,26 +1,32 @@
-import { BookOpen, Home, Languages, Menu, PanelLeft, ScrollText } from 'lucide-react'
+import { BookOpen, Home, Languages, Menu, PanelLeft, ScrollText, Volume2 } from 'lucide-react'
 import type { ReadingMode } from '../hooks/useReaderSettings'
 
 interface ReaderHeaderProps {
   mode: ReadingMode
   showMeal: boolean
   catalogOpen: boolean
+  audioOpen: boolean
+  audioPlaying: boolean
   title: string
   subtitle: string
   onModeChange: (mode: ReadingMode) => void
   onToggleMeal: () => void
   onToggleCatalog: () => void
+  onToggleAudio: () => void
 }
 
 export function ReaderHeader({
   mode,
   showMeal,
   catalogOpen,
+  audioOpen,
+  audioPlaying,
   title,
   subtitle,
   onModeChange,
   onToggleMeal,
   onToggleCatalog,
+  onToggleAudio,
 }: ReaderHeaderProps) {
   return (
     <header className="sticky top-0 z-40 border-b border-gold-400/25 bg-parchment-50/90 backdrop-blur-xl">
@@ -104,6 +110,30 @@ export function ReaderHeader({
               <span className="hidden sm:inline">Akış</span>
             </button>
           </div>
+
+          <button
+            type="button"
+            onClick={onToggleAudio}
+            aria-expanded={audioOpen}
+            aria-label={audioOpen ? 'Seslendirme oynatıcısını kapat' : 'Seslendirme oynatıcısını aç'}
+            className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-2.5 text-[0.7rem] font-bold transition sm:px-3 ${
+              audioOpen || audioPlaying
+                ? 'border-emerald-deep/25 bg-emerald-soft/80 text-emerald-deep'
+                : 'border-emerald-deep/12 bg-cream/80 text-ink-500 hover:text-emerald-deep'
+            }`}
+            title="Kur’an tilaveti (seslendirme)"
+          >
+            <span className="relative inline-flex">
+              <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+              {audioPlaying && (
+                <span
+                  className="absolute -right-1 -top-1 h-1.5 w-1.5 animate-pulse rounded-full bg-gold-500"
+                  aria-hidden="true"
+                />
+              )}
+            </span>
+            <span className="hidden md:inline">Dinle</span>
+          </button>
 
           <button
             type="button"

@@ -1,13 +1,17 @@
 import { BookOpen, NotebookPen } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { AudioPanel } from '../audio/AudioPanel'
+import { useQuranAudio } from '../audio/useQuranAudio'
 import { getLastProgress, saveProgress, type BookmarkRecord } from '../db/database'
 import { useBookmarks } from '../hooks/useBookmarks'
 import { useReaderSettings, type ReadingMode } from '../hooks/useReaderSettings'
 import {
+  findSurahForVerse,
   juzForPage,
   loadMeta,
   loadPage,
   PAGE_COUNT,
+  pageForVerse,
   surahAtPage,
   type JuzMeta,
   type QuranMeta,
@@ -62,9 +66,24 @@ export function ReaderApp() {
   const [mushafTarget, setMushafTarget] = useState<{ page: number; verseKey: string } | null>(null)
   const [highlightVerseKey, setHighlightVerseKey] = useState<string | undefined>(undefined)
   const [toast, setToast] = useState<string | null>(null)
+  const [audioOpen, setAudioOpen] = useState(false)
 
   const initialRouteRef = useRef(parseReaderRoute(window.location.pathname, window.location.search))
   const nextSessionRef = useRef(1)
+
+  const showToast = useCallback((message: string) => {
+    setToast(message)
+  }, [])
+
+  const audioStartVerseKey =
+    currentVerseKey ?? pageData?.v[0]?.k ?? (currentSurah ? `${currentSurah}:1` : '1:1')
+  const audio = useQuranAudio({
+    meta,
+    reciterId: settings.reciterId,
+    startVerseKey: audioStartVerseKey,
+    onNotice: showToast,
+  })
+  const followVerseKey = audio.isPlaying && audio.followEnabled ? audio.currentVerseKey : undefined
 
   // Meta verisini yükle.
   useEffect(() => {
@@ -184,10 +203,6 @@ export function ReaderApp() {
     setMobileCatalogOpen(false)
   }, [])
 
-  const showToast = useCallback((message: string) => {
-    setToast(message)
-  }, [])
-
   useEffect(() => {
     if (!toast) return
     const timer = window.setTimeout(() => setToast(null), 2400)
@@ -217,6 +232,29 @@ export function ReaderApp() {
     const timer = window.setTimeout(() => setHighlightVerseKey(undefined), 3400)
     return () => window.clearTimeout(timer)
   }, [highlightVerseKey])
+
+  // Seslendirme takibi: okunan ayet görünen sayfada değilse ilgili sayfaya geç.
+  useEffect(() => {
+    if (mode !== 'mushaf' || !followVerseKey) return
+
+    const onCurrentPage = pageData?.v.some((verse) => verse.k === followVerseKey) ?? false
+    if (!onCurrentPage) {
+      let cancelled = false
+      void pageForVerse(followVerseKey).then((page) => {
+        if (cancelled || !page) return
+        setCurrentPage((previous) => (previous === page ? previous : clampPage(page)))
+      })
+      return () => {
+        cancelled = true
+      }
+    }
+
+    const timer = window.setTimeout(() => {
+      const element = document.getElementById(`ayet-${followVerseKey.replace(':', '-')}`)
+      element?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    }, 100)
+    return () => window.clearTimeout(timer)
+  }, [mode, followVerseKey, pageData])
 
   const handleBookmarkVerse = useCallback(
     (verse: Verse) => {
@@ -417,6 +455,9 @@ export function ReaderApp() {
     }
   }, [isDesktop])
 
+  const handleToggleAudio = useCallback(() => setAudioOpen((open) => !open), [])
+  const handleCloseAudio = useCallback(() => setAudioOpen(false), [])
+
   if (metaError) {
     return (
       <div className="grid min-h-screen place-items-center bg-parchment-50 px-5">
@@ -450,6 +491,14 @@ export function ReaderApp() {
       ? `${currentJuz.number}. Cüz · 604 sayfalık Mushaf`
       : `${activeSurah?.revelationPlace ?? 'Kur’an'} · ${activeSurah?.versesCount ?? ''} ayet · Kesintisiz akış`
 
+  const audioVerse = audio.currentVerseKey
+    ? findSurahForVerse(meta, audio.currentVerseKey)
+    : undefined
+  const audioVerseLabel =
+    audioVerse?.info && Number.isFinite(audioVerse.ayah)
+      ? `${audioVerse.info.name} · ${audioVerse.surah}:${audioVerse.ayah}`
+      : undefined
+
   const catalogProps = {
     meta,
     currentPage,
@@ -477,12 +526,43 @@ export function ReaderApp() {
         mode={mode}
         showMeal={settings.showMeal}
         catalogOpen={isDesktop ? desktopCatalogOpen : mobileCatalogOpen}
+        audioOpen={audioOpen}
+        audioPlaying={audio.isPlaying}
         title={headerTitle}
         subtitle={headerSubtitle}
         onModeChange={handleModeChange}
         onToggleMeal={() => updateSettings({ showMeal: !settings.showMeal })}
         onToggleCatalog={handleToggleCatalog}
+        onToggleAudio={handleToggleAudio}
       />
+
+      {audioOpen && (
+        <AudioPanel
+          reciterId={settings.reciterId}
+          isOnline={audio.isOnline}
+          isPlaying={audio.isPlaying}
+          isLoading={audio.isLoading}
+          currentVerseLabel={audioVerseLabel}
+          currentTime={audio.currentTime}
+          duration={audio.duration}
+          playbackRate={audio.playbackRate}
+          followEnabled={audio.followEnabled}
+          canPrevious={audio.canPrevious}
+          canNext={audio.canNext}
+          error={audio.error}
+          onClose={handleCloseAudio}
+          onTogglePlay={audio.togglePlay}
+          onPrevious={audio.previous}
+          onNext={audio.next}
+          onReciterChange={(reciterId) => {
+            updateSettings({ reciterId })
+            audio.changeReciter(reciterId)
+          }}
+          onPlaybackRateChange={audio.setPlaybackRate}
+          onToggleFollow={audio.toggleFollow}
+          onSeek={audio.seek}
+        />
+      )}
 
       <div className="flex min-h-[calc(100dvh-3.9rem)]">
         <aside
@@ -574,6 +654,7 @@ export function ReaderApp() {
                       page={pageData}
                       showMeal={settings.showMeal}
                       activeVerseKey={highlightVerseKey}
+                      playingVerseKey={audio.currentVerseKey}
                       onBookmarkVerse={handleBookmarkVerse}
                     />
                   )}
@@ -586,6 +667,8 @@ export function ReaderApp() {
                     showMeal={settings.showMeal}
                     startSurah={scrollStart.surah}
                     targetVerse={scrollStart.verse}
+                    playingVerseKey={audio.currentVerseKey}
+                    followVerseKey={followVerseKey}
                     onBookmarkVerse={handleBookmarkVerse}
                     onPositionChange={handlePositionChange}
                   />
