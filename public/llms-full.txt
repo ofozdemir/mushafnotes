@@ -2,7 +2,7 @@
 
 Son güncelleme: 15 Aralık 2026
 Dil: Türkçe
-Kanonik adres: https://mushafnotes.vercel.app/
+Kanonik adres: https://defter.farukozdemir.com/
 
 ## 1. Kur'an Defteri nedir?
 
@@ -76,7 +76,7 @@ Giriş yapan kullanıcının notları, yer imleri ve son kaldığı sayfa/ayet b
 
 Kullanıcı başka bir cihazda Google hesabıyla giriş yaptığında Drive'daki yedek indirilir, yerel verilerle birleştirilir ve uygulama doğrudan en son kalınan sayfayı açarak kullanıcıyı karşılar.
 
-Ayrıntılar için: https://mushafnotes.vercel.app/auth.html
+Ayrıntılar için: https://defter.farukozdemir.com/auth.html
 
 ## 8. Gizlilik ve veri saklama
 
@@ -120,8 +120,8 @@ Hayır. Kur'an Defteri bağımsız bir çalışma aracıdır; resmî bir kurum y
 
 ## 12. Bağlantılar
 
-- Ana sayfa: https://mushafnotes.vercel.app/
-- Gizlilik ve Google girişi: https://mushafnotes.vercel.app/auth.html
-- Site haritası: https://mushafnotes.vercel.app/sitemap.xml
+- Ana sayfa: https://defter.farukozdemir.com/
+- Gizlilik ve Google girişi: https://defter.farukozdemir.com/auth.html
+- Site haritası: https://defter.farukozdemir.com/sitemap.xml
 - Kaynak kodu ve geri bildirim: https://github.com/ofozdemir/mushafnotes
-- Özet LLM dosyası: https://mushafnotes.vercel.app/llms.txt
+- Özet LLM dosyası: https://defter.farukozdemir.com/llms.txt

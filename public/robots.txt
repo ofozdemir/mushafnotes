@@ -1,4 +1,4 @@
-# Kur'an Defteri — https://mushafnotes.vercel.app
+# Kur'an Defteri — https://defter.farukozdemir.com
 # Tüm arama motorları ve yapay zekâ tarayıcılarına açıktır.
 
 User-agent: *
@@ -42,4 +42,4 @@ Allow: /
 User-agent: meta-externalagent
 Allow: /
 
-Sitemap: https://mushafnotes.vercel.app/sitemap.xml
+Sitemap: https://defter.farukozdemir.com/sitemap.xml

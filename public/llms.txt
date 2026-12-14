@@ -6,9 +6,9 @@ Kur'an Defteri tarayıcıda ve kurulabilir masaüstü/mobil uygulama olarak çal
 
 ## Temel Sayfalar
 
-- [Ana sayfa](https://mushafnotes.vercel.app/): Uygulamanın amacı, özellikleri ve kullanım akışı.
-- [Gizlilik, Google girişi ve veri saklama](https://mushafnotes.vercel.app/auth.html): Hangi verilerin işlendiğini, Google Drive izninin kapsamını ve izinlerin nasıl geri alınacağını açıklar.
-- [Tam açıklama](https://mushafnotes.vercel.app/llms-full.txt): Okuma modları, defter, yer imleri, tilavet takibi, çevrimdışı kullanım ve veri akışına dair ayrıntılı Türkçe metin.
+- [Ana sayfa](https://defter.farukozdemir.com/): Uygulamanın amacı, özellikleri ve kullanım akışı.
+- [Gizlilik, Google girişi ve veri saklama](https://defter.farukozdemir.com/auth.html): Hangi verilerin işlendiğini, Google Drive izninin kapsamını ve izinlerin nasıl geri alınacağını açıklar.
+- [Tam açıklama](https://defter.farukozdemir.com/llms-full.txt): Okuma modları, defter, yer imleri, tilavet takibi, çevrimdışı kullanım ve veri akışına dair ayrıntılı Türkçe metin.
 
 ## Özellikler
 

@@ -64,7 +64,7 @@ src/
 
 ## SEO / GEO
 
-- Kanonik adres `site.config.json` içindeki `siteUrl` alanından gelir (varsayılan: `https://mushafnotes.vercel.app`). Deploy adresi değişirse bu alanı, `index.html` ve `public/auth.html` içindeki canonical/OG adreslerini, `public/llms*.txt` bağlantılarını güncelleyip `npm run seo:generate` çalıştırın.
+- Kanonik adres `site.config.json` içindeki `siteUrl` alanından gelir (varsayılan: `https://defter.farukozdemir.com`). Deploy adresi değişirse bu alanı, `index.html` ve `public/auth.html` içindeki canonical/OG adreslerini, `public/llms*.txt` bağlantılarını güncelleyip `npm run seo:generate` çalıştırın.
 - `sitemap.xml` ana sayfa, `auth.html` ve 114 sure rotasını (`/sure/1` … `/sure/114`) içerir.
 - `robots.txt` arama motorlarına ve yaygın yapay zekâ tarayıcılarına açıktır.
 - Sayfa içeriği görünür ve doğal Türkçe metinlerden oluşur; gizli metin tekniği kullanılmaz.
