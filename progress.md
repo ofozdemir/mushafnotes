@@ -10,7 +10,7 @@
 | Faz 1 | Kurulum, marka, Splash, PWA & SEO temeli | Tamamlandı |
 | Faz 2 | Kur'an veri katmanı & Mushaf görünümü | Tamamlandı |
 | Faz 3 | Çizgili defter & yer imleri (3.1 biçimlendirme dahil) | Tamamlandı |
-| Faz 4 | Seslendirme & imleç takibi | Bekliyor |
+| Faz 4 | Seslendirme & imleç takibi | Tamamlandı |
 | Faz 5 | Google Auth & Drive senkronizasyonu | Bekliyor |
 
 ## Mimari Kararlar
@@ -35,6 +35,8 @@
 - **Çizgili defter (Faz 3):** Masaüstünde okuyucunun sağında yapışkan yan panel (`21rem`, geniş ekranda `23rem`), mobilde `Mushaf` / `Defter` sekmesi. Her satır sabit `32px` yükseklikte tek satırlık input olarak düzenlenir; tıklanan satıra doğrudan odaklanır, Enter/ok tuşlarıyla satır geçişi yapılır, boş satırlar yalnızca dolu satırlar kaydedilerek otomatik yönetilir. Her satır için `450 ms` debounce + blur'da anlık kayıt (`saveNote`, `&[page+line]` benzersiz kaydı günceller, boşalan satırı siler); sayfa değişiminde bekleyen yazımlar `usePageNotes` tarafından boşaltılır. El yazısı fontu (`caveat` / `architects`) `settings.reader.notebookFont` içinde saklanır.
 - **Satır içi biçimlendirme (Faz 3.1):** `src/notebook/formatting.ts` sözdizimini (`*kalın*`, `_italik_`, `~üstü çizili~`, `` `vurgu` ``, `==fosforlu==`) güvenli token'lara ayrıştırır; `RichText` React düğümleri üretir (`dangerouslySetInnerHTML` yok). Aktif satır ham metni input içinde gösterir; Ctrl/Cmd+B ve Ctrl/Cmd+I seçimi `toggleWrap` ile sarar/kaldırır. Blur sonrası biçimlenmiş görünüme geçilir; satır yüksekliği `32px` sabit kalır. Veritabanına ham metin yazılır.
 - **Yer imleri (Faz 3):** `bookmarks` tablosuna ad, sayfa, sure, ayet anahtarı ve/veya defter satırı ile kaydedilir (`addBookmark`, `deleteBookmark`, `useBookmarks`). Ayetlerdeki ve defter satırlarındaki `BookmarkPlus` düğmesi `BookmarkDialog` ile özel ad ister. Katalogdaki "Yer İmi" sekmesinde aranabilir liste bulunur; tıklanan yer imi Mushaf modunda ilgili sayfaya gidip ayeti `scrollIntoView` + vurgu ile gösterir, Akış modunda `goToSurah` ile hedefe kaydırır, defter satırı hedefini sayfayı değiştirip satırı kaydırıp `notebook-line-flash` animasyonuyla vurgular (mobilde satır yer iminde Defter sekmesini açar).
+- **Seslendirme (Faz 4):** `src/audio/reciters.ts` EveryAyah üzerinden 6 hafızı (Afâsî, Südeys, Husarî, Minşâvî, Abdülbasit, Düsrî) ayet bazlı `https://everyayah.com/data/{klasör}/{surah3}{ayah3}.mp3` URL'leriyle tanımlar; seçim `settings.reader.reciterId` olarak saklanır. `useQuranAudio` tek bir `HTMLAudioElement` yönetir: oynat/duraklat, önceki/sonraki ayet, ayet bitince `ended` ile sonraki ayete (sure sonunda sonraki sureye) otomatik geçiş, ilerleme/seek, 0.75×–1.5× hız, çevrimiçi/çevrimdışı dinleme ve nazik hata/bağlantı bildirimi. Ayet bazlı takip veri desteklediği ölçüde yapılır; kelime verisi yoktur.
+- **Takip ve vurgulama (Faz 4):** Üst bardaki "Dinle" düğmesi sağ üstte `AudioPanel` açar (hafız seçimi, ayet etiketi, ilerleme çubuğu, takip ve hız kontrolleri, Esc ile kapatma). Çalan ayet `VerseView` üzerinde `data-playing` + `verse-playing` ile vurgulanır. "Takip" açıkken Mushaf modunda `pageForVerse` ile ilgili sayfaya geçilip ayet görünüme kaydırılır; akış modunda gerekiyorsa hedef sure yüklenir ve ayet yumuşakça kaydırılır. Bağlantı kesilince ses duraklatılır ve kullanıcıya bilgi verilir.
 - **Bulut yedek (Faz 5):** Google Identity Services (OAuth 2.0, tarayıcı token modeli) + Google Drive `appDataFolder`. Sunucu yok; yalnızca kullanıcının kendi Drive alanına JSON yedek.
 
 ## Tamamlanan Modüller
@@ -58,6 +60,19 @@
 - [x] Faz 3: Caveat / Architects Daughter font seçici ve tercihin kalıcılığı
 - [x] Faz 3: İsimlendirilebilir ayet ve defter satırı yer imleri, katalogda aranabilir liste, silme, hedefe kaydırma ve vurgulama
 - [x] Faz 3.1: Satır içi biçimlendirme (`*kalın*`, `_italik_`, `~çizili~`, `` `vurgu` ``, `==fosforlu==`), Ctrl/Cmd+B/I kısayolları, blur'da biçimlenmiş görünüm, ham metin kalıcılığı
+- [x] Faz 4: EveryAyah ayet bazlı ses motoru, 6 hafızlı seçilebilir oynatıcı paneli, otomatik ayet/sure geçişi, hız ve ilerleme kontrolü
+- [x] Faz 4: Çalan ayet vurgusu, Mushaf sayfası ve kesintisiz akışta otomatik takip/kaydırma, çevrimdışı uyarısı ve tercih kalıcılığı
+
+## Doğrulama (Faz 4)
+
+- `npm run check` (oxlint + `tsc -b` + `vite build`): başarılı; PWA 32 ön-önbellek girdisi. 7 `react(set-state-in-effect)` uyarısı bilinçli veri yükleme/başlatma etkilerinden gelir; hata yoktur.
+- Playwright + Chrome (1440×900):
+  - "Dinle" paneli açıldı; varsayılan hafız `alafasy` doğrulandı. Oynat ile `https://everyayah.com/data/Alafasy_128kbps/001001.mp3` istendi, 1:1 ayeti `data-playing="true"` ile vurgulandı ve panel "Fâtiha · 1:1" gösterdi.
+  - "Sonraki ayet" 1:2'ye geçti; 1:2 sesi bitince otomatik olarak 1:3'e geçti. Oynarken hafız Südeys'e çevrildi ve 001003 için `Abdurrahmaan_As-Sudais_192kbps` isteği doğrulandı.
+  - 1:3'ten 2:1'e ilerlenince Mushaf otomatik olarak `/oku/sayfa/2` sayfasına geçti ve 2:1 vurgulandı; duraklatma çalıştı.
+  - Çevrimdışı bırakılınca panelde bağlantı uyarısı göründü, oynatma denemesinde "Seslendirme için internet bağlantısı gerekiyor." bildirimi çıktı; bağlantı dönünce uyarı kalktı. Yeniden yüklemede hafız tercihi (`sudais`) korundu.
+  - Kesintisiz akışta `/sure/1` üzerinde 1:1 → 1:2 geçişinde aktif ayet görünüme kaydırıldı. Konsol ve sayfa hatası yok.
+- Playwright + Chrome (390×844): oynatıcı paneli ekran genişliğine sığdı, yatay taşma olmadı, oynat/duraklat çalıştı; konsol ve sayfa hatası yok.
 
 ## Doğrulama (Faz 3 & 3.1)
 
@@ -151,4 +166,19 @@ e386fee feat: add Quran data layer and Mushaf reader
 ```
 
 - **6ee845d** — Çizgili defter paneli ve mobil sekmeler, satır odaklı düzenleyici, font seçici, IndexedDB not kaydı, ayet/satır yer imleri ve katalog listesi, satır içi biçimlendirme ayrıştırıcısı ve kısayolları, README güncellemesi.
+- Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
+
+### 2026-12-15 — Faz 4 tamamlandı
+
+`git log --oneline` (Faz 4 özellik commit'i sonrası):
+
+```text
+d74e83f feat: add verse audio player with reciter sync and follow
+4a9aa5b docs: record phase 3 progress and verification
+6ee845d feat: add lined notebook, inline formatting and bookmarks
+3975b80 docs: record domain update and verification
+cdf5f6a chore: switch canonical domain to defter.farukozdemir.com
+```
+
+- **d74e83f** — `src/audio/reciters.ts` (6 hafız + EveryAyah URL üretimi + komşu ayet hesabı), `useQuranAudio` ses motoru (otomatik ayet/sure geçişi, hız, seek, çevrimiçi/çevrimdışı yönetimi), `AudioPanel` oynatıcı paneli, üst bar "Dinle" düğmesi, `VerseView` çalan ayet vurgusu, Mushaf/akış otomatik takibi ve `reciterId` ayar kalıcılığı, README güncellemesi.
 - Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
