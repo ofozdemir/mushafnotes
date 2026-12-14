@@ -11,7 +11,7 @@
 | Faz 2 | Kur'an veri katmanı & Mushaf görünümü | Tamamlandı |
 | Faz 3 | Çizgili defter & yer imleri (3.1 biçimlendirme dahil) | Tamamlandı |
 | Faz 4 | Seslendirme & imleç takibi | Tamamlandı |
-| Faz 5 | Google Auth & Drive senkronizasyonu | Bekliyor |
+| Faz 5 | Google Auth & Drive senkronizasyonu | Tamamlandı |
 
 ## Mimari Kararlar
 
@@ -37,7 +37,12 @@
 - **Yer imleri (Faz 3):** `bookmarks` tablosuna ad, sayfa, sure, ayet anahtarı ve/veya defter satırı ile kaydedilir (`addBookmark`, `deleteBookmark`, `useBookmarks`). Ayetlerdeki ve defter satırlarındaki `BookmarkPlus` düğmesi `BookmarkDialog` ile özel ad ister. Katalogdaki "Yer İmi" sekmesinde aranabilir liste bulunur; tıklanan yer imi Mushaf modunda ilgili sayfaya gidip ayeti `scrollIntoView` + vurgu ile gösterir, Akış modunda `goToSurah` ile hedefe kaydırır, defter satırı hedefini sayfayı değiştirip satırı kaydırıp `notebook-line-flash` animasyonuyla vurgular (mobilde satır yer iminde Defter sekmesini açar).
 - **Seslendirme (Faz 4):** `src/audio/reciters.ts` EveryAyah üzerinden 6 hafızı (Afâsî, Südeys, Husarî, Minşâvî, Abdülbasit, Düsrî) ayet bazlı `https://everyayah.com/data/{klasör}/{surah3}{ayah3}.mp3` URL'leriyle tanımlar; seçim `settings.reader.reciterId` olarak saklanır. `useQuranAudio` tek bir `HTMLAudioElement` yönetir: oynat/duraklat, önceki/sonraki ayet, ayet bitince `ended` ile sonraki ayete (sure sonunda sonraki sureye) otomatik geçiş, ilerleme/seek, 0.75×–1.5× hız, çevrimiçi/çevrimdışı dinleme ve nazik hata/bağlantı bildirimi. Ayet bazlı takip veri desteklediği ölçüde yapılır; kelime verisi yoktur.
 - **Takip ve vurgulama (Faz 4):** Üst bardaki "Dinle" düğmesi sağ üstte `AudioPanel` açar (hafız seçimi, ayet etiketi, ilerleme çubuğu, takip ve hız kontrolleri, Esc ile kapatma). Çalan ayet `VerseView` üzerinde `data-playing` + `verse-playing` ile vurgulanır. "Takip" açıkken Mushaf modunda `pageForVerse` ile ilgili sayfaya geçilip ayet görünüme kaydırılır; akış modunda gerekiyorsa hedef sure yüklenir ve ayet yumuşakça kaydırılır. Bağlantı kesilince ses duraklatılır ve kullanıcıya bilgi verilir.
-- **Bulut yedek (Faz 5):** Google Identity Services (OAuth 2.0, tarayıcı token modeli) + Google Drive `appDataFolder`. Sunucu yok; yalnızca kullanıcının kendi Drive alanına JSON yedek.
+- **Bulut yedek (Faz 5):** Google Identity Services (OAuth 2.0, tarayıcı token modeli, `drive.appdata` + kimlik kapsamları) + Google Drive `appDataFolder`. Sunucu yok; yalnızca kullanıcının kendi Drive uygulama klasöründeki `mushafnotes-backup.json` dosyasına yedek yazılır. `VITE_GOOGLE_CLIENT_ID` boşsa özellik zarifçe devre dışı kalır ve panel yapılandırılmamış bilgisini gösterir.
+- **Kimlik doğrulama ve oturum (Faz 5):** `src/cloud/googleAuth.ts` Google GIS betiğini istek üzerine yükler, token istemcisini kurar, kullanıcı bilgisini `userinfo` ile alır; erişim belirteci yalnızca sekme ömrü boyunca `sessionStorage` içinde tutulur. Çıkışta belirteç Google revoke uç noktasına iptal ettirilir ve yerel veriler korunur. Belirteç süresi dolduğunda kullanıcıya yeniden giriş yapması nazikçe bildirilir.
+- **Drive dosya katmanı (Faz 5):** `src/cloud/drive.ts` `appDataFolder` içinde yedek dosyasını adıyla arar, yoksa oluşturur, medya indirme ve medya yükleme (`uploadType=media`) uçlarını kullanır; 401 yanıtını özel yetki hatasına çevirir.
+- **Birleştirme ve silme (Faz 5):** `src/cloud/backup.ts` notları `[page+line]` güncelleme zamanına göre, yer imlerini `uid` ve zaman damgasına göre birleştirir; okuma konumunda daha yeni `updatedAt` kazanır. Dexie v2 şemasına eklenen `tombstones` tablosu silinen not ve yer imlerinin başka cihazda geri gelmesini engeller. Uzak birleştirme `notifyRemoteSync` ile açık defter/yer imi listelerini tazeler; `progressUpdated` ayrıntısı okuma konumunun gerçekten uzaktan geldiği durumu bildirir.
+- **Otomatik eşitleme ve açılış (Faz 5):** `src/cloud/syncEngine.ts` yerel değişikliklerde 1,5 sn debounce ile arka plan eşitlemesi yapar, çevrimiçi olma ve sekme görünürlüğünde gecikmiş eşitlemeyi tetikler, aynı anda tek eşitleme çalıştırır. Okuma konumu yalnızca kullanıcı kaynaklı gezinmelerde kaydedilir; böylece eski bir cihazın açılması diğer cihazdaki daha yeni konumu ezmez. Açık bir sayfa/sure rotası yoksa (`/oku`) uzaktan gelen yeni konum uygulanır ve son kalınan sayfa açılır.
+- **Bulut arayüzü (Faz 5):** Üst bara eklenen "Yedek" düğmesi `CloudPanel` panelini açar: Google ile giriş, hesap adı/e-posta, eşitleme durumu, son yedek zamanı, "Şimdi yedekle", çıkış, çevrimdışı uyarısı ve gizlilik bağlantısı. Panel mobilde ekrana sığar; Google yapılandırılmamışsa açıklayıcı bilgi verir.
 
 ## Tamamlanan Modüller
 
@@ -62,6 +67,23 @@
 - [x] Faz 3.1: Satır içi biçimlendirme (`*kalın*`, `_italik_`, `~çizili~`, `` `vurgu` ``, `==fosforlu==`), Ctrl/Cmd+B/I kısayolları, blur'da biçimlenmiş görünüm, ham metin kalıcılığı
 - [x] Faz 4: EveryAyah ayet bazlı ses motoru, 6 hafızlı seçilebilir oynatıcı paneli, otomatik ayet/sure geçişi, hız ve ilerleme kontrolü
 - [x] Faz 4: Çalan ayet vurgusu, Mushaf sayfası ve kesintisiz akışta otomatik takip/kaydırma, çevrimdışı uyarısı ve tercih kalıcılığı
+- [x] Faz 5: Dexie v2 `tombstones` şeması, yedek birleştirme/silme koruması, Google Drive `appDataFolder` dosya katmanı
+- [x] Faz 5: Google Identity Services girişi, oturum geri yükleme, çıkışta jeton iptali, yapılandırılmamış kurulum desteği
+- [x] Faz 5: Otomatik/debounce eşitleme, uzak verilerin arayüze yansıması, başka cihazda son kalınan sayfaya otomatik yönlendirme, bulut paneli
+
+## Doğrulama (Faz 5)
+
+- `npm run check` (oxlint + `tsc -b` + `vite build`): başarılı; PWA 32 ön-önbellek girdisi. 8 `react(set-state-in-effect)` uyarısı bilinçli veri yükleme/başlatma etkilerinden gelir; hata yoktur.
+- Playwright + Chrome (1440×900, Google uçları sayfa düzeyinde taklit edilerek; gerçek Google istemci kimliği yerine test kimliğiyle ayrı önizleme derlemesi):
+  - Yeni cihazda `/oku` sayfa 1'de açıldı; bulut panelindeki "Google ile giriş yap" ile sahte GIS token akışı ve `userinfo` çağrısı çalıştı.
+  - Drive'daki uzak yedek (50. sayfa notu, yer imi ve okuma konumu) indirilip yerel verilerle birleştirildi; uygulama `/oku/sayfa/50` sayfasına geçti, panelde hesap ve son yedek zamanı göründü, yüklenen yedekte uzak okuma konumu, not ve yer imi korundu.
+  - Uzak biçimlendirmeli not `RichText` ile `<strong>` olarak ve uzak yer imi katalogdaki "Yer İmi" sekmesinde görüntülendi.
+  - Defter satırına yazı yazılınca debounce sonrası otomatik Drive yüklemesi tetiklendi; yeni not uzak notu silmeden yedeğe eklendi. Yer imi silinince yedekten kaldırıldı ve `tombstones.bookmarks` kaydı yüklendi.
+  - Sayfa yenilendiğinde oturum `sessionStorage`'dan geri yüklendi, yeni token isteği olmadan veriler korundu; çıkışta jeton revoke edildi, oturum temizlendi ve yerel notlar yerinde kaldı.
+  - Konsol ve sayfa hatası yok.
+- Playwright + Chrome (390×844, mobil): bulut paneli viewport'a sığdı, yatay taşma olmadı, giriş akışı tamamlandı; konsol ve sayfa hatası yok.
+- Yapılandırılmamış derleme (`VITE_GOOGLE_CLIENT_ID` boş): panel "Google girişi bu kurulumda yapılandırılmamış." bilgisini gösterdi, giriş düğmesi çıkmadı; yerel okuyucu hatasız çalıştı.
+- Regresyon: yerel okuma konumu (`ArrowLeft` ile 2. sayfaya geçip `/oku`'ya dönüş) hâlâ kaydedilip geri yüklendi. Not: Canlı Google girişi için Google Cloud Console'da OAuth istemci kimliği ve yetkili JavaScript kaynağı tanımlanıp `VITE_GOOGLE_CLIENT_ID` verilmelidir; depoda gerçek kimlik bilgisi yoktur.
 
 ## Doğrulama (Faz 4)
 
@@ -181,4 +203,19 @@ cdf5f6a chore: switch canonical domain to defter.farukozdemir.com
 ```
 
 - **d74e83f** — `src/audio/reciters.ts` (6 hafız + EveryAyah URL üretimi + komşu ayet hesabı), `useQuranAudio` ses motoru (otomatik ayet/sure geçişi, hız, seek, çevrimiçi/çevrimdışı yönetimi), `AudioPanel` oynatıcı paneli, üst bar "Dinle" düğmesi, `VerseView` çalan ayet vurgusu, Mushaf/akış otomatik takibi ve `reciterId` ayar kalıcılığı, README güncellemesi.
+- Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
+
+### 2026-12-15 — Faz 5 tamamlandı
+
+`git log --oneline` (Faz 5 özellik commit'i sonrası):
+
+```text
+aca8e81 feat: add Google Drive backup and cloud sync
+1552189 docs: record phase 4 progress and verification
+d74e83f feat: add verse audio player with reciter sync and follow
+4a9aa5b docs: record phase 3 progress and verification
+6ee845d feat: add lined notebook, inline formatting and bookmarks
+```
+
+- **aca8e81** — `src/cloud/googleAuth.ts` (GIS OAuth token istemcisi, userinfo, oturum saklama, revoke), `src/cloud/drive.ts` (`appDataFolder` dosya arama/oluşturma/indirme/yükleme), `src/cloud/backup.ts` (not/yer imi/okuma konumu birleştirme + tombstone'lar), `src/cloud/syncEngine.ts` (otomatik/debounce eşitleme, oturum geri yükleme, çevrimdışı yönetimi), `src/cloud/useCloudSync.ts`, `src/cloud/CloudPanel.tsx`, üst bar "Yedek" düğmesi, Dexie v2 `tombstones` şeması, `useBookmarks`/`usePageNotes` uzak yenileme, `ReaderApp` son kalınan sayfaya yönlendirme ve kullanıcı kaynaklı konum kaydı, `ScrollReader` kullanıcı kaydırma ayrımı ve README güncellemesi.
 - Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
