@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="og-warm" cx="82%" cy="18%" r="55%">
+      <stop offset="0" stop-color="#ecd39b" stop-opacity="0.5"/>
+      <stop offset="0.6" stop-color="#ecd39b" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#ecd39b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="og-soft" cx="0%" cy="100%" r="55%">
+      <stop offset="0" stop-color="#1c6a53" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#1c6a53" stop-opacity="0"/>
+    </radialGradient>
+    <circle id="og-ring" cx="950" cy="305" r="245" fill="none" stroke="#0f4c3a" stroke-opacity="0.12" stroke-width="2"/>
+    <circle id="og-dot" cx="0" cy="0" r="4"/>
+    <filter id="og-shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="20" stdDeviation="22" flood-color="#0a2e23" flood-opacity="0.32"/>
+    </filter>
+    <pattern id="og-stars" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M32 14l5 13 13 5-13 5-5 13-5-13-13-5 13-5z" fill="none" stroke="#c79f51" stroke-opacity="0.2" stroke-width="1.2"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="630" fill="#fdfaf3"/>
+  <rect width="1200" height="630" fill="url(#og-warm)"/>
+  <rect width="1200" height="630" fill="url(#og-soft)"/>
+  <rect x="640" y="0" width="560" height="630" fill="url(#og-stars)" opacity="0.55"/>
+
+  <circle cx="950" cy="305" r="270" fill="#0f4c3a" fill-opacity="0.07"/>
+  <circle cx="950" cy="305" r="245" fill="none" stroke="#c79f51" stroke-opacity="0.45" stroke-width="2"/>
+  <circle cx="950" cy="305" r="226" fill="none" stroke="#0f4c3a" stroke-opacity="0.12" stroke-width="2" stroke-dasharray="3 10"/>
+  <use href="#og-ring" opacity="0"/>
+
+  <g fill="#c79f51" opacity="0.75">
+    <path d="M726 96l7 18 18 7-18 7-7 18-7-18-18-7 18-7z"/>
+    <path d="M1136 476l6 15 15 6-15 6-6 15-6-15-15-6 15-6z"/>
+  </g>
+
+  <g filter="url(#og-shadow)">
+    <svg x="732" y="92" width="440" height="440" viewBox="0 0 512 512" role="img" aria-label="Kur'an Defteri simgesi">
+      <defs>
+        <linearGradient id="og-bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#17634d"/>
+          <stop offset="0.55" stop-color="#0f4c3a"/>
+          <stop offset="1" stop-color="#082f24"/>
+        </linearGradient>
+        <radialGradient id="og-halo" cx="50%" cy="42%" r="58%">
+          <stop offset="0" stop-color="#f3d998" stop-opacity="0.32"/>
+          <stop offset="0.55" stop-color="#d8b56a" stop-opacity="0.08"/>
+          <stop offset="1" stop-color="#d8b56a" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="og-cover" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0b3a2d"/>
+          <stop offset="1" stop-color="#06251c"/>
+        </linearGradient>
+        <linearGradient id="og-pageL" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#fffdf7"/>
+          <stop offset="0.6" stop-color="#fbf3e2"/>
+          <stop offset="1" stop-color="#ead6b0"/>
+        </linearGradient>
+        <linearGradient id="og-pageR" x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fffdf7"/>
+          <stop offset="0.6" stop-color="#fbf3e2"/>
+          <stop offset="1" stop-color="#ead6b0"/>
+        </linearGradient>
+        <linearGradient id="og-gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f5e0a8"/>
+          <stop offset="0.5" stop-color="#d4ad60"/>
+          <stop offset="1" stop-color="#a87d35"/>
+        </linearGradient>
+      </defs>
+      <rect width="512" height="512" rx="112" fill="url(#og-bg)"/>
+      <rect x="14" y="14" width="484" height="484" rx="100" fill="none" stroke="url(#og-gold)" stroke-opacity="0.38" stroke-width="3"/>
+      <circle cx="256" cy="236" r="208" fill="url(#og-halo)"/>
+      <g fill="none" stroke="#e6c57c" stroke-opacity="0.13" stroke-width="3">
+        <path d="M256 34 L302 120 L388 166 L302 212 L256 298 L210 212 L124 166 L210 120 Z"/>
+        <rect x="148" y="58" width="216" height="216" transform="rotate(45 256 166)"/>
+      </g>
+      <g>
+        <path d="M256 394 C206 360 132 348 70 368 L70 152 C132 132 206 144 256 180 Z" fill="url(#og-cover)" stroke="url(#og-gold)" stroke-width="7" stroke-linejoin="round"/>
+        <path d="M256 394 C306 360 380 348 442 368 L442 152 C380 132 306 144 256 180 Z" fill="url(#og-cover)" stroke="url(#og-gold)" stroke-width="7" stroke-linejoin="round"/>
+        <path d="M256 380 C210 350 140 338 86 354 L86 156 C140 140 210 150 256 186 Z" fill="#d8bf8e"/>
+        <path d="M256 380 C302 350 372 338 426 354 L426 156 C372 140 302 150 256 186 Z" fill="#d2b680"/>
+        <path d="M256 370 C212 342 146 330 96 344 L96 162 C146 146 212 156 256 190 Z" fill="url(#og-pageL)" stroke="#c79f51" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M256 370 C300 342 366 330 416 344 L416 162 C366 146 300 156 256 190 Z" fill="url(#og-pageR)" stroke="#c79f51" stroke-width="3" stroke-linejoin="round"/>
+        <g fill="none" stroke="#8a6a34" stroke-width="10" stroke-linecap="round" opacity="0.72">
+          <path d="M122 208 C152 198 194 202 228 220"/>
+          <path d="M122 244 C152 234 194 238 228 256"/>
+          <path d="M122 280 C152 270 194 274 228 292"/>
+          <path d="M132 316 C158 306 188 310 214 324"/>
+        </g>
+        <g fill="none" stroke="#8a6a34" stroke-width="10" stroke-linecap="round" opacity="0.72">
+          <path d="M390 208 C360 198 318 202 284 220"/>
+          <path d="M390 244 C360 234 318 238 284 256"/>
+          <path d="M390 280 C360 270 318 274 284 292"/>
+          <path d="M380 316 C354 306 324 310 298 324"/>
+        </g>
+        <path d="M256 190 L256 370" stroke="url(#og-gold)" stroke-width="9" stroke-linecap="round"/>
+        <path d="M256 202 L256 358" stroke="#8a6a34" stroke-opacity="0.35" stroke-width="2"/>
+        <path d="M256 400 l11 11 -11 11 -11 -11 z" fill="url(#og-gold)"/>
+      </g>
+      <g fill="url(#og-gold)" opacity="0.9">
+        <path d="M104 94 l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5 z"/>
+        <path d="M408 94 l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5 z"/>
+      </g>
+    </svg>
+  </g>
+
+  <rect x="80" y="78" width="74" height="6" rx="3" fill="#c79f51"/>
+  <text x="80" y="132" font-family="Arial, 'Helvetica Neue', sans-serif" font-size="22" font-weight="700" letter-spacing="5" fill="#876225">KUR'AN DEFTERİ</text>
+  <text x="76" y="242" font-family="Georgia, 'DejaVu Serif', serif" font-size="76" font-weight="700" letter-spacing="-1.5" fill="#12211b">Mushafını oku,</text>
+  <text x="76" y="334" font-family="Georgia, 'DejaVu Serif', serif" font-size="76" font-style="italic" font-weight="700" letter-spacing="-1.5" fill="#0f4c3a">satır arasına</text>
+  <text x="76" y="426" font-family="Georgia, 'DejaVu Serif', serif" font-size="76" font-style="italic" font-weight="700" letter-spacing="-1.5" fill="#876225">notunu yaz.</text>
+  <text x="80" y="510" font-family="Arial, 'Helvetica Neue', sans-serif" font-size="25" font-weight="600" fill="#3c5046">604 sayfalık Mushaf · Türkçe meal · Çizgili defter</text>
+  <text x="80" y="552" font-family="Arial, 'Helvetica Neue', sans-serif" font-size="21" fill="#56675d">Çevrimdışı çalışır · Hesap zorunlu değil · Veriler sizde kalır</text>
+</svg>

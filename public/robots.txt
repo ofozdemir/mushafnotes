@@ -1,0 +1,45 @@
+# Kur'an Defteri — https://mushafnotes.vercel.app
+# Tüm arama motorları ve yapay zekâ tarayıcılarına açıktır.
+
+User-agent: *
+Allow: /
+
+# Arama motorları
+User-agent: Googlebot
+Allow: /
+User-agent: Bingbot
+Allow: /
+User-agent: DuckDuckBot
+Allow: /
+User-agent: YandexBot
+Allow: /
+
+# Yapay zekâ tarayıcıları ve ajanları
+User-agent: GPTBot
+Allow: /
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: Claude-User
+Allow: /
+User-agent: anthropic-ai
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: Perplexity-User
+Allow: /
+User-agent: Google-Extended
+Allow: /
+User-agent: Applebot-Extended
+Allow: /
+User-agent: CCBot
+Allow: /
+User-agent: cohere-ai
+Allow: /
+User-agent: meta-externalagent
+Allow: /
+
+Sitemap: https://mushafnotes.vercel.app/sitemap.xml

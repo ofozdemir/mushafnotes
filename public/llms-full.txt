@@ -1,0 +1,127 @@
+# Kur'an Defteri — Tam Açıklama
+
+Son güncelleme: 15 Aralık 2026
+Dil: Türkçe
+Kanonik adres: https://mushafnotes.vercel.app/
+
+## 1. Kur'an Defteri nedir?
+
+Kur'an Defteri, Kur'an-ı Kerim'i düzenli ve derinlemesine çalışmak isteyen okurlar için hazırlanmış ücretsiz bir web uygulamasıdır. Uygulama iki ihtiyacı aynı ekranda buluşturur: Mushaf'ı alışılmış sayfa düzeninde okumak ve okunan ayetlerin karşısına kendi el yazısıyla notlar almak.
+
+Uygulama hem bilgisayarda hem telefonda çalışır. Ana ekrana kurulabilen bir PWA (Kurulabilir Web Uygulaması) olduğu için ayrı bir uygulama mağazasından indirme gerektirmez. İnternet bağlantısı kesildiğinde Mushaf'ı okumaya ve not almaya devam edebilirsiniz.
+
+Kur'an Defteri bir sosyal ağ, reklam platformu veya içerik aboneliği değildir. Kullanıcı hesabı oluşturmak zorunlu tutulmaz. Uygulamanın kendi sunucusu yoktur; notlarınız öncelikle kullandığınız cihazda kalır.
+
+## 2. Kimler için hazırlandı?
+
+- Günlük Kur'an okuma düzenini takip etmek isteyenler
+- Ayetler üzerinde çalışırken satır arası Türkçe mealle birlikte not almak isteyenler
+- Ezber, meal veya tefsir çalışmalarını tek yerde toplamak isteyen öğrenciler ve öğreticiler
+- Kaldığı sayfayı, ayeti ve defter satırını kaybetmek istemeyen okurlar
+- Verilerinin kendi cihazında kalmasına önem veren, isteğe bağlı olarak kendi Google Drive hesabına yedek almak isteyen kullanıcılar
+
+## 3. Okuma deneyimi
+
+### İki okuma modu
+
+Kullanıcı üst çubuktaki tek bir kontrolle iki okuma modu arasında geçiş yapabilir:
+
+1. **Mushaf (sayfa sayfa) modu:** Kur'an-ı Kerim'in 604 sayfalık Mushaf düzenine sadık kalır. Sağ ve sol sayfa çevirme düğmeleri, dokunmatik kaydırma ve klavyenin yön tuşlarıyla sayfalar arasında gezilir.
+2. **Kesintisiz akış (scroll) modu:** Ayetlerin yukarıdan aşağıya aralıksız kaydırılarak okunmasını sağlar.
+
+Okunan yer otomatik olarak hatırlanır. Kullanıcı uygulamayı yeniden açtığında kaldığı sayfa ve ayet konumundan devam eder.
+
+### Metin, meal ve Mushaf süslemeleri
+
+Arapça Kur'an metni sağdan sola, okunaklı bir Mushaf/Uthmani yazı tipiyle gösterilir. Her ayetin hemen altında Türkçe satır arası meal yer alır. Meal isteğe bağlı olarak açılıp kapatılabilir ve yazı boyutu ayarlanabilir.
+
+Geleneksel Mushaf görünümünü destekleyen öğeler şunlardır:
+
+- Ayet sonlarında içinde ayet numarası bulunan süslü ayet durakları
+- Sure başlangıçlarında tezhip esintili çerçeveli başlık bantları
+- Cüz ve hizb geçişlerini gösteren kenar gülleri ve işaretleri
+- Parşömen tonlarında, göz yormayan bir okuma yüzeyi
+
+### Katalog ve gezinme
+
+Sol taraftaki daraltılabilir katalog; 114 sure, 30 cüz ve 604 sayfa arasında arama yapmayı ve tek tıkla ilgili yere gitmeyi sağlar. Masaüstünde panel daraltılabilir, mobilde çekmece olarak açılır. Ekranın altındaki ileri/geri kontrolleri ve klavye ok tuşları sayfa çevirmeyi kolaylaştırır.
+
+## 4. Çizgili çalışma defteri
+
+Defter, Mushaf sayfasının hemen yanında yer alır. Masaüstünde yan yana bölünmüş görünüm, mobilde sekme veya alt-üst bölünmüş düzen kullanılır.
+
+Defterin ayırt edici özelliği satır hizasıdır: Defterdeki yatay çizgiler Mushaf sayfasındaki ayet satırlarıyla aynı hizada ilerler. Kullanıcı fareyle hangi çizgiye tıklarsa imleç doğrudan o satıra odaklanır ve yazmaya başlayabilir. Böylece bir not, karşısındaki ayetle görsel olarak eşleşir. `Enter` tuşu bir alt satıra geçirir; boş satırlar kendiliğinden korunur.
+
+Defter için Google Fonts üzerinden yüklenen iki el yazısı fontu sunulur: **Architects Daughter** ve **Caveat**. Kullanıcı defter ayarlarından dilediği fontu seçebilir. Yazılan her karakter kısa bir gecikmeyle (debounce) otomatik olarak cihazdaki IndexedDB veritabanına kaydedilir; ayrıca "Kaydet" düğmesine basmak gerekmez.
+
+Notlar sayfa, sure ve satır indeksine bağlı olarak saklanır. Böylece aynı sayfaya dönüldüğünde notlar aynı hizada geri gelir.
+
+## 5. Yer imleri
+
+Kullanıcı herhangi bir ayete veya defter satırına özel bir isim vererek yer imi ekleyebilir. Örneğin "Sabır ayeti notum" ya da "Kaldığım yer" gibi adlar kullanılabilir.
+
+Yer imleri listesinden bir kayda tıklandığında uygulama ilgili sayfaya ve ayete gider; varsa ilgili defter satırına kaydırır ve kısa süreliğine vurgular. Yer imleri de diğer veriler gibi cihazda saklanır ve isteğe bağlı olarak Google Drive'a yedeklenir.
+
+## 6. Tilavet ve imleç takibi
+
+İnternet bağlantısı varsa kullanıcı güvenilir bir çevrimiçi kaynaktan (örneğin EveryAyah veya Quran.com ses arşivi) bir hafızın tilavetini dinleyebilir. Ses oynarken okunan ayet anlık olarak vurgulanır; sayfa veya akış görünümü okunan yeri otomatik olarak takip eder. Veri desteklediğinde kelime düzeyinde vurgulama da amaçlanır.
+
+Tilavet sesleri çevrimdışı kullanım için uygulamaya gömülü değildir. İnternet yoksa kullanıcıya seslendirmenin bağlantı gerektirdiği nazikçe bildirilir; okuma ve not alma özellikleri çalışmaya devam eder.
+
+## 7. Google hesabı ve Google Drive yedeği
+
+Google ile giriş tamamen isteğe bağlıdır. Kullanıcı giriş yapmadığında da uygulamanın tüm yerel özellikleri açıktır.
+
+Giriş yapan kullanıcının notları, yer imleri ve son kaldığı sayfa/ayet bilgisi kendi Google Drive hesabında, yalnızca bu uygulamanın erişebildiği `appDataFolder` adlı özel alanda tek bir JSON yedek dosyası olarak saklanır. Uygulama kullanıcının diğer Drive dosyalarını göremez, değiştiremez veya silemez. Yedekleme arka planda otomatik yapılır.
+
+Kullanıcı başka bir cihazda Google hesabıyla giriş yaptığında Drive'daki yedek indirilir, yerel verilerle birleştirilir ve uygulama doğrudan en son kalınan sayfayı açarak kullanıcıyı karşılar.
+
+Ayrıntılar için: https://mushafnotes.vercel.app/auth.html
+
+## 8. Gizlilik ve veri saklama
+
+- **Yerel öncelik:** Notlar, yer imleri, tercihler ve okuma konumu cihazdaki IndexedDB veritabanında tutulur.
+- **Sunucu yok:** Uygulamanın kendi arka uç sunucusu, kullanıcı hesabı sistemi veya veri tabanı yoktur.
+- **Takip yok:** Reklam, üçüncü taraf analitik veya kullanıcı profilleme hizmeti kullanılmaz.
+- **Satış yok:** Hiçbir kullanıcı verisi satılmaz veya reklam amacıyla paylaşılmaz.
+- **Dış servisler:** Google Fonts yazı tiplerini iletir; tilavet özelliği kullanıldığında ses CDN'ine istek gider; Google ile giriş yalnızca kullanıcı başlattığında Google servislerine bağlanır.
+- **Kontrol kullanıcıda:** Kullanıcı tarayıcı verilerini temizleyerek yerel kayıtları, Google hesap ayarlarından da uygulamanın Drive iznini kaldırarak bulut yedeğini silebilir.
+
+## 9. Çevrimdışı kullanım ve kurulum
+
+Uygulama bir service worker aracılığıyla uygulama kabuğunu ve yazı tiplerini önbelleğe alır. İlk açılıştan sonra Mushaf metni ve mealler yerel önbellekten okunabilir; not alma ve yer imi özellikleri bağlantı olmadan çalışır. Tarayıcı menüsündeki "Uygulamayı yükle" veya "Ana ekrana ekle" seçeneğiyle cihaza kurulabilir.
+
+## 10. Teknik genel bakış
+
+- Vite, React ve TypeScript ile geliştirilen tek sayfalık uygulama (SPA)
+- Tailwind CSS ile oluşturulmuş duyarlı arayüz
+- IndexedDB üzerinde Dexie.js veri katmanı
+- `vite-plugin-pwa` ve Workbox ile manifest, service worker ve önbellekleme
+- Kur'an metni ve meal için hafif, önbelleklenebilir statik veri parçaları
+- Google Identity Services (OAuth 2.0) ve Google Drive API `appDataFolder` kapsamı
+- Vercel'de statik yayın ve ileride Tauri v2 ile masaüstü/mobil paketleme uyumu
+
+## 11. Sık sorulan sorular
+
+**Kur'an Defteri'ni kullanmak için hesap açmam gerekir mi?**
+Hayır. Uygulama hesap olmadan tam olarak çalışır. Google hesabı yalnızca cihazlar arası yedek isteyenler içindir.
+
+**Notlarım nerede saklanır?**
+Öncelikle kullandığınız cihazın tarayıcı veritabanında. Google ile giriş yaparsanız ayrıca kendi Drive hesabınızdaki uygulamaya özel klasörde yedeklenir.
+
+**İnternet olmadan okuyabilir miyim?**
+Uygulama bir kez yüklendikten sonra Mushaf metni, meal ve notlar çevrimdışı kullanılabilir. Tilavet dinlemek için internet gerekir.
+
+**Meal ve ses kaynağı hangisidir?**
+Uygulama Türkçe meal ve Arapça Mushaf metnini güvenilir, açıkça atıf yapılan kaynaklardan sunar. Seslendirme için seçili hafızın çevrimiçi tilavet kaydı kullanılır. Kaynak bilgileri uygulama içinde ayrıca belirtilir.
+
+**Uygulama resmî bir Diyanet yayını mı?**
+Hayır. Kur'an Defteri bağımsız bir çalışma aracıdır; resmî bir kurum yayını değildir.
+
+## 12. Bağlantılar
+
+- Ana sayfa: https://mushafnotes.vercel.app/
+- Gizlilik ve Google girişi: https://mushafnotes.vercel.app/auth.html
+- Site haritası: https://mushafnotes.vercel.app/sitemap.xml
+- Kaynak kodu ve geri bildirim: https://github.com/ofozdemir/mushafnotes
+- Özet LLM dosyası: https://mushafnotes.vercel.app/llms.txt

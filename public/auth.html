@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Google ile Giriş, Gizlilik ve Veri Saklama — Kur'an Defteri</title>
+    <meta
+      name="description"
+      content="Kur'an Defteri'nin Google ile giriş, Google Drive yedeği, gizlilik ve veri saklama yaklaşımını açıkça anlatan bilgilendirme sayfası."
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0f4c3a" />
+    <link rel="canonical" href="https://mushafnotes.vercel.app/auth.html" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --parchment-50: #fdfaf3;
+        --parchment-100: #f7eedc;
+        --parchment-200: #eeddc0;
+        --emerald-deep: #0f4c3a;
+        --emerald-mid: #1c6a53;
+        --emerald-soft: #dcece4;
+        --gold-400: #c79f51;
+        --gold-600: #876225;
+        --ink-900: #1a2c24;
+        --ink-700: #3c5046;
+        --ink-500: #56675d;
+        --cream: #fffdf8;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        color: var(--ink-900);
+        background:
+          radial-gradient(circle at 88% 4%, rgba(199, 159, 81, 0.16), transparent 30rem),
+          radial-gradient(circle at 4% 30%, rgba(28, 106, 83, 0.08), transparent 26rem),
+          var(--parchment-50);
+        font-family: 'Manrope', ui-sans-serif, system-ui, -apple-system, sans-serif;
+        line-height: 1.75;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: var(--emerald-deep);
+        text-underline-offset: 0.2em;
+        text-decoration-thickness: 1px;
+      }
+
+      a:hover {
+        color: var(--gold-600);
+      }
+
+      a:focus-visible {
+        outline: 2px solid var(--gold-400);
+        outline-offset: 3px;
+        border-radius: 4px;
+      }
+
+      .skip-link {
+        position: absolute;
+        top: -100px;
+        left: 1rem;
+        z-index: 10;
+        padding: 0.65rem 1rem;
+        border-radius: 999px;
+        color: var(--cream);
+        background: var(--emerald-deep);
+        font-weight: 700;
+      }
+
+      .skip-link:focus {
+        top: 1rem;
+      }
+
+      .topbar {
+        border-bottom: 1px solid rgba(199, 159, 81, 0.28);
+        background: rgba(253, 250, 243, 0.86);
+        backdrop-filter: blur(12px);
+      }
+
+      .topbar-inner,
+      main,
+      footer {
+        width: min(100% - 2.5rem, 52rem);
+        margin-inline: auto;
+      }
+
+      .topbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-block: 1rem;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: var(--ink-900);
+        text-decoration: none;
+      }
+
+      .brand img {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 0.75rem;
+        box-shadow: 0 8px 18px -10px rgba(15, 76, 58, 0.55);
+      }
+
+      .brand-name {
+        display: block;
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.2rem;
+        font-weight: 700;
+        line-height: 1.15;
+      }
+
+      .brand-sub {
+        display: block;
+        color: var(--ink-500);
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .back-link {
+        flex: none;
+        padding: 0.5rem 0.95rem;
+        border: 1px solid rgba(15, 76, 58, 0.2);
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        text-decoration: none;
+      }
+
+      main {
+        padding-block: 3.5rem 4rem;
+      }
+
+      .eyebrow {
+        display: inline-block;
+        margin: 0 0 1rem;
+        padding: 0.35rem 0.8rem;
+        border: 1px solid rgba(199, 159, 81, 0.5);
+        border-radius: 999px;
+        color: var(--gold-600);
+        background: rgba(255, 253, 248, 0.75);
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2 {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--emerald-deep);
+        text-wrap: balance;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(2.1rem, 5vw, 3.2rem);
+        line-height: 1.12;
+        letter-spacing: -0.02em;
+      }
+
+      .lead {
+        margin: 1.25rem 0 0;
+        max-width: 44rem;
+        color: var(--ink-700);
+        font-size: 1.05rem;
+      }
+
+      .callout {
+        display: flex;
+        gap: 0.9rem;
+        margin-top: 2rem;
+        padding: 1.2rem 1.35rem;
+        border: 1px solid rgba(28, 106, 83, 0.2);
+        border-radius: 1.1rem;
+        background: var(--emerald-soft);
+        color: var(--ink-900);
+      }
+
+      .callout strong {
+        display: block;
+        margin-bottom: 0.2rem;
+        color: var(--emerald-deep);
+      }
+
+      .callout p {
+        margin: 0;
+      }
+
+      .toc {
+        margin-top: 2rem;
+        padding: 1.25rem 1.4rem;
+        border: 1px solid rgba(199, 159, 81, 0.32);
+        border-radius: 1.1rem;
+        background: rgba(255, 253, 248, 0.8);
+      }
+
+      .toc h2 {
+        margin: 0 0 0.6rem;
+        font-family: inherit;
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .toc ol {
+        margin: 0;
+        padding-left: 1.25rem;
+        columns: 2;
+        column-gap: 2rem;
+        font-size: 0.92rem;
+      }
+
+      .toc li {
+        break-inside: avoid;
+        margin-block: 0.2rem;
+      }
+
+      section {
+        margin-top: 2.75rem;
+        scroll-margin-top: 1.5rem;
+      }
+
+      section h2 {
+        margin: 0 0 0.75rem;
+        font-size: clamp(1.45rem, 3vw, 1.85rem);
+        line-height: 1.25;
+      }
+
+      section p {
+        margin: 0.75rem 0 0;
+        color: var(--ink-700);
+      }
+
+      .card-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+        margin-top: 1.25rem;
+      }
+
+      .card {
+        padding: 1.2rem 1.25rem;
+        border: 1px solid rgba(199, 159, 81, 0.3);
+        border-radius: 1rem;
+        background: var(--cream);
+        box-shadow: 0 18px 40px -30px rgba(19, 32, 27, 0.35);
+      }
+
+      .card h3 {
+        margin: 0 0 0.4rem;
+        color: var(--emerald-deep);
+        font-size: 1rem;
+        font-weight: 800;
+      }
+
+      .card p {
+        margin: 0;
+        font-size: 0.93rem;
+      }
+
+      .scope-list,
+      .plain-list {
+        margin: 1rem 0 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 0.65rem;
+      }
+
+      .scope-list li,
+      .plain-list li {
+        position: relative;
+        padding: 0.85rem 1rem 0.85rem 2.4rem;
+        border: 1px solid rgba(15, 76, 58, 0.12);
+        border-radius: 0.85rem;
+        background: rgba(255, 253, 248, 0.72);
+        color: var(--ink-700);
+      }
+
+      .scope-list li::before,
+      .plain-list li::before {
+        content: '';
+        position: absolute;
+        left: 1rem;
+        top: 1.18rem;
+        width: 0.55rem;
+        height: 0.55rem;
+        border-radius: 2px;
+        background: var(--gold-400);
+        transform: rotate(45deg);
+      }
+
+      .scope-list strong {
+        color: var(--ink-900);
+      }
+
+      code {
+        padding: 0.12em 0.42em;
+        border-radius: 0.35rem;
+        background: var(--parchment-100);
+        color: var(--emerald-deep);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.88em;
+      }
+
+      .note {
+        margin-top: 1.1rem;
+        padding: 1rem 1.2rem;
+        border-left: 3px solid var(--gold-400);
+        border-radius: 0 0.85rem 0.85rem 0;
+        background: rgba(247, 238, 220, 0.66);
+        color: var(--ink-700);
+        font-size: 0.94rem;
+      }
+
+      footer {
+        padding-block: 1.5rem 2.75rem;
+        border-top: 1px solid rgba(199, 159, 81, 0.28);
+        color: var(--ink-500);
+        font-size: 0.85rem;
+      }
+
+      .footer-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 1.5rem;
+      }
+
+      .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 1.1rem;
+      }
+
+      footer p {
+        margin: 0;
+      }
+
+      @media (max-width: 640px) {
+        .topbar-inner,
+        main,
+        footer {
+          width: min(100% - 2rem, 52rem);
+        }
+
+        main {
+          padding-block: 2.5rem 3rem;
+        }
+
+        .toc ol,
+        .card-grid {
+          grid-template-columns: 1fr;
+          columns: 1;
+        }
+
+        .brand-sub {
+          display: none;
+        }
+
+        .back-link {
+          padding: 0.45rem 0.8rem;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#icerik">İçeriğe geç</a>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="/" aria-label="Kur'an Defteri ana sayfa">
+          <img src="/favicon.svg" alt="" width="40" height="40" />
+          <span>
+            <span class="brand-name">Kur'an Defteri</span>
+            <span class="brand-sub">Mushaf &amp; Çalışma Defteri</span>
+          </span>
+        </a>
+        <a class="back-link" href="/">← Ana sayfaya dön</a>
+      </div>
+    </header>
+
+    <main id="icerik">
+      <p class="eyebrow">Gizlilik ve Veri Şeffaflığı</p>
+      <h1>Google ile giriş, gizlilik ve veri saklama</h1>
+      <p class="lead">
+        Kur'an Defteri hesap açmadan, tamamen cihazınızda çalışır. Google ile giriş isteğe bağlıdır ve yalnızca
+        notlarınızı, yer imlerinizi ve son kaldığınız yeri kendi Google Drive hesabınıza yedeklemenizi sağlar.
+        Bu sayfa, hangi bilgilere neden erişildiğini ve verilerinizin nerede tutulduğunu sade bir dille açıklar.
+      </p>
+
+      <div class="callout" role="note">
+        <div>
+          <strong>Kısa özet</strong>
+          <p>
+            Kendi sunucumuz yok, reklam göstermiyoruz ve sizi takip etmiyoruz. Google Drive'ınızdaki yalnızca
+            uygulamanın kendi oluşturduğu yedek dosyasına erişiriz; diğer dosyalarınızı göremeyiz.
+          </p>
+        </div>
+      </div>
+
+      <nav class="toc" aria-label="Sayfa içindekiler">
+        <h2>Bu sayfada</h2>
+        <ol>
+          <li><a href="#hesap">Hesap zorunlu mu?</a></li>
+          <li><a href="#izinler">Google izinleri nelerdir?</a></li>
+          <li><a href="#veriler">Veriler nerede saklanır?</a></li>
+          <li><a href="#senkronizasyon">Senkronizasyon nasıl çalışır?</a></li>
+          <li><a href="#silme">İzinlerimi nasıl geri alırım?</a></li>
+          <li><a href="#takip">Çerez, reklam ve takip</a></li>
+          <li><a href="#dis-servisler">Dış servisler</a></li>
+          <li><a href="#iletisim">İletişim</a></li>
+        </ol>
+      </nav>
+
+      <section id="hesap">
+        <h2>Hesap zorunlu mu?</h2>
+        <p>
+          Hayır. Kur'an Defteri'ni hiçbir hesap oluşturmadan kullanabilirsiniz. Mushaf'ı okuyabilir, çizgili deftere
+          not alabilir, yer imleri ekleyebilir ve okuma geçmişinizi cihazınızda tutabilirsiniz. Google ile giriş
+          yalnızca cihazlar arasında yedek ve devamlılık isteyen kullanıcılar içindir.
+        </p>
+      </section>
+
+      <section id="izinler">
+        <h2>Google izinleri nelerdir?</h2>
+        <p>
+          Google hesabınızla giriş yapmayı seçtiğinizde Google, hangi bilgilere erişmek istediğimizi açıkça gösterir.
+          İstediğimiz izinler yalnızca şunlardır:
+        </p>
+        <ul class="scope-list">
+          <li>
+            <strong>Temel profil bilgileri:</strong> Adınız, e-posta adresiniz ve profil resminiz. Hesabınızı
+            tanımak ve hangi Google hesabıyla yedek aldığınızı göstermek için kullanılır.
+          </li>
+          <li>
+            <strong>Uygulamaya özel Drive alanı (<code>drive.appdata</code> / <code>appDataFolder</code>):</strong>
+            Yalnızca Kur'an Defteri'nin kendi oluşturduğu yedek dosyasını okuma, oluşturma ve güncelleme izni.
+          </li>
+        </ul>
+        <p class="note">
+          Bu izin Google Drive'ınızdaki diğer dosya ve klasörleri görmenize, değiştirmenize veya silmenize izin
+          vermez. Uygulamanın oluşturduğu yedek, Drive'ınızda uygulamaya ayrılmış gizli bir alanda tek dosya olarak
+          tutulur.
+        </p>
+      </section>
+
+      <section id="veriler">
+        <h2>Veriler nerede saklanır?</h2>
+        <div class="card-grid">
+          <div class="card">
+            <h3>Önce bu cihaz</h3>
+            <p>
+              Notlar, yer imleri, okuma tercihleri ve son kaldığınız sayfa/ayet önce tarayıcınızın kendi yerel
+              veritabanında (IndexedDB) saklanır. Bu veriler cihazınızdan dışarı çıkmaz.
+            </p>
+          </div>
+          <div class="card">
+            <h3>İsteğe bağlı Drive yedeği</h3>
+            <p>
+              Google ile giriş yaparsanız aynı bilgiler JSON biçiminde tek bir yedek dosyası olarak kendi Google
+              Drive hesabınızdaki <code>appDataFolder</code> alanına yazılır.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Kendi sunucumuz yok</h3>
+            <p>
+              Notlarınızı toplayan, saklayan veya işleyen bir arka uç sunucumuz bulunmuyor. Verileriniz yalnızca
+              cihazınız ile Google hesabınız arasında taşınır.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Satış ve paylaşım yok</h3>
+            <p>
+              Kişisel verileriniz satılmaz, reklam amacıyla kullanılmaz ve üçüncü taraflarla paylaşılmaz.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="senkronizasyon">
+        <h2>Senkronizasyon nasıl çalışır?</h2>
+        <p>
+          Giriş yaptıktan sonra uygulama Drive'daki yedeği denetler. Yedek yoksa mevcut yerel verilerinizle yeni bir
+          yedek oluşturur. Yedek varsa cihazınıza indirilir ve yerel verilerle birleştirilir. Notlarda ve yer
+          imlerinde çakışma olursa en güncel kayıtlar esas alınır; hiçbir not sessizce silinmez.
+        </p>
+        <p>
+          Defterde yaptığınız değişiklikler kısa bir gecikmeyle otomatik olarak kaydedilir ve giriş yapmışsanız
+          Drive yedeği güncellenir. Başka bir cihazda uygulamayı açıp Google hesabınızla giriş yaptığınızda son
+          kaldığınız sayfa açılır; böylece okumaya ve not almaya kaldığınız yerden devam edersiniz.
+        </p>
+        <p class="note">
+          Google oturum izni geçici bir erişim belirteciyle çalışır. Bu belirteç Google hesabınızın şifresi değildir
+          ve yalnızca yukarıda açıklanan izinlerle sınırlıdır. Uygulamadan çıktığınızda erişim belirteci silinir.
+        </p>
+      </section>
+
+      <section id="silme">
+        <h2>İzinlerimi ve verilerimi nasıl silerim?</h2>
+        <ul class="plain-list">
+          <li>
+            <strong>Yerel veriler:</strong> Tarayıcı ayarlarından bu sitenin site verilerini/çerezlerini temizlemek
+            notlarınızı, yer imlerinizi ve okuma geçmişinizi cihazınızdan siler.
+          </li>
+          <li>
+            <strong>Drive yedeği:</strong> Google Drive'ınızda uygulamaya özel alanı yönetmek için uygulamadaki
+            bağlantıyı kesme seçeneğini kullanabilir veya Drive'daki uygulama verilerini temizleyebilirsiniz.
+          </li>
+          <li>
+            <strong>Google erişimi:</strong>
+            <a href="https://myaccount.google.com/permissions" rel="noopener noreferrer" target="_blank">
+              Google Hesabı → Güvenlik → Üçüncü taraf uygulamalar
+            </a>
+            sayfasından Kur'an Defteri'nin erişimini istediğiniz an kaldırabilirsiniz.
+          </li>
+        </ul>
+      </section>
+
+      <section id="takip">
+        <h2>Çerez, reklam ve takip</h2>
+        <p>
+          Kur'an Defteri reklam göstermez, üçüncü taraf analitik araçları kullanmaz ve kullanıcıları profillemez.
+          Uygulamanın kendisi işlevsellik için gerekli olmayan çerezler yerleştirmez. Google ile giriş sırasında
+          Google'ın kendi kimlik doğrulama akışı, Google'ın güvenlik politikalarına bağlı olarak kendi çerezlerini
+          kullanabilir.
+        </p>
+      </section>
+
+      <section id="dis-servisler">
+        <h2>Dış servisler</h2>
+        <ul class="plain-list">
+          <li>
+            <strong>Google Fonts:</strong> Arayüz ve el yazısı yazı tipleri Google'ın yazı tipi servisinden yüklenir.
+            Bu istek sırasında IP adresiniz gibi standart bağlantı bilgileri Google'a iletilir.
+          </li>
+          <li>
+            <strong>Google Kimlik ve Drive servisleri:</strong> Yalnızca Google ile giriş yapmayı seçtiğinizde ve
+            yedekleme sırasında kullanılır.
+          </li>
+          <li>
+            <strong>Tilavet sesi CDN'i:</strong> Ses oynatıcıyı kullanmaya başladığınızda seçilen hafızın ses
+            dosyaları güvenilir bir çevrimiçi ses kaynağından (örneğin EveryAyah veya Quran.com) alınır. Bu özellik
+            internet bağlantısı gerektirir.
+          </li>
+          <li>
+            <strong>Kur'an metni ve meal verisi:</strong> Mushaf metni, meal ve tefsir gibi içerikler uygulama
+            içinde açıkça atıf yapılan kaynaklardan sağlanır.
+          </li>
+        </ul>
+      </section>
+
+      <section id="iletisim">
+        <h2>İletişim ve geri bildirim</h2>
+        <p>
+          Gizlilik, veri saklama veya uygulama hakkındaki sorularınızı ve geri bildirimlerinizi projenin
+          <a href="https://github.com/ofozdemir/mushafnotes/issues" rel="noopener noreferrer" target="_blank">
+            GitHub sorun takip sayfasından
+          </a>
+          iletebilirsiniz.
+        </p>
+        <p><strong>Yürürlük tarihi:</strong> 15 Aralık 2026</p>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-inner">
+        <p>© 2026 Kur'an Defteri — Mushaf &amp; Çalışma Defteri</p>
+        <nav class="footer-links" aria-label="Alt bağlantılar">
+          <a href="/">Ana sayfa</a>
+          <a href="/llms.txt">Özet LLM dosyası</a>
+          <a href="/llms-full.txt">Tam açıklama</a>
+          <a href="/sitemap.xml">Site haritası</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

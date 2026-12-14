@@ -1,0 +1,35 @@
+# Kur'an Defteri
+
+> Kur'an Defteri, Kur'an-ı Kerim'i 604 sayfalık Mushaf düzeninde veya kesintisiz akışta okumayı, her ayetin altında Türkçe meali görmeyi ve sayfanın yanındaki çizgili deftere satır hizalı notlar almayı sağlayan ücretsiz bir PWA'dır.
+
+Kur'an Defteri tarayıcıda ve kurulabilir masaüstü/mobil uygulama olarak çalışır. Hesap açmak zorunlu değildir; notlar, yer imleri ve okuma geçmişi öncelikle cihazın kendi tarayıcı veritabanında (IndexedDB) saklanır. İsteyen kullanıcılar Google hesabıyla giriş yaparak bu verileri kendi Google Drive hesaplarındaki uygulamaya özel alana yedekleyebilir.
+
+## Temel Sayfalar
+
+- [Ana sayfa](https://mushafnotes.vercel.app/): Uygulamanın amacı, özellikleri ve kullanım akışı.
+- [Gizlilik, Google girişi ve veri saklama](https://mushafnotes.vercel.app/auth.html): Hangi verilerin işlendiğini, Google Drive izninin kapsamını ve izinlerin nasıl geri alınacağını açıklar.
+- [Tam açıklama](https://mushafnotes.vercel.app/llms-full.txt): Okuma modları, defter, yer imleri, tilavet takibi, çevrimdışı kullanım ve veri akışına dair ayrıntılı Türkçe metin.
+
+## Özellikler
+
+- 604 sayfalık Mushaf (sayfa sayfa) ve kesintisiz akış (scroll) okuma modları
+- Uthmani Arapça metin ve isteğe bağlı Türkçe satır arası meal
+- Geleneksel ayet durakları, sure başlıkları, cüz ve hizb işaretleri
+- Sure, cüz ve sayfa kataloğu; klavye ve dokunmatik sayfa çevirme
+- Ayet satırlarıyla hizalı, tıklanan satıra odaklanan çizgili not defteri
+- Architects Daughter ve Caveat el yazısı fontları
+- İsimlendirilebilir yer imleri ve yer imine tıklayınca ilgili sayfa, ayet ve defter satırına gitme
+- İnternet varken hafız tilaveti ve okunan ayetin otomatik vurgulanması
+- İsteğe bağlı Google hesabı ve Google Drive (`appDataFolder`) yedeği
+- Çevrimdışı çalışma ve ana ekrana kurulabilme (PWA)
+
+## Önemli Notlar
+
+- Google ile giriş isteğe bağlıdır; yerel kullanım her zaman açıktır.
+- Uygulamanın kendi sunucusu, reklam ağı veya kullanıcı takip sistemi yoktur.
+- Drive erişimi yalnızca uygulamanın kendi oluşturduğu yedek dosyasını kapsar; kullanıcının diğer Drive dosyalarına erişilmez.
+- Tilavet sesi için internet bağlantısı gerekir; çevrimdışıyken kullanıcıya bilgi verilir.
+
+## Son Güncelleme
+
+15 Aralık 2026
