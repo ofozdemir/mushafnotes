@@ -50,4 +50,13 @@
 
 ## Commit Geçmişi
 
-Henüz commit yok. Her commit sonrası `git log --oneline` çıktısı bu bölüme eklenecektir.
+### 2026-12-15 — Faz 1 tamamlandı
+
+`git log --oneline` (Faz 1 özellik commit'i sonrası):
+
+```text
+7fbe3c9 feat: complete phase 1 foundation with PWA and SEO
+```
+
+- **7fbe3c9** — Vite + React + TypeScript + Tailwind + PWA kurulumu, açık Mushaf SVG favicon ve PNG ikon seti, animasyonlu Splash, ana sayfa kabuğu, `robots.txt`, `sitemap.xml`, `llms.txt`, `llms-full.txt`, `auth.html`, Vercel yapılandırması ve doğrulama.
+- Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
