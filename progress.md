@@ -8,7 +8,7 @@
 | Faz | Kapsam | Durum |
 | --- | --- | --- |
 | Faz 1 | Kurulum, marka, Splash, PWA & SEO temeli | Tamamlandı |
-| Faz 2 | Kur'an veri katmanı & Mushaf görünümü | Bekliyor |
+| Faz 2 | Kur'an veri katmanı & Mushaf görünümü | Tamamlandı |
 | Faz 3 | Çizgili defter & yer imleri | Bekliyor |
 | Faz 4 | Seslendirme & imleç takibi | Bekliyor |
 | Faz 5 | Google Auth & Drive senkronizasyonu | Bekliyor |
@@ -24,8 +24,14 @@
 - **Site adresi:** `https://mushafnotes.vercel.app` varsayılan kanonik adres olarak `site.config.json` içinde tutulur. `robots.txt` ve `sitemap.xml` bu dosyadan `npm run seo:generate` ile üretilir.
 - **SEO/GEO:** `robots.txt`, `sitemap.xml` (ana sayfa + `auth.html` + 114 sure rotası = 116 URL), `llms.txt`, `llms-full.txt`, herkese açık `auth.html` gizlilik/veri dokümanı, JSON-LD `WebSite` + `WebApplication` ve sayfa kaynağında görünür doğal Türkçe `<article>` metni. Gizli metin/anahtar kelime doldurma tekniği kullanılmaz.
 - **Vercel:** `vercel.json` uzantısız rotaları `/index.html` dosyasına yönlendirir; `sw.js` için yeniden doğrulama, temel güvenlik başlıkları ve manifest içerik tipi tanımlıdır.
-- **Yerel veri (Faz 2+):** Dexie.js / IndexedDB. Notlar, yer imleri ve okuma geçmişi yalnızca cihazda tutulur.
-- **Kur'an verisi (Faz 2+):** Hafif, önbelleklenebilir statik chunk/JSON yapıları; Arapça metin ve Türkçe meal. Tüm metin tek dosyaya gömülmeyecek.
+- **Yerel veri (Faz 2+):** Dexie.js 4 / IndexedDB veritabanı `mushafnotes`; `notes` (`&[page+line]` benzersiz), `bookmarks`, `readingProgress` (`key: 'last'`) ve `settings` tabloları. Notlar, yer imleri ve okuma geçmişi yalnızca cihazda tutulur.
+- **Kur'an verisi (Faz 2+):** `scripts/generate-quran-data.mjs` (`npm run quran:generate`) AlQuran Cloud'dan Tanzil Uthmani Arapça metni ve Diyanet İşleri mealini, Quran.com API v4'ten Türkçe sure adlarını çeker. 1 ve 9 dışındaki surelerin ilk ayetindeki besmele öneki temizlenir; besmele sure başlığında ayrı gösterilir. Çıktı: `public/quran/meta.json` (114 sure, 30 cüz, 60 hizb), `pages/001–604.json` ve `surahs/001–114.json` (toplam ~6,9 MB, tümü tek dosyaya gömülmeden parça parça yüklenir).
+- **Önbellek:** `quran/meta.json` PWA ön-önbelleğine dahil; sayfa/sure JSON parçaları Workbox `CacheFirst` (`quran-text-chunks`, en fazla 800 girdi) ile ziyaret edildikçe çevrimdışına alınır.
+- **Okuyucu rotaları:** `/oku` (kaldığı yerden devam), `/oku/sayfa/:page`, `/sure/:surah` (`?ayet=s:a` hedefi destekler). Sayfa/sure geçişleri `history.replaceState` ile URL'ye yansıtılır; `vercel.json` SPA rewrite tüm rotaları karşılar.
+- **Okuyucu düzeni:** Üstte yapışkan ReaderHeader (katalog aç/kapa, ana sayfa, Mushaf/Akış mod anahtarı, Meal aç/kapa); solda masaüstünde daraltılabilir, mobilde çekmece şeklinde Sureler/Cüzler/Sayfalar sekmeli aranabilir katalog; altta yapışkan sayfa çevirme çubuğu (önceki/sonraki, cüz + sure bilgisi) ve klavye sol/sağ ok desteği.
+- **Mushaf görünümü:** 604 sayfalık Mushaf bölünmesine göre kağıt dokulu tezhip çerçeveli sayfa, süslü sure banner'ı (besmele dahil), Arapça-Indic rakamlı gül ayet durakları, cüz/hizb geçiş işaretleri ve kenarda cüz gülü; her ayetin altında açılıp kapanabilen sağa hizalı Türkçe meal.
+- **Kesintisiz akış:** Seçilen sureden başlayıp 114. sureye kadar sonsuz kaydırma (IntersectionObserver ile sonraki sure önceden yüklenir, önceki sure isteğe bağlı eklenir); görünür ayete göre aktif sure/sayfa ve okuma konumu güncellenir, hedef ayete yumuşak kaydırma + vurgulama yapılır.
+- **Ayarlar & konum:** `settings` tablosunda `reader` kaydı olarak okuma modu ve meal görünürlüğü; `readingProgress` tablosunda son sayfa/sure/ayet debounce ile kaydedilir, `/oku` açılışında geri yüklenir.
 - **Bulut yedek (Faz 5):** Google Identity Services (OAuth 2.0, tarayıcı token modeli) + Google Drive `appDataFolder`. Sunucu yok; yalnızca kullanıcının kendi Drive alanına JSON yedek.
 
 ## Tamamlanan Modüller
@@ -37,6 +43,25 @@
 - [x] Ana sayfa kabuğu: Header (mobil menü), Hero + temsilî Mushaf/Defter önizlemesi, özellik kartları, üç adımlık akış, hakkında makalesi, footer
 - [x] SEO dosyaları: `robots.txt`, `sitemap.xml`, `llms.txt`, `llms-full.txt`, `auth.html`
 - [x] Vercel SPA yapılandırması ve doğrulama
+- [x] Faz 2: Dexie.js şeması (`notes`, `bookmarks`, `readingProgress`, `settings`)
+- [x] Faz 2: Kur'an veri üreticisi ve statik veri parçaları (`meta.json`, 604 sayfa, 114 sure)
+- [x] Faz 2: Mushaf sayfa görünümü, tezhip çerçevesi, sure banner'ı, ayet gülleri, cüz/hizb işaretleri, satır arası meal
+- [x] Faz 2: Kesintisiz akış modu, sonsuz yükleme, hedef ayete kaydırma ve konum takibi
+- [x] Faz 2: Sol katalog (Sureler/Cüzler/Sayfalar, arama, mobil çekmece, masaüstü daraltma)
+- [x] Faz 2: Alt sayfa kontrol çubuğu, klavye ok tuşları, URL senkronizasyonu, ayar ve okuma konumu kalıcılığı
+- [x] Faz 2: Ana sayfa giriş bağlantıları (`/oku`), PWA veri önbelleği ve dokümantasyon güncellemesi
+
+## Doğrulama (Faz 2)
+
+- `npm run check` (oxlint + `tsc -b` + `vite build`): başarılı; 32 PWA ön-önbellek girdisi (`quran/meta.json` dahil).
+- `npm run quran:generate`: 604 sayfa ve 6236 ayet doğrulandı; sure başlarında besmele öneki temizliği kontrol edildi (1, 2, 9, 27. sureler).
+- Playwright + Chrome (1440 ve 390 px):
+  - `/oku` → `/oku/sayfa/1`; `ArrowLeft` ile 2. sayfa; `ArrowRight` ve sayfa butonlarıyla önceki/sonraki; 604. sayfada sonraki devre dışı.
+  - Meal aç/kapa, 50. sayfaya sure kataloğundan geçiş, 30. cüz ve sayfa arama ile 250. sayfaya geçiş.
+  - Mod değişimi (`/oku/sayfa/50` → `/sure/3`), sonsuz akışta sonraki sure yükleme, katalogdan Yâsîn'e geçiş, mobil çekmece aç/kapa ve sure seçimi.
+  - Masaüstü katalog daraltma; mobilde 390 px'te yatay taşma yok; konsol hatası yok; okuyucuda tek `<h1>`.
+  - `/sure/36` doğrudan rota, son okunan sayfanın `/oku` açılışında geri yüklenmesi ve çevrimdışı yeniden yüklemede ziyaret edilen sayfanın açılması doğrulandı.
+- Not: oxlint yalnızca bilinçli effect tabanlı veri yükleme/başlatma noktalarında 3 `react(set-state-in-effect)` uyarısı verir; hata yoktur.
 
 ## Doğrulama (Faz 1)
 
@@ -59,4 +84,17 @@
 ```
 
 - **7fbe3c9** — Vite + React + TypeScript + Tailwind + PWA kurulumu, açık Mushaf SVG favicon ve PNG ikon seti, animasyonlu Splash, ana sayfa kabuğu, `robots.txt`, `sitemap.xml`, `llms.txt`, `llms-full.txt`, `auth.html`, Vercel yapılandırması ve doğrulama.
+- Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
+
+### 2026-12-15 — Faz 2 tamamlandı
+
+`git log --oneline` (Faz 2 özellik commit'i sonrası):
+
+```text
+e386fee feat: add Quran data layer and Mushaf reader
+4b50557 docs: record phase 1 progress and verification
+7fbe3c9 feat: complete phase 1 foundation with PWA and SEO
+```
+
+- **e386fee** — Dexie.js şeması, Kur'an veri üreticisi ve statik sayfa/sure parçaları, Mushaf ve kesintisiz akış okuyucuları, aranabilir katalog, süslemeler, sayfa/kaydırma kontrolleri, URL senkronizasyonu, PWA veri önbelleği, ana sayfa bağlantıları ve README güncellemesi.
 - Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
