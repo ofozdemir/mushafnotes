@@ -1,4 +1,3 @@
-import { BookOpen, NotebookPen } from 'lucide-react'
 import {
   useCallback,
   useEffect,
@@ -16,6 +15,7 @@ import { useCloudSync } from '../cloud/useCloudSync'
 import { getLastProgress, saveProgress, type BookmarkRecord } from '../db/database'
 import { useBookmarks } from '../hooks/useBookmarks'
 import { useReaderSettings, type ReadingMode } from '../hooks/useReaderSettings'
+import { useTheme } from '../hooks/useTheme'
 import {
   findSurahForVerse,
   juzForPage,
@@ -34,11 +34,13 @@ import { parseReaderRoute } from '../lib/readerRoute'
 import { BookmarkDialog, type BookmarkDraft } from '../notebook/BookmarkDialog'
 import { NotebookPanel, type NotebookTarget } from '../notebook/NotebookPanel'
 import { CatalogSidebar } from './CatalogSidebar'
+import { MobileBottomBar } from './MobileBottomBar'
 import { MushafPage } from './MushafPage'
 import { ErrorBlock, LoadingBlock } from './Ornaments'
 import { PageControls } from './PageControls'
 import { ReaderHeader } from './ReaderHeader'
 import { ScrollReader } from './ScrollReader'
+import { SettingsPanel } from './SettingsPanel'
 
 interface ScrollStart {
   surah: number
@@ -50,8 +52,10 @@ const clampPage = (value: number) => Math.min(PAGE_COUNT, Math.max(1, Math.round
 
 export function ReaderApp() {
   const { settings, updateSettings, loaded: settingsLoaded } = useReaderSettings()
+  useTheme(settings.theme)
   const cloud = useCloudSync()
   const [cloudOpen, setCloudOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const [meta, setMeta] = useState<QuranMeta | null>(null)
   const [metaError, setMetaError] = useState<string | null>(null)
   const [metaReload, setMetaReload] = useState(0)
@@ -72,6 +76,10 @@ export function ReaderApp() {
   const [desktopCatalogOpen, setDesktopCatalogOpen] = useState(true)
   const [mobileCatalogOpen, setMobileCatalogOpen] = useState(false)
   const [mobileView, setMobileView] = useState<'reader' | 'notebook'>('reader')
+  const [compactLandscape, setCompactLandscape] = useState(() =>
+    window.matchMedia('(orientation: landscape) and (max-height: 540px)').matches,
+  )
+  const [chromeVisible, setChromeVisible] = useState(true)
   const [notebookWidth, setNotebookWidth] = useState(() => {
     try {
       const saved = Number(window.localStorage.getItem('mushafnotes.notebookWidth'))
@@ -104,14 +112,25 @@ export function ReaderApp() {
   }, [])
 
   const audioStartVerseKey =
-    currentVerseKey ?? pageData?.v[0]?.k ?? (currentSurah ? `${currentSurah}:1` : '1:1')
+    currentVerseKey ??
+    (mode === 'mushaf' && pageData?.p === currentPage
+      ? pageData.v[0]?.k
+      : currentSurah
+        ? `${currentSurah}:1`
+        : '1:1')
+  const handleToggleFollow = useCallback(() => {
+    updateSettings({ followEnabled: !settings.followEnabled })
+  }, [settings.followEnabled, updateSettings])
   const audio = useQuranAudio({
     meta,
     reciterId: settings.reciterId,
     startVerseKey: audioStartVerseKey,
+    followEnabled: settings.followEnabled,
+    onToggleFollow: handleToggleFollow,
     onNotice: showToast,
   })
-  const followVerseKey = audio.isPlaying && audio.followEnabled ? audio.currentVerseKey : undefined
+  const resetAudio = audio.reset
+  const followVerseKey = audio.isPlaying && settings.followEnabled ? audio.currentVerseKey : undefined
 
   // Meta verisini yükle.
   useEffect(() => {
@@ -260,15 +279,19 @@ export function ReaderApp() {
 
   const closeMobileCatalog = useCallback(() => setMobileCatalogOpen(false), [])
 
-  const goToPage = useCallback((page: number) => {
-    userNavigatedRef.current = true
-    progressDirtyRef.current = true
-    setCurrentPage(clampPage(page))
-    setCurrentVerseKey(undefined)
-    setMushafTarget(null)
-    setHighlightVerseKey(undefined)
-    setMobileCatalogOpen(false)
-  }, [])
+  const goToPage = useCallback(
+    (page: number) => {
+      userNavigatedRef.current = true
+      progressDirtyRef.current = true
+      resetAudio()
+      setCurrentPage(clampPage(page))
+      setCurrentVerseKey(undefined)
+      setMushafTarget(null)
+      setHighlightVerseKey(undefined)
+      setMobileCatalogOpen(false)
+    },
+    [resetAudio],
+  )
 
   useEffect(() => {
     if (!toast) return
@@ -368,15 +391,19 @@ export function ReaderApp() {
     [deleteBookmark, showToast],
   )
 
-  const goToSurah = useCallback((surah: number, verse?: string, page?: number) => {
-    userNavigatedRef.current = true
-    progressDirtyRef.current = true
-    setCurrentSurah(surah)
-    setCurrentVerseKey(verse)
-    if (page) setCurrentPage(page)
-    setScrollStart({ surah, verse, session: nextSessionRef.current++ })
-    setMobileCatalogOpen(false)
-  }, [])
+  const goToSurah = useCallback(
+    (surah: number, verse?: string, page?: number) => {
+      userNavigatedRef.current = true
+      progressDirtyRef.current = true
+      resetAudio()
+      setCurrentSurah(surah)
+      setCurrentVerseKey(verse)
+      if (page) setCurrentPage(page)
+      setScrollStart({ surah, verse, session: nextSessionRef.current++ })
+      setMobileCatalogOpen(false)
+    },
+    [resetAudio],
+  )
 
   const handleOpenBookmark = useCallback(
     (bookmark: BookmarkRecord) => {
@@ -410,6 +437,7 @@ export function ReaderApp() {
       if (nextMode === mode) return
       userNavigatedRef.current = true
       progressDirtyRef.current = true
+      resetAudio()
       if (nextMode === 'scroll' && meta) {
         const surah = currentSurah ?? surahAtPage(meta, currentPage)?.number ?? 1
         setCurrentSurah(surah)
@@ -419,7 +447,7 @@ export function ReaderApp() {
       updateSettings({ readingMode: nextMode })
       window.scrollTo({ top: 0, behavior: 'auto' })
     },
-    [mode, meta, currentPage, currentSurah, updateSettings],
+    [mode, meta, currentPage, currentSurah, updateSettings, resetAudio],
   )
 
   const handleSelectSurah = useCallback(
@@ -462,6 +490,30 @@ export function ReaderApp() {
       }
     },
     [mode, goToPage, goToSurah],
+  )
+
+  const handleGoToVerse = useCallback(
+    async (surah: number, ayah: number) => {
+      const verseKey = `${surah}:${ayah}`
+      if (mode === 'mushaf') {
+        try {
+          const page = await pageForVerse(verseKey)
+          if (!page) {
+            showToast('Ayet sayfası bulunamadı')
+            return
+          }
+          goToPage(page)
+          setMushafTarget({ page, verseKey })
+          setHighlightVerseKey(verseKey)
+        } catch {
+          showToast('Ayete gidilemedi')
+        }
+        return
+      }
+      const surahInfo = meta?.surahs[surah - 1]
+      goToSurah(surah, verseKey, surahInfo?.pageStart)
+    },
+    [mode, meta, goToPage, goToSurah, showToast],
   )
 
   const handlePositionChange = useCallback(
@@ -508,17 +560,13 @@ export function ReaderApp() {
       if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.4) return
       if (dx > 0) {
         if (currentPage >= PAGE_COUNT) return
-        userNavigatedRef.current = true
-        progressDirtyRef.current = true
-        setCurrentPage((page) => Math.min(PAGE_COUNT, page + 1))
+        goToPage(currentPage + 1)
       } else {
         if (currentPage <= 1) return
-        userNavigatedRef.current = true
-        progressDirtyRef.current = true
-        setCurrentPage((page) => Math.max(1, page - 1))
+        goToPage(currentPage - 1)
       }
     },
-    [mode, currentPage],
+    [mode, currentPage, goToPage],
   )
 
   // Klavye ok tuşlarıyla sayfa çevirme.
@@ -538,19 +586,15 @@ export function ReaderApp() {
       }
       if (event.key === 'ArrowLeft') {
         event.preventDefault()
-        userNavigatedRef.current = true
-        progressDirtyRef.current = true
-        setCurrentPage((page) => Math.min(PAGE_COUNT, page + 1))
+        if (currentPage < PAGE_COUNT) goToPage(currentPage + 1)
       } else if (event.key === 'ArrowRight') {
         event.preventDefault()
-        userNavigatedRef.current = true
-        progressDirtyRef.current = true
-        setCurrentPage((page) => Math.max(1, page - 1))
+        if (currentPage > 1) goToPage(currentPage - 1)
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [initialized, mode])
+  }, [initialized, mode, currentPage, goToPage])
 
   // Mobil katalog açıkken arka plan kaydırmayı kilitle.
   useEffect(() => {
@@ -572,6 +616,46 @@ export function ReaderApp() {
     query.addEventListener('change', onChange)
     return () => query.removeEventListener('change', onChange)
   }, [])
+
+  // Yatay kısa ekran (telefon landscape) algısı.
+  useEffect(() => {
+    const query = window.matchMedia('(orientation: landscape) and (max-height: 540px)')
+    const onChange = (event: MediaQueryListEvent) => {
+      setCompactLandscape(event.matches)
+      setChromeVisible(true)
+    }
+    query.addEventListener('change', onChange)
+    return () => query.removeEventListener('change', onChange)
+  }, [])
+
+  const chromeTimerRef = useRef<number | undefined>(undefined)
+  const revealChrome = useCallback(() => {
+    if (!compactLandscape) return
+    setChromeVisible(true)
+    if (chromeTimerRef.current !== undefined) window.clearTimeout(chromeTimerRef.current)
+    chromeTimerRef.current = window.setTimeout(() => setChromeVisible(false), 3200)
+  }, [compactLandscape])
+
+  // Yatay immersive modda dokununca görün, kaydırınca gizle.
+  useEffect(() => {
+    if (!compactLandscape) return
+    revealChrome()
+    const onScroll = () => {
+      if (chromeTimerRef.current !== undefined) {
+        window.clearTimeout(chromeTimerRef.current)
+        chromeTimerRef.current = undefined
+      }
+      setChromeVisible(false)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      if (chromeTimerRef.current !== undefined) {
+        window.clearTimeout(chromeTimerRef.current)
+        chromeTimerRef.current = undefined
+      }
+    }
+  }, [compactLandscape, revealChrome])
 
   const handleToggleCatalog = useCallback(() => {
     if (isDesktop) {
@@ -642,8 +726,25 @@ export function ReaderApp() {
 
   const handleToggleAudio = useCallback(() => setAudioOpen((open) => !open), [])
   const handleCloseAudio = useCallback(() => setAudioOpen(false), [])
-  const handleToggleCloud = useCallback(() => setCloudOpen((open) => !open), [])
   const handleCloseCloud = useCallback(() => setCloudOpen(false), [])
+  const handleToggleSettings = useCallback(() => {
+    setSettingsOpen((open) => {
+      if (!open) setCloudOpen(false)
+      return !open
+    })
+  }, [])
+  const handleCloseSettings = useCallback(() => setSettingsOpen(false), [])
+  const handleOpenCloud = useCallback(() => {
+    setSettingsOpen(false)
+    setCloudOpen(true)
+  }, [])
+  const handleReciterChange = useCallback(
+    (reciterId: string) => {
+      updateSettings({ reciterId })
+      audio.changeReciter(reciterId)
+    },
+    [updateSettings, audio],
+  )
 
   if (metaError) {
     return (
@@ -675,8 +776,8 @@ export function ReaderApp() {
       : `${activeSurah?.name ?? 'Kur’an'} Sûresi`
   const headerSubtitle =
     mode === 'mushaf'
-      ? `${currentJuz.number}. Cüz · 604 sayfalık Mushaf`
-      : `${activeSurah?.revelationPlace ?? 'Kur’an'} · ${activeSurah?.versesCount ?? ''} ayet · Kesintisiz akış`
+      ? `${currentJuz.number}. Cüz · 604 sayfa`
+      : `${activeSurah?.revelationPlace ?? 'Kur’an'} · ${activeSurah?.versesCount ?? ''} ayet · Akış`
 
   const audioVerse = audio.currentVerseKey
     ? findSurahForVerse(meta, audio.currentVerseKey)
@@ -696,36 +797,42 @@ export function ReaderApp() {
     onSelectPage: (page: number) => void handleSelectPage(page),
     onOpenBookmark: handleOpenBookmark,
     onDeleteBookmark: handleDeleteBookmark,
+    onGoToVerse: (surah: number, ayah: number) => void handleGoToVerse(surah, ayah),
   }
 
   const notebookProps = {
     page: currentPage,
     surahName: activeSurah?.name,
     font: settings.notebookFont,
-    onFontChange: (font: typeof settings.notebookFont) => updateSettings({ notebookFont: font }),
     target: notebookTarget,
     onBookmarkLine: handleBookmarkLine,
   }
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_12%_0%,rgba(220,189,120,0.18),transparent_38%),radial-gradient(circle_at_88%_10%,rgba(28,106,83,0.08),transparent_34%),linear-gradient(180deg,#fdfaf3_0%,#f7eedc_100%)]">
+    <div
+      className={`reader-shell min-h-screen reader-shell-bg ${
+        compactLandscape ? 'is-landscape-compact' : ''
+      } ${compactLandscape && !chromeVisible ? 'chrome-hidden' : ''}`}
+      onTouchStart={() => {
+        if (compactLandscape) revealChrome()
+      }}
+      onClick={() => {
+        if (compactLandscape) revealChrome()
+      }}
+    >
       <ReaderHeader
         mode={mode}
-        showMeal={settings.showMeal}
         catalogOpen={isDesktop ? desktopCatalogOpen : mobileCatalogOpen}
         audioOpen={audioOpen}
         audioPlaying={audio.isPlaying}
-        cloudOpen={cloudOpen}
-        cloudConfigured={cloud.configured}
+        settingsOpen={settingsOpen}
         cloudSignedIn={cloud.signedIn}
-        cloudStatus={cloud.status}
         title={headerTitle}
         subtitle={headerSubtitle}
         onModeChange={handleModeChange}
-        onToggleMeal={() => updateSettings({ showMeal: !settings.showMeal })}
         onToggleCatalog={handleToggleCatalog}
         onToggleAudio={handleToggleAudio}
-        onToggleCloud={handleToggleCloud}
+        onToggleSettings={handleToggleSettings}
       />
 
       {audioOpen && (
@@ -738,7 +845,6 @@ export function ReaderApp() {
           currentTime={audio.currentTime}
           duration={audio.duration}
           playbackRate={audio.playbackRate}
-          followEnabled={audio.followEnabled}
           canPrevious={audio.canPrevious}
           canNext={audio.canNext}
           error={audio.error}
@@ -746,12 +852,7 @@ export function ReaderApp() {
           onTogglePlay={audio.togglePlay}
           onPrevious={audio.previous}
           onNext={audio.next}
-          onReciterChange={(reciterId) => {
-            updateSettings({ reciterId })
-            audio.changeReciter(reciterId)
-          }}
           onPlaybackRateChange={audio.setPlaybackRate}
-          onToggleFollow={audio.toggleFollow}
           onSeek={audio.seek}
         />
       )}
@@ -771,23 +872,36 @@ export function ReaderApp() {
         />
       )}
 
-      <div className="flex min-h-[calc(100dvh-3.9rem)]">
+      {settingsOpen && (
+        <SettingsPanel
+          settings={settings}
+          onUpdateSettings={updateSettings}
+          onReciterChange={handleReciterChange}
+          onToggleFollow={handleToggleFollow}
+          cloudConfigured={cloud.configured}
+          cloudSignedIn={cloud.signedIn}
+          cloudStatus={cloud.status}
+          cloudUser={cloud.user}
+          cloudLastSyncedAt={cloud.lastSyncedAt}
+          onOpenCloud={handleOpenCloud}
+          onClose={handleCloseSettings}
+        />
+      )}
+
+      <div className="flex min-h-[calc(100dvh-var(--reader-header-h))]">
         <aside
-          className={`hidden shrink-0 overflow-hidden border-r border-gold-400/25 bg-cream/75 transition-[width] duration-300 ease-out lg:block ${
+          className={`hidden sticky top-[var(--reader-header-h)] h-[calc(100dvh-var(--reader-header-h))] shrink-0 self-start overflow-hidden border-r border-gold-400/25 bg-cream/75 transition-[width] duration-300 ease-out lg:block ${
             desktopCatalogOpen ? 'w-[19.5rem]' : 'w-0 border-r-0'
           }`}
           aria-hidden={!desktopCatalogOpen}
         >
-          <div className="sticky top-[3.9rem] h-[calc(100dvh-3.9rem)] w-[19.5rem]">
-            <CatalogSidebar
-              {...catalogProps}
-              onClose={() => setDesktopCatalogOpen(false)}
-            />
+          <div className="h-full w-[19.5rem]">
+            <CatalogSidebar {...catalogProps} />
           </div>
         </aside>
 
         {mobileCatalogOpen && (
-          <div className="fixed inset-0 z-50 lg:hidden">
+          <div className="fixed inset-x-0 bottom-0 top-[var(--reader-header-h)] z-50 lg:hidden">
             <button
               type="button"
               className="absolute inset-0 h-full w-full cursor-default bg-ink-950/45 backdrop-blur-sm"
@@ -795,54 +909,19 @@ export function ReaderApp() {
               onClick={closeMobileCatalog}
             />
             <div className="catalog-drawer absolute inset-y-0 left-0 w-[min(21rem,88vw)] overflow-hidden border-r border-gold-400/40 shadow-2xl">
-              <CatalogSidebar {...catalogProps} onClose={closeMobileCatalog} />
+              <CatalogSidebar {...catalogProps} />
             </div>
           </div>
         )}
 
-        <main className="flex min-h-[calc(100dvh-3.9rem)] min-w-0 flex-1 flex-col">
-          <div
-            className="sticky top-[3.9rem] z-30 flex h-11 shrink-0 items-center gap-1 border-b border-gold-400/20 bg-parchment-50/95 px-3 backdrop-blur-xl lg:hidden"
-            role="tablist"
-            aria-label="Görünüm seçimi"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mobileView === 'reader'}
-              onClick={() => setMobileView('reader')}
-              className={`inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-full text-xs font-bold transition ${
-                mobileView === 'reader'
-                  ? 'bg-emerald-deep text-cream shadow-sm'
-                  : 'text-ink-700 hover:bg-emerald-soft/60 hover:text-emerald-deep'
-              }`}
-            >
-              <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-              Mushaf
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mobileView === 'notebook'}
-              onClick={() => setMobileView('notebook')}
-              className={`inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-full text-xs font-bold transition ${
-                mobileView === 'notebook'
-                  ? 'bg-emerald-deep text-cream shadow-sm'
-                  : 'text-ink-700 hover:bg-emerald-soft/60 hover:text-emerald-deep'
-              }`}
-            >
-              <NotebookPen className="h-3.5 w-3.5" aria-hidden="true" />
-              Defter
-            </button>
-          </div>
-
+        <main className="flex min-h-[calc(100dvh-var(--reader-header-h))] min-w-0 flex-1 flex-col pb-[calc(var(--mobile-bar-h)+0.5rem)] lg:pb-0">
           <div
             className={`${
               !isDesktop && mobileView === 'notebook' ? 'hidden' : 'flex'
             } min-h-0 flex-1 flex-col`}
           >
             <div
-              className="flex-1 py-4 sm:py-6"
+              className="content-pad flex-1 py-4 sm:py-6"
               onTouchStart={handleMushafTouchStart}
               onTouchEnd={handleMushafTouchEnd}
               onTouchCancel={() => {
@@ -895,7 +974,6 @@ export function ReaderApp() {
                 page={currentPage}
                 pageCount={meta.pageCount}
                 juz={currentJuz.number}
-                surahName={activeSurah?.name}
                 onNext={() => goToPage(currentPage + 1)}
                 onPrevious={() => goToPage(currentPage - 1)}
               />
@@ -903,7 +981,7 @@ export function ReaderApp() {
           </div>
 
           {!isDesktop && mobileView === 'notebook' && (
-            <div className="h-[calc(100dvh-6.65rem)] min-h-[26rem]">
+            <div className="h-[calc(100dvh-var(--reader-header-h)-var(--mobile-bar-h))] min-h-[20rem]">
               <NotebookPanel {...notebookProps} />
             </div>
           )}
@@ -911,7 +989,7 @@ export function ReaderApp() {
 
         {isDesktop && (
           <aside
-            className="sticky top-[3.9rem] hidden h-[calc(100dvh-3.9rem)] shrink-0 self-start border-l border-gold-400/25 bg-[#fffdf8] lg:block"
+            className="sticky top-[var(--reader-header-h)] hidden h-[calc(100dvh-var(--reader-header-h))] shrink-0 self-start border-l border-gold-400/25 bg-cream lg:block"
             style={{ width: notebookWidth }}
           >
             <div
@@ -937,6 +1015,21 @@ export function ReaderApp() {
         )}
       </div>
 
+      <MobileBottomBar
+        mode={mode}
+        mobileView={mobileView}
+        catalogOpen={mobileCatalogOpen}
+        page={currentPage}
+        pageCount={meta.pageCount}
+        audioPlaying={audio.isPlaying}
+        audioLoading={audio.isLoading}
+        onToggleCatalog={handleToggleCatalog}
+        onToggleView={() => setMobileView((view) => (view === 'reader' ? 'notebook' : 'reader'))}
+        onTogglePlay={audio.togglePlay}
+        onPreviousPage={() => goToPage(currentPage - 1)}
+        onNextPage={() => goToPage(currentPage + 1)}
+      />
+
       {bookmarkDraft && (
         <BookmarkDialog
           key={`${bookmarkDraft.page}-${bookmarkDraft.verseKey ?? ''}-${bookmarkDraft.line ?? ''}-${bookmarkDraft.defaultName}`}
@@ -949,7 +1042,7 @@ export function ReaderApp() {
       {toast && (
         <div
           role="status"
-          className="fixed bottom-6 left-1/2 z-[80] -translate-x-1/2 rounded-full border border-gold-400/45 bg-emerald-deep px-4 py-2 text-xs font-bold text-cream shadow-xl"
+          className="fixed bottom-[calc(var(--mobile-bar-h)+1rem)] left-1/2 z-[80] -translate-x-1/2 rounded-full border border-gold-400/45 bg-emerald-deep px-4 py-2 text-xs font-bold text-cream shadow-xl lg:bottom-6"
         >
           {toast}
         </div>

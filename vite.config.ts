@@ -29,7 +29,7 @@ export default defineConfig({
           "604 sayfalık Mushaf ve kesintisiz okuma modu, Türkçe satır arası meal, çizgili not defteri, isimli yer imleri ve isteğe bağlı Google Drive yedeği.",
         lang: 'tr',
         dir: 'ltr',
-        start_url: '/',
+        start_url: '/oku',
         scope: '/',
         display: 'standalone',
         orientation: 'any',

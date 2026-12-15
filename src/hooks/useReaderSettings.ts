@@ -4,12 +4,15 @@ import { db } from '../db/database'
 
 export type ReadingMode = 'mushaf' | 'scroll'
 export type NotebookFont = 'caveat' | 'architects'
+export type ThemePreference = 'light' | 'dark' | 'auto'
 
 export interface ReaderSettings {
   readingMode: ReadingMode
   showMeal: boolean
   notebookFont: NotebookFont
   reciterId: string
+  theme: ThemePreference
+  followEnabled: boolean
 }
 
 const DEFAULT_SETTINGS: ReaderSettings = {
@@ -17,6 +20,8 @@ const DEFAULT_SETTINGS: ReaderSettings = {
   showMeal: true,
   notebookFont: 'caveat',
   reciterId: DEFAULT_RECITER_ID,
+  theme: 'light',
+  followEnabled: true,
 }
 
 const SETTINGS_KEY = 'reader'
@@ -24,11 +29,15 @@ const SETTINGS_KEY = 'reader'
 function normalize(value: unknown): ReaderSettings {
   if (!value || typeof value !== 'object') return DEFAULT_SETTINGS
   const candidate = value as Partial<ReaderSettings>
+  const theme =
+    candidate.theme === 'dark' || candidate.theme === 'auto' ? candidate.theme : 'light'
   return {
     readingMode: candidate.readingMode === 'scroll' ? 'scroll' : 'mushaf',
     showMeal: candidate.showMeal !== false,
     notebookFont: candidate.notebookFont === 'architects' ? 'architects' : 'caveat',
     reciterId: isReciterId(candidate.reciterId) ? candidate.reciterId : DEFAULT_RECITER_ID,
+    theme,
+    followEnabled: candidate.followEnabled !== false,
   }
 }
 

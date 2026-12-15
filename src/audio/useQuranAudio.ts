@@ -6,6 +6,8 @@ interface UseQuranAudioOptions {
   meta: QuranMeta | null
   reciterId: string
   startVerseKey?: string
+  followEnabled: boolean
+  onToggleFollow: () => void
   onNotice?: (message: string) => void
 }
 
@@ -17,6 +19,8 @@ export function useQuranAudio({
   meta,
   reciterId,
   startVerseKey,
+  followEnabled,
+  onToggleFollow,
   onNotice,
 }: UseQuranAudioOptions) {
   const [currentVerseKey, setCurrentVerseKey] = useState<string | undefined>(undefined)
@@ -25,7 +29,6 @@ export function useQuranAudio({
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
   const [playbackRate, setPlaybackRateState] = useState(1)
-  const [followEnabled, setFollowEnabled] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [isOnline, setIsOnline] = useState(safeOnline)
 
@@ -283,7 +286,24 @@ export function useQuranAudio({
     setPlaybackRateState(rate)
   }, [])
 
-  const toggleFollow = useCallback(() => setFollowEnabled((value) => !value), [])
+  const toggleFollow = useCallback(() => onToggleFollow(), [onToggleFollow])
+
+  const reset = useCallback(() => {
+    const audio = audioRef.current
+    if (audio) {
+      audio.pause()
+      audio.removeAttribute('src')
+      audio.load()
+    }
+    currentVerseRef.current = undefined
+    isPlayingRef.current = false
+    setCurrentVerseKey(undefined)
+    setIsPlaying(false)
+    setIsLoading(false)
+    setCurrentTime(0)
+    setDuration(0)
+    setError(null)
+  }, [])
 
   const effectiveKey = currentVerseKey ?? startVerseKey
   const canPrevious = Boolean(effectiveKey && adjacentVerseKey(meta, effectiveKey, -1))
@@ -308,5 +328,6 @@ export function useQuranAudio({
     seek,
     setPlaybackRate,
     toggleFollow,
+    reset,
   }
 }

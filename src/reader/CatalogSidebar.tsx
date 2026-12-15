@@ -1,8 +1,9 @@
-import { BookOpen, Bookmark, FileText, Layers, Search, Trash2, X } from 'lucide-react'
+import { BookOpen, Bookmark, FileText, Layers, Search, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import type { BookmarkRecord } from '../db/database'
 import type { JuzMeta, QuranMeta, SurahMeta } from '../lib/quran'
 import { juzForPage, surahAtPage } from '../lib/quran'
+import { CatalogQuickJump } from './CatalogQuickJump'
 
 type CatalogTab = 'surahs' | 'juzs' | 'pages' | 'bookmarks'
 
@@ -16,7 +17,7 @@ interface CatalogSidebarProps {
   onSelectPage: (page: number) => void
   onOpenBookmark: (bookmark: BookmarkRecord) => void
   onDeleteBookmark: (id: number) => void
-  onClose: () => void
+  onGoToVerse: (surah: number, ayah: number) => void
 }
 
 const tabs: Array<{ id: CatalogTab; label: string; icon: typeof BookOpen }> = [
@@ -40,7 +41,7 @@ export function CatalogSidebar({
   onSelectPage,
   onOpenBookmark,
   onDeleteBookmark,
-  onClose,
+  onGoToVerse,
 }: CatalogSidebarProps) {
   const [tab, setTab] = useState<CatalogTab>('surahs')
   const [query, setQuery] = useState('')
@@ -91,22 +92,14 @@ export function CatalogSidebar({
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-cream/95">
-      <div className="flex items-center justify-between gap-2 border-b border-gold-400/25 px-4 py-3">
-        <div>
-          <p className="font-display text-lg font-semibold text-ink-950">Kur'an Kataloğu</p>
-          <p className="text-[0.62rem] font-extrabold uppercase tracking-[0.15em] text-ink-500">
-            114 sure · 30 cüz · 604 sayfa
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-emerald-deep/10 bg-parchment-50 text-ink-700 transition hover:border-gold-400 hover:text-emerald-deep"
-          aria-label="Kataloğu kapat"
-        >
-          <X className="h-4 w-4" aria-hidden="true" />
-        </button>
+      <div className="border-b border-gold-400/25 px-4 py-3">
+        <p className="font-display text-lg font-semibold text-ink-950">Kur'an Kataloğu</p>
+        <p className="text-[0.62rem] font-extrabold uppercase tracking-[0.15em] text-ink-500">
+          114 sure · 30 cüz · 604 sayfa
+        </p>
       </div>
+
+      <CatalogQuickJump meta={meta} currentSurah={currentSurah} onGoToVerse={onGoToVerse} />
 
       <div className="border-b border-gold-400/20 px-4 pb-3 pt-3">
         <div className="flex rounded-full border border-gold-400/30 bg-parchment-50 p-1" role="tablist" aria-label="Katalog bölümleri">

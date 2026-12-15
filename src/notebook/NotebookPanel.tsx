@@ -14,7 +14,6 @@ interface NotebookPanelProps {
   page: number
   surahName?: string
   font: NotebookFont
-  onFontChange: (font: NotebookFont) => void
   target: NotebookTarget | null
   onBookmarkLine: (page: number, line: number) => void
 }
@@ -25,7 +24,6 @@ export function NotebookPanel({
   page,
   surahName,
   font,
-  onFontChange,
   target,
   onBookmarkLine,
 }: NotebookPanelProps) {
@@ -93,55 +91,17 @@ export function NotebookPanel({
     setEditingLine(line + 1)
   }
 
-  const toggleFont = (next: NotebookFont) => {
-    if (next !== font) onFontChange(next)
-  }
-
   return (
-    <div className="flex h-full min-h-0 flex-col bg-[#fffdf8]">
+    <div className="flex h-full min-h-0 flex-col bg-cream">
       <div className="shrink-0 border-b border-gold-400/25 px-4 py-3">
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <p className="font-display flex items-center gap-1.5 text-[1.05rem] font-semibold text-ink-950">
-              <NotebookPen className="h-4 w-4 text-gold-500" aria-hidden="true" />
-              Çalışma Defteri
-            </p>
-            <p className="mt-0.5 truncate text-[0.62rem] font-extrabold uppercase tracking-[0.14em] text-ink-500">
-              {page}. sayfa{surahName ? ` · ${surahName}` : ''} · {noteCount} not
-            </p>
-          </div>
-          <div
-            className="flex shrink-0 rounded-full border border-gold-400/35 bg-parchment-50 p-0.5"
-            role="group"
-            aria-label="Defter yazı tipi"
-          >
-            <button
-              type="button"
-              onClick={() => toggleFont('caveat')}
-              aria-pressed={font === 'caveat'}
-              className={`font-hand rounded-full px-2.5 py-1 text-[0.95rem] leading-none transition ${
-                font === 'caveat'
-                  ? 'bg-emerald-deep text-cream shadow-sm'
-                  : 'text-ink-700 hover:text-emerald-deep'
-              }`}
-              title="Caveat el yazısı"
-            >
-              Caveat
-            </button>
-            <button
-              type="button"
-              onClick={() => toggleFont('architects')}
-              aria-pressed={font === 'architects'}
-              className={`font-hand-print rounded-full px-2.5 py-1 text-[0.7rem] leading-none transition ${
-                font === 'architects'
-                  ? 'bg-emerald-deep text-cream shadow-sm'
-                  : 'text-ink-700 hover:text-emerald-deep'
-              }`}
-              title="Architects Daughter el yazısı"
-            >
-              Architects
-            </button>
-          </div>
+        <div className="min-w-0">
+          <p className="font-display flex items-center gap-1.5 text-[1.05rem] font-semibold text-ink-950">
+            <NotebookPen className="h-4 w-4 text-gold-500" aria-hidden="true" />
+            Çalışma Defteri
+          </p>
+          <p className="mt-0.5 truncate text-[0.62rem] font-extrabold uppercase tracking-[0.14em] text-ink-500">
+            {page}. sayfa{surahName ? ` · ${surahName}` : ''} · {noteCount} not
+          </p>
         </div>
       </div>
 

@@ -42,6 +42,11 @@
   }
 }
 
+:root {
+  --reader-header-h: 3.9rem;
+  --mobile-bar-h: 4.3rem;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -434,6 +439,13 @@
 }
 
 /* ---------- Reader / Mushaf ---------- */
+.reader-shell-bg {
+  background:
+    radial-gradient(circle at 12% 0%, rgba(220, 189, 120, 0.18), transparent 38%),
+    radial-gradient(circle at 88% 10%, rgba(28, 106, 83, 0.08), transparent 34%),
+    linear-gradient(180deg, #fdfaf3 0%, #f7eedc 100%);
+}
+
 .mushaf-page {
   background:
     radial-gradient(circle at 18% 8%, rgba(255, 255, 255, 0.85), transparent 42%),
@@ -657,6 +669,232 @@
     transform: translateX(0);
     opacity: 1;
   }
+}
+
+/* ---------- Compact landscape / immersive chrome ---------- */
+.reader-header,
+.mobile-bottom-bar {
+  transition:
+    transform 0.22s ease,
+    margin 0.22s ease;
+}
+
+.reader-shell.is-landscape-compact {
+  --reader-header-h: 2.25rem;
+  --mobile-bar-h: 2.25rem;
+}
+
+.reader-shell.is-landscape-compact .reader-header-inner {
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
+
+.reader-shell.is-landscape-compact .reader-header h1 {
+  font-size: 0.78rem;
+}
+
+.reader-shell.is-landscape-compact .reader-header-subtitle,
+.reader-shell.is-landscape-compact .reader-logo,
+.reader-shell.is-landscape-compact .mobile-bar-label {
+  display: none;
+}
+
+.reader-shell.is-landscape-compact .reader-header button {
+  height: 1.75rem;
+  min-height: 1.75rem;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.reader-shell.is-landscape-compact .reader-icon-btn {
+  width: 1.75rem;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.reader-shell.is-landscape-compact .mobile-bottom-bar-inner {
+  max-width: none;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
+
+.reader-shell.is-landscape-compact .mobile-bottom-bar-inner > button {
+  flex-direction: row;
+  gap: 0.25rem;
+  font-size: 0;
+}
+
+.reader-shell.is-landscape-compact .mobile-bottom-bar-inner > button.h-10 {
+  height: 1.75rem;
+  width: 1.75rem;
+}
+
+.reader-shell.is-landscape-compact .mushaf-lines-grid {
+  height: calc(100dvh - var(--reader-header-h) - 0.5rem);
+}
+
+.reader-shell.is-landscape-compact .content-pad {
+  padding-top: 0.2rem;
+  padding-bottom: 0.2rem;
+}
+
+.reader-shell.is-landscape-compact .mushaf-page {
+  padding-top: 0.7rem;
+  padding-bottom: 0.7rem;
+}
+
+.reader-shell.is-landscape-compact.chrome-hidden .reader-header {
+  transform: translateY(-100%);
+  margin-bottom: calc(-1 * var(--reader-header-h));
+}
+
+.reader-shell.is-landscape-compact.chrome-hidden .mobile-bottom-bar {
+  transform: translateY(100%);
+}
+
+.reader-shell.is-landscape-compact.chrome-hidden .audio-strip,
+.reader-shell.is-landscape-compact.chrome-hidden .page-controls {
+  display: none;
+}
+
+.reader-shell.is-landscape-compact.chrome-hidden main {
+  padding-bottom: 0.25rem;
+}
+
+/* ---------- Dark theme: Gece Okuma ---------- */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --color-parchment-50: #111815;
+  --color-parchment-100: #18221e;
+  --color-parchment-200: #22312b;
+  --color-parchment-300: #32463d;
+  --color-emerald-deep: #1f6d56;
+  --color-emerald-mid: #2a8a6d;
+  --color-emerald-soft: #1b352c;
+  --color-gold-200: #3b3220;
+  --color-gold-300: #6a5730;
+  --color-gold-400: #a88546;
+  --color-gold-500: #c59b52;
+  --color-gold-600: #d9b672;
+  --color-ink-950: #f5eee1;
+  --color-ink-900: #e7dece;
+  --color-ink-700: #c9bfaf;
+  --color-ink-500: #a69c8d;
+  --color-cream: #18221e;
+  --shadow-paper: 0 28px 70px -34px rgba(0, 0, 0, 0.7), 0 2px 10px rgba(0, 0, 0, 0.3);
+  --shadow-card: 0 22px 46px -26px rgba(0, 0, 0, 0.6);
+}
+
+html[data-theme='dark'] .text-cream {
+  color: #f7fbf8;
+}
+
+html[data-theme='dark'] .text-emerald-deep {
+  color: #73d0ad;
+}
+
+html[data-theme='dark'] .hover\:text-emerald-deep:hover {
+  color: #8de0bf;
+}
+
+html[data-theme='dark'] .bg-white {
+  background-color: #1b2621;
+}
+
+html[data-theme='dark'] .bg-amber-50 {
+  background-color: #3a2f17;
+}
+
+html[data-theme='dark'] .text-amber-900 {
+  color: #f4d799;
+}
+
+html[data-theme='dark'] .bg-red-50 {
+  background-color: #3a1f1d;
+}
+
+html[data-theme='dark'] .text-red-800 {
+  color: #ffc2b8;
+}
+
+html[data-theme='dark'] .bg-\[\#fdf3ef\] {
+  background-color: #32201c;
+}
+
+html[data-theme='dark'] .reader-shell-bg {
+  background:
+    radial-gradient(circle at 12% 0%, rgba(220, 189, 120, 0.1), transparent 38%),
+    radial-gradient(circle at 88% 10%, rgba(42, 138, 109, 0.1), transparent 34%),
+    linear-gradient(180deg, #111815 0%, #0d1310 100%);
+}
+
+html[data-theme='dark'] .splash-screen {
+  background:
+    radial-gradient(circle at 50% 38%, rgba(216, 181, 106, 0.14), transparent 42%),
+    radial-gradient(circle at 14% 12%, rgba(42, 138, 109, 0.12), transparent 34%),
+    radial-gradient(circle at 88% 86%, rgba(15, 76, 58, 0.22), transparent 36%),
+    linear-gradient(160deg, #141d19 0%, #101713 56%, #0b100e 100%);
+}
+
+html[data-theme='dark'] .mushaf-page {
+  background:
+    radial-gradient(circle at 18% 8%, rgba(255, 255, 255, 0.045), transparent 42%),
+    radial-gradient(circle at 82% 96%, rgba(220, 189, 120, 0.09), transparent 38%),
+    linear-gradient(180deg, #1a241f 0%, #151e1a 52%, #111814 100%);
+  box-shadow:
+    0 30px 60px -32px rgba(0, 0, 0, 0.75),
+    0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme='dark'] .tezhip-frame {
+  box-shadow:
+    inset 0 0 0 3px #111815,
+    inset 0 0 0 4px rgba(199, 159, 81, 0.3),
+    0 10px 24px -20px rgba(0, 0, 0, 0.65);
+}
+
+html[data-theme='dark'] .notebook-paper {
+  background: linear-gradient(180deg, #1b2520 0%, #151e1a 100%);
+}
+
+html[data-theme='dark'] .notebook-lines {
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 29px,
+      rgba(205, 125, 105, 0.3) 29px,
+      rgba(205, 125, 105, 0.3) 30px,
+      transparent 30px
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 31px,
+      rgba(120, 170, 200, 0.18) 31px,
+      rgba(120, 170, 200, 0.18) 32px
+    );
+}
+
+html[data-theme='dark'] .surah-banner-frame,
+html[data-theme='dark'] .mushaf-surah-heading {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.05), transparent 60%),
+    linear-gradient(180deg, #232d25 0%, #1b241e 52%, #151d18 100%) !important;
+  box-shadow:
+    inset 0 0 0 3px #111815,
+    inset 0 0 0 4px rgba(199, 159, 81, 0.32),
+    0 10px 22px -20px rgba(0, 0, 0, 0.7);
+}
+
+html[data-theme='dark'] .notebook-paper mark {
+  background: rgba(202, 168, 60, 0.42);
+  color: #f7f3e8;
+}
+
+html[data-theme='dark'] .notebook-paper code {
+  background: rgba(115, 208, 173, 0.16);
+  color: #9be3c7;
 }
 
 @media (max-width: 640px) {

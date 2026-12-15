@@ -12,7 +12,12 @@ import { ReaderApp } from './reader/ReaderApp'
 
 export function App() {
   const { phase, showSplash } = useAppReady()
-  const isReader = isReaderPath(window.location.pathname, window.location.search)
+  const standalone =
+    window.matchMedia('(display-mode: standalone)').matches ||
+    (window.navigator as Navigator & { standalone?: boolean }).standalone === true
+  const isReader =
+    isReaderPath(window.location.pathname, window.location.search) ||
+    (standalone && (window.location.pathname === '/' || window.location.pathname === ''))
 
   useEffect(() => {
     if (phase !== 'visible') return

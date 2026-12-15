@@ -95,7 +95,7 @@ export function CloudPanel({
   return (
     <section
       aria-label="Google Drive yedeği"
-      className="fixed right-2.5 top-[4.35rem] z-[60] max-h-[calc(100dvh-5.4rem)] w-[calc(100vw-1.25rem)] max-w-[22rem] overflow-y-auto rounded-2xl border border-gold-400/45 bg-cream/97 shadow-[0_24px_60px_-24px_rgba(19,32,27,0.55)] backdrop-blur-xl sm:right-4 sm:w-[22rem]"
+      className="fixed right-2.5 top-[calc(var(--reader-header-h)+0.45rem)] z-[60] max-h-[calc(100dvh-var(--reader-header-h)-1.4rem)] w-[calc(100vw-1.25rem)] max-w-[22rem] overflow-y-auto rounded-2xl border border-gold-400/45 bg-cream/97 shadow-[0_24px_60px_-24px_rgba(19,32,27,0.55)] backdrop-blur-xl sm:right-4 sm:w-[22rem]"
     >
       <div className="flex items-center justify-between gap-2 border-b border-gold-400/25 bg-gradient-to-l from-emerald-soft/50 to-transparent px-4 py-3">
         <div className="flex items-center gap-2.5">

@@ -4,14 +4,13 @@ interface PageControlsProps {
   page: number
   pageCount: number
   juz: number
-  surahName?: string
   onNext: () => void
   onPrevious: () => void
 }
 
-export function PageControls({ page, pageCount, juz, surahName, onNext, onPrevious }: PageControlsProps) {
+export function PageControls({ page, pageCount, juz, onNext, onPrevious }: PageControlsProps) {
   return (
-    <div className="pointer-events-none sticky bottom-0 z-30 mt-8 pb-4">
+    <div className="page-controls pointer-events-none sticky bottom-0 z-30 mt-4 hidden pb-4 lg:block">
       <div className="pointer-events-auto mx-auto flex w-full max-w-2xl items-center justify-between gap-2 rounded-2xl border border-gold-400/40 bg-cream/95 px-2.5 py-2 shadow-[0_18px_40px_-22px_rgba(19,32,27,0.45)] backdrop-blur-xl sm:px-4">
         <button
           type="button"
@@ -30,8 +29,8 @@ export function PageControls({ page, pageCount, juz, surahName, onNext, onPrevio
             {page} / {pageCount}
           </p>
           <p className="mt-1 truncate text-[0.62rem] font-bold uppercase tracking-[0.12em] text-gold-600">
-            {juz}. Cüz{surahName ? ` · ${surahName}` : ''}
-            <span className="ml-2 hidden text-ink-500 lg:inline">· ← sonraki · önceki →</span>
+            {juz}. Cüz
+            <span className="ml-2 hidden text-ink-500 xl:inline">· ← sonraki · önceki →</span>
           </p>
         </div>
 

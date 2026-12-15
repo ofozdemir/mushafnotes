@@ -18,7 +18,7 @@ function MushafSurahHeading({ surah, span }: { surah: SurahMeta; span: number })
   const showBasmala = surah.number !== 1 && surah.number !== 9
   if (span <= 1) {
     return (
-      <div className="flex h-full items-center justify-center gap-2 overflow-hidden rounded-lg border border-gold-400/55 bg-gradient-to-b from-[#fbf3e2] to-[#f1dfbe] px-2 text-center shadow-[inset_0_0_0_2px_#fffdf8]">
+      <div className="mushaf-surah-heading flex h-full items-center justify-center gap-2 overflow-hidden rounded-lg border border-gold-400/55 bg-gradient-to-b from-[#fbf3e2] to-[#f1dfbe] px-2 text-center shadow-[inset_0_0_0_2px_#fffdf8]">
         <p lang="ar" dir="rtl" className="font-arabic shrink-0 text-[clamp(0.78rem,2cqw,1.18rem)] leading-none text-emerald-deep">
           سُورَةُ {surah.arabicName}
         </p>
@@ -39,7 +39,7 @@ function MushafSurahHeading({ surah, span }: { surah: SurahMeta; span: number })
   }
 
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-0.5 overflow-hidden rounded-xl border border-gold-400/60 bg-gradient-to-b from-[#fbf3e2] via-[#f5e8cf] to-[#f1dfbe] px-3 text-center shadow-[inset_0_0_0_2px_#fffdf8]">
+    <div className="mushaf-surah-heading flex h-full flex-col items-center justify-center gap-0.5 overflow-hidden rounded-xl border border-gold-400/60 bg-gradient-to-b from-[#fbf3e2] via-[#f5e8cf] to-[#f1dfbe] px-3 text-center shadow-[inset_0_0_0_2px_#fffdf8]">
       <div className="flex items-center gap-2">
         <span className="h-px w-8 bg-gold-400/70" aria-hidden="true" />
         <p lang="ar" dir="rtl" className="font-arabic text-[clamp(0.95rem,2.4cqw,1.5rem)] leading-tight text-emerald-deep">
