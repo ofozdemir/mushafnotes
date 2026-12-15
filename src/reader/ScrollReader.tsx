@@ -238,6 +238,11 @@ export function ScrollReader({
   const blocks: ReactNode[] = loaded.map((surah, surahIndex) => {
     const metaSurah = meta.surahs.find((item) => item.number === surah.number)
     const previousSurahLast = surahIndex > 0 ? loaded[surahIndex - 1].verses.at(-1) : undefined
+    const firstVerse = surah.verses[0]
+    const surahStartsNewPage =
+      previousSurahLast?.p !== undefined &&
+      firstVerse?.p !== undefined &&
+      previousSurahLast.p !== firstVerse.p
 
     return (
       <section
@@ -246,6 +251,7 @@ export function ScrollReader({
         className="scroll-mt-24"
         aria-label={`${surah.number}. sure: ${surah.name}`}
       >
+        {firstVerse && surahStartsNewPage && <PageDivider page={firstVerse.p!} />}
         <SurahBanner surah={metaSurah ?? surah} showBasmala={surah.bismillahPre} />
         <div className="space-y-1">
           {surah.verses.map((verse, index) => {
@@ -259,7 +265,7 @@ export function ScrollReader({
               previousVerse.p !== verse.p
             return (
               <div key={verse.k}>
-                {pageBreak && <PageDivider page={verse.p!} />}
+                {pageBreak && index > 0 && <PageDivider page={verse.p!} />}
                 {startsJuz && <JuzMark number={verse.j} />}
                 {startsHizb && !startsJuz && <HizbMark number={verse.h} juz={verse.j} />}
                 <VerseView

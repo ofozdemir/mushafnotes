@@ -80,7 +80,6 @@ export function ReaderApp() {
   const [compactLandscape, setCompactLandscape] = useState(() =>
     window.matchMedia('(orientation: landscape) and (max-height: 540px)').matches,
   )
-  const [chromeVisible, setChromeVisible] = useState(true)
   const [notebookWidth, setNotebookWidth] = useState(() => {
     try {
       const saved = Number(window.localStorage.getItem('mushafnotes.notebookWidth'))
@@ -643,40 +642,10 @@ export function ReaderApp() {
     const query = window.matchMedia('(orientation: landscape) and (max-height: 540px)')
     const onChange = (event: MediaQueryListEvent) => {
       setCompactLandscape(event.matches)
-      setChromeVisible(true)
     }
     query.addEventListener('change', onChange)
     return () => query.removeEventListener('change', onChange)
   }, [])
-
-  const chromeTimerRef = useRef<number | undefined>(undefined)
-  const revealChrome = useCallback(() => {
-    if (!compactLandscape) return
-    setChromeVisible(true)
-    if (chromeTimerRef.current !== undefined) window.clearTimeout(chromeTimerRef.current)
-    chromeTimerRef.current = window.setTimeout(() => setChromeVisible(false), 3200)
-  }, [compactLandscape])
-
-  // Yatay immersive modda dokununca görün, kaydırınca gizle.
-  useEffect(() => {
-    if (!compactLandscape) return
-    revealChrome()
-    const onScroll = () => {
-      if (chromeTimerRef.current !== undefined) {
-        window.clearTimeout(chromeTimerRef.current)
-        chromeTimerRef.current = undefined
-      }
-      setChromeVisible(false)
-    }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      if (chromeTimerRef.current !== undefined) {
-        window.clearTimeout(chromeTimerRef.current)
-        chromeTimerRef.current = undefined
-      }
-    }
-  }, [compactLandscape, revealChrome])
 
   const handleToggleCatalog = useCallback(() => {
     if (isDesktop) {
@@ -849,13 +818,7 @@ export function ReaderApp() {
     <div
       className={`reader-shell min-h-screen reader-shell-bg ${
         compactLandscape ? 'is-landscape-compact' : ''
-      } ${compactLandscape && !chromeVisible ? 'chrome-hidden' : ''}`}
-      onTouchStart={() => {
-        if (compactLandscape) revealChrome()
-      }}
-      onClick={() => {
-        if (compactLandscape) revealChrome()
-      }}
+      }`}
     >
       <ReaderHeader
         mode={mode}

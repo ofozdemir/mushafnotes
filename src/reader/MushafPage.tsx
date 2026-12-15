@@ -106,9 +106,6 @@ export function MushafPage({
 
         {hasLines && showMeal && (
           <section className="mt-5 border-t border-gold-400/25 pt-4" aria-label="Sayfa meali">
-            <p className="mb-2 text-center text-[0.62rem] font-extrabold uppercase tracking-[0.16em] text-gold-600">
-              Satır Arası Meal
-            </p>
             <div className="space-y-1">
               {page.v.map((verse) => {
                 const playing = playingVerseKey === verse.k

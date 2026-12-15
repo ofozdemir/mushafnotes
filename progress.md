@@ -25,6 +25,7 @@
 | Faz 16 | 1. ve 2. sayfalarda Mushaf altı `SATIR ARASI MEAL` bloğu | Tamamlandı |
 | Faz 17 | Masaüstü sabit kompakt player ve defter alt alanı düzenlemesi | Tamamlandı |
 | Faz 18 | Ayet işlemleri paneli (4'lü aksiyon düzeni) ve PWA otomatik güncelleme | Tamamlandı |
+| Faz 19 | Arayüz iyileştirme ve bug fix (meal başlığı, yatay mod titremesi, akış sayfa ayracı) | Tamamlandı |
 
 ## Mimari Kararlar
 
@@ -80,6 +81,7 @@
 - **Ayet işlemleri paneli ve yer imi taşıma (Faz 18):** Satır arası meal kartlarından ve `VerseView` ayet satırlarından tekil yer imi (`BookmarkPlus`) düğmeleri kaldırıldı; defter satırı yer imi ikonu korundu. `VerseActionSheet` aksiyonları tek satırlık `grid-cols-4` düzenine geçirildi: İşaret, Kopyala, Sözlük, Tefsir (açıklama alt metinleri kaldırıldı). İşaret aksiyonu `BookmarkDialog` penceresini panelin üzerinde açar; aynı ayet için mevcut yer imi varsa adı önceden doldurularak “Yer İmi Düzenle” başlığıyla güncellenir (`updateBookmark`, tek kayıt korunur, `updatedAt` yedek birleştirmesine yansır). Panel butonu mevcut yer imi durumuna göre dolu ikon ve `aria-pressed` gösterir.
 - **PWA otomatik güncelleme (Faz 18):** `vite.config.ts` Workbox ayarlarına `skipWaiting: true`, `clientsClaim: true` ve `index.html` için `NetworkFirst` (`app-index-html`) eklendi; `registerType: 'autoUpdate'` korundu. `src/pwa/serviceWorker.ts` uygulama açılışında, `load`, `focus` ve `visibilitychange` (görünür sekme) olaylarında `registration.update()` çağırır; ilk kurulumda bulunmayan kontrolcü için gereksiz yenilemeyi önleyip `controllerchange` sonrası yeni sürüme otomatik geçer ve IndexedDB verilerine dokunmaz. `vercel.json` içinde `/`, `/index.html`, `/sw.js` ve `/registerSW.js` için `Cache-Control: no-cache, no-store, must-revalidate` tanımlandı.
 - **1. ve 2. sayfa alt meal bloğu (Faz 16):** `MushafPage` içindeki `SATIR ARASI MEAL` bölümünün koşulundan `!specialPage` kısıtı kaldırıldı; `hasLines && showMeal` koşuluyla 1. ve 2. sayfalarda da süslü `mushaf-special-frame` çerçevesinin hemen altında 3–604. sayfalarla aynı meal listesi (ayraç, başlık, `s:n` rozetleri, yer imi düğmeleri ve tıklama etkileşimi) gösterilir. Ayarlardan meal kapatıldığında tüm sayfalarda gizlenir; 8 satırlı özel Mushaf çerçevesi değişmeden korunur.
+- **Arayüz iyileştirme ve bug fix (Faz 19):** `Mushaf` modunda sayfa çerçevesi altındaki meal bölümünün `Satır Arası Meal` başlığı kaldırıldı; yalnızca üst ince ayraç çizgisi ve meal maddeleri korunur. Yatay kısa ekran (`orientation: landscape` ve `max-height: 540px`) modunda kaydırmaya bağlı üst/alt bar gizleme ve dokunma/zamanlayıcı mantığı (`chrome-hidden`, `setTimeout`, `scroll` dinleyicisi) tamamen kaldırıldı; barlar `40px` (`2.5rem`) yüksekliğinde sabit, tek satır ve hareketsizdir. `Akış` modunda yeni bir sure yeni bir sayfada başlıyorsa `PageDivider` (`N. Sayfa`) artık sure başlık kartından önce render edilir; sure içi sayfa geçişleri aynı kalır ve ilk ayet için ayraç tekrarlanmaz.
 - **Sadeleşen gezinme ve hızlı erişim (Faz 10):** Katalog başlığı altındaki `114 sure · 30 cüz · 604 sayfa` alt başlığı kaldırıldı; katalog içindeki `AYETE HIZLI GİT` formu kaldırılıp masaüstü üst barının ortasına kompakt `HeaderQuickJump` (sure seçimi + ayet no + Git, `Enter` desteği) yerleştirildi. Üst barda aktif sayfayı gösteren tıklanabilir `PageJumpBadge` (`77 / 604`) eklendi; açılan küçük popover’da sayfa numarası yazılıp `Enter` ile doğrudan o sayfaya atlanır, dışarı tıklama/Esc ile kapanır. Masaüstü altındaki büyük `PageControls` barı (`77 / 604` ve `4. CÜZ · ← SONRAKİ · ÖNCEKİ →` statik alanı) tamamen kaldırıldı; yerine Mushaf sayfası kenarlarında yapışkan konumlanan, hover/odakta belirginleşen yarı saydam `MushafEdgeNav` okları getirildi (RTL: sol `<` sonraki sayfa, sağ `>` önceki sayfa) ve klavye ok tuşları korundu. Üst barda sol katalog düğmesi ile hızlı git seçicisi grid kolonlarına ayrılarak açık/kapalı katalog durumunda kayma/örtüşme engellendi. Mobil alt bardaki yön hatası düzeltildi: solda `< Sonraki`, sağda `Önceki >`. Katalogdaki yer imi silme işlemi artık doğrudan silmek yerine satır içi “Bu yer imini silmek istediğinize emin misiniz?” onayı ve `Sil / Vazgeç` düğmeleri gösterir; onaylanınca IndexedDB ve bulut senkronizasyonundan silinir. `PageControls.tsx` ve `CatalogQuickJump.tsx` kaldırıldı, README güncellendi.
 
 ## Tamamlanan Modüller
@@ -135,6 +137,17 @@
 - [x] Faz 17: Üst bardan `Dinle` ve yüzen oynatıcı mantığının kaldırılması; defter altında sabit (docked) kompakt player, dairesel ilerleme halkası, hız seçici ve Ayarlar içindeki `?` biçimlendirme ipucu
 - [x] Faz 18: Ayet ve meal kartlarındaki tekil yer imi ikonlarının kaldırılması; Ayet İşlemleri panelinde 4'lü (`İşaret / Kopyala / Sözlük / Tefsir`) düzen ve isimli yer imi ekleme/düzenleme
 - [x] Faz 18: Workbox `skipWaiting` / `clientsClaim` / `cleanupOutdatedCaches`, `index.html` `NetworkFirst`, açılış + odağa gelince `registration.update()` ve `controllerchange` otomatik yenileme; Vercel no-cache başlıkları
+- [x] Faz 19: Mushaf altı meal bloğundan `Satır Arası Meal` başlığının kaldırılması, yatay modda sabit ve ultra-kompakt (40px) üst/alt bar ile scroll jitter'ının giderilmesi, Akış modunda yeni sure başlığından önce sayfa ayracının gösterilmesi
+
+## Doğrulama (Faz 19)
+
+- `npm run check` (oxlint + `tsc -b` + `vite build`): başarılı; 32 PWA ön-önbellek girdisi. Mevcut 9 `react(set-state-in-effect)` uyarısı bilinçli veri yükleme/başlatma noktalarından gelir; yeni uyarı/hata yoktur.
+- Playwright + Chrome (1440×900):
+  - Mushaf 1. sayfada `Satır Arası Meal` metni DOM'da yok, 7 meal kartı ve 1px ince üst ayraç çizgisi korunuyor; 2. sayfada da başlık yok, 5 meal kartı duruyor.
+  - Akış modunda `/sure/1` → 2. sure yüklenince `section[data-surah="2"]`ün ilk çocuğu `2. Sayfa` ayracı, hemen ardından `Bakara Sûresi` başlık kartı ve ayetler geldi; 2. surenin ilk ayetinde yinelenen ayraç yok, sonraki sayfa ayraçları `3. Sayfa`…`49. Sayfa` sırasıyla korunuyor.
+- Playwright + Chrome (844×390, mobil yatay dokunmatik):
+  - Üst bar ve alt bar iç yükseklikleri `40px` (kenarlıkla `41px`), mobil bar etiketleri gizli ve tek satır; `scrollY` 0 → 800 → 1310 yapıldığında her iki barın `top`/`bottom`/`height` değerleri birebir sabit kaldı, `transform: none`, `chrome-hidden` sınıfı yok.
+- Konsol ve sayfa hatası yok.
 
 ## Doğrulama (Faz 18)
 

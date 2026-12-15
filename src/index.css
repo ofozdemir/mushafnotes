@@ -859,17 +859,10 @@ html[data-theme='dark'] .surah-banner-ornament {
   }
 }
 
-/* ---------- Compact landscape / immersive chrome ---------- */
-.reader-header,
-.mobile-bottom-bar {
-  transition:
-    transform 0.22s ease,
-    margin 0.22s ease;
-}
-
+/* ---------- Compact landscape chrome (static) ---------- */
 .reader-shell.is-landscape-compact {
-  --reader-header-h: 2.25rem;
-  --mobile-bar-h: 2.25rem;
+  --reader-header-h: 2.5rem;
+  --mobile-bar-h: 2.5rem;
 }
 
 .reader-shell.is-landscape-compact .reader-header-inner {
@@ -929,23 +922,6 @@ html[data-theme='dark'] .surah-banner-ornament {
 .reader-shell.is-landscape-compact .mushaf-page {
   padding-top: 0.7rem;
   padding-bottom: 0.7rem;
-}
-
-.reader-shell.is-landscape-compact.chrome-hidden .reader-header {
-  transform: translateY(-100%);
-  margin-bottom: calc(-1 * var(--reader-header-h));
-}
-
-.reader-shell.is-landscape-compact.chrome-hidden .mobile-bottom-bar {
-  transform: translateY(100%);
-}
-
-.reader-shell.is-landscape-compact.chrome-hidden .audio-strip {
-  display: none;
-}
-
-.reader-shell.is-landscape-compact.chrome-hidden main {
-  padding-bottom: 0.25rem;
 }
 
 /* ---------- Dark theme: Gece Okuma ---------- */
