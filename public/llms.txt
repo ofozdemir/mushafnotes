@@ -19,16 +19,18 @@ Kur'an Defteri tarayıcıda ve kurulabilir masaüstü/mobil uygulama olarak çal
 - Ayet satırlarıyla hizalı, tıklanan satıra odaklanan çizgili not defteri
 - Architects Daughter ve Caveat el yazısı fontları
 - İsimlendirilebilir yer imleri ve yer imine tıklayınca ilgili sayfa, ayet ve defter satırına gitme
-- İnternet varken hafız tilaveti ve okunan ayetin otomatik vurgulanması
+- Ayete tıklama, sağ tıklama veya mobilde uzun basmayla açılan ayet işlem paneli: kopyala, kelime sözlüğü (okunuş, kök, anlam) ve Türkçe tefsir
+- İnternet varken hafız tilaveti ve okunan ayetin otomatik vurgulanması; dinlenen ayetlerin çevrimdışı tekrar oynatılabilmesi
 - İsteğe bağlı Google hesabı ve Google Drive (`appDataFolder`) yedeği
-- Çevrimdışı çalışma ve ana ekrana kurulabilme (PWA)
+- Çevrimdışı çalışma, ziyaret edilen sayfaların/tefsirlerin/kelimelerin önbelleğe alınması ve ana ekrana kurulabilme (PWA)
 
 ## Önemli Notlar
 
 - Google ile giriş isteğe bağlıdır; yerel kullanım her zaman açıktır.
 - Uygulamanın kendi sunucusu, reklam ağı veya kullanıcı takip sistemi yoktur.
 - Drive erişimi yalnızca uygulamanın kendi oluşturduğu yedek dosyasını kapsar; kullanıcının diğer Drive dosyalarına erişilmez.
-- Tilavet sesi için internet bağlantısı gerekir; çevrimdışıyken kullanıcıya bilgi verilir.
+- Daha önce dinlenmeyen tilavet sesleri için internet bağlantısı gerekir; çevrimdışıyken kullanıcıya nazikçe bilgi verilir.
+- Kelime sözlüğü ve tefsir harici açık API'lerden alınıp cihazda önbelleklenir; açılan içerikler çevrimdışıyken önbellekten okunur.
 
 ## Son Güncelleme
 

@@ -47,6 +47,41 @@ export interface TombstoneRecord {
   updatedAt: number
 }
 
+export interface WordEntry {
+  position: number
+  arabic: string
+  transliteration: string
+  translation: string
+  root?: string
+}
+
+export interface VerseWordsRecord {
+  key: string
+  words: WordEntry[]
+  rootsLoaded: boolean
+  updatedAt: number
+}
+
+export interface TafsirPassage {
+  fromAyah: number
+  toAyah: number
+  text: string
+}
+
+export interface TafsirRecord {
+  key: string
+  surah: number
+  tafsirId: string
+  passages: TafsirPassage[]
+  updatedAt: number
+}
+
+export interface AudioClipRecord {
+  key: string
+  blob: Blob
+  updatedAt: number
+}
+
 export function createUid(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
@@ -61,6 +96,9 @@ class MushafNotesDatabase extends Dexie {
   readingProgress!: Table<ReadingProgressRecord, string>
   settings!: Table<SettingRecord, string>
   tombstones!: Table<TombstoneRecord, string>
+  verseWords!: Table<VerseWordsRecord, string>
+  tafsirs!: Table<TafsirRecord, string>
+  audioClips!: Table<AudioClipRecord, string>
 
   constructor() {
     super('mushafnotes')
@@ -76,6 +114,16 @@ class MushafNotesDatabase extends Dexie {
       readingProgress: 'key, page, updatedAt',
       settings: 'key',
       tombstones: '&key',
+    })
+    this.version(3).stores({
+      notes: '++id, &[page+line], page, updatedAt',
+      bookmarks: '++id, page, createdAt',
+      readingProgress: 'key, page, updatedAt',
+      settings: 'key',
+      tombstones: '&key',
+      verseWords: '&key, updatedAt',
+      tafsirs: '&key, updatedAt',
+      audioClips: '&key, updatedAt',
     })
   }
 }

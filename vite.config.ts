@@ -94,6 +94,46 @@ export default defineConfig({
               expiration: { maxEntries: 800, maxAgeSeconds: 60 * 60 * 24 * 365 },
             },
           },
+          {
+            urlPattern: /^https:\/\/everyayah\.com\/data\/.*\.mp3$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'quran-audio-clips',
+              cacheableResponse: { statuses: [0, 200] },
+              rangeRequests: true,
+              expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 90 },
+            },
+          },
+          {
+            urlPattern: /^https:\/\/api\.quran\.com\/api\/v4\/.*/i,
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'quran-com-api',
+              networkTimeoutSeconds: 8,
+              cacheableResponse: { statuses: [0, 200] },
+              expiration: { maxEntries: 300, maxAgeSeconds: 60 * 60 * 24 * 60 },
+            },
+          },
+          {
+            urlPattern: /^https:\/\/api\.quranpedia\.net\/v1\/.*/i,
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'quranpedia-api',
+              networkTimeoutSeconds: 8,
+              cacheableResponse: { statuses: [0, 200] },
+              expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 60 },
+            },
+          },
+          {
+            urlPattern: /^https:\/\/iqra\.website\/api\/public\/v1\/.*/i,
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'iqra-tafsir-api',
+              networkTimeoutSeconds: 8,
+              cacheableResponse: { statuses: [0, 200] },
+              expiration: { maxEntries: 120, maxAgeSeconds: 60 * 60 * 24 * 60 },
+            },
+          },
         ],
       },
       devOptions: {

@@ -12,6 +12,7 @@ interface MushafPageProps {
   activeVerseKey?: string
   playingVerseKey?: string
   onBookmarkVerse?: (verse: Verse) => void
+  onVerseAction?: (verse: Verse) => void
 }
 
 export function MushafPage({
@@ -21,6 +22,7 @@ export function MushafPage({
   activeVerseKey,
   playingVerseKey,
   onBookmarkVerse,
+  onVerseAction,
 }: MushafPageProps) {
   const juz = juzForPage(meta, page.p)
   const hizb = hizbForPage(meta, page.p)
@@ -63,6 +65,10 @@ export function MushafPage({
             page={page}
             activeVerseKey={activeVerseKey}
             playingVerseKey={playingVerseKey}
+            onVerseSelect={onVerseAction ? (key) => {
+              const verse = page.v.find((item) => item.k === key)
+              if (verse) onVerseAction(verse)
+            } : undefined}
           />
         ) : (
           <div className="space-y-1">
@@ -89,6 +95,7 @@ export function MushafPage({
                     active={activeVerseKey === verse.k}
                     playing={playingVerseKey === verse.k}
                     onBookmark={onBookmarkVerse}
+                    onInteract={onVerseAction ? () => onVerseAction(verse) : undefined}
                   />
                 </div>
               )
@@ -113,7 +120,10 @@ export function MushafPage({
                     data-page={verse.p ?? ''}
                     data-playing={playing ? 'true' : undefined}
                     aria-current={playing ? 'true' : undefined}
-                    className={`verse-block group flex items-start gap-2 rounded-xl px-2 py-1.5 transition-colors ${
+                    onClick={() => {
+                      if (!window.getSelection()?.toString()) onVerseAction?.(verse)
+                    }}
+                    className={`verse-block group flex cursor-pointer items-start gap-2 rounded-xl px-2 py-1.5 transition-colors ${
                       playing
                         ? 'verse-playing bg-emerald-soft/55 ring-1 ring-emerald-deep/20'
                         : active
@@ -130,7 +140,10 @@ export function MushafPage({
                     {onBookmarkVerse && (
                       <button
                         type="button"
-                        onClick={() => onBookmarkVerse(verse)}
+                        onClick={(event) => {
+                          event.stopPropagation()
+                          onBookmarkVerse(verse)
+                        }}
                         className="mt-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-gold-400/30 bg-cream/85 text-gold-600 opacity-70 shadow-sm transition hover:border-gold-500 hover:text-emerald-deep focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
                         aria-label={`${verse.s}:${verse.a} ayetine yer imi ekle`}
                         title="Bu ayete yer imi ekle"

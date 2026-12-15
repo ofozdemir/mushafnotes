@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { QuranMeta } from '../lib/quran'
+import { cacheAudioClip, getCachedAudioClip } from './audioCache'
 import { adjacentVerseKey, DEFAULT_RECITER_ID, isReciterId, verseAudioUrl } from './reciters'
 
 interface UseQuranAudioOptions {
@@ -41,6 +42,8 @@ export function useQuranAudio({
   const playbackRateRef = useRef(1)
   const onlineRef = useRef(isOnline)
   const isPlayingRef = useRef(false)
+  const blobUrlRef = useRef<string | null>(null)
+  const requestRef = useRef(0)
 
   useEffect(() => {
     reciterRef.current = reciterId
@@ -49,6 +52,46 @@ export function useQuranAudio({
     notifyRef.current = onNotice
     onlineRef.current = isOnline
   }, [reciterId, meta, startVerseKey, onNotice, isOnline])
+
+  const releaseBlobUrl = useCallback(() => {
+    if (blobUrlRef.current) {
+      URL.revokeObjectURL(blobUrlRef.current)
+      blobUrlRef.current = null
+    }
+  }, [])
+
+  const assignSource = useCallback(
+    (audio: HTMLAudioElement, url: string, isBlob: boolean) => {
+      releaseBlobUrl()
+      if (isBlob) blobUrlRef.current = url
+      audio.src = url
+      audio.playbackRate = playbackRateRef.current
+    },
+    [releaseBlobUrl],
+  )
+
+  const resolveSource = useCallback(async (verseKey: string) => {
+    const reciter = reciterRef.current
+    const cached = await getCachedAudioClip(reciter, verseKey)
+    if (cached) {
+      return { url: URL.createObjectURL(cached), blob: true }
+    }
+    if (!onlineRef.current) return null
+    const remoteUrl = verseAudioUrl(reciter, verseKey)
+    try {
+      const response = await fetch(remoteUrl)
+      if (response.ok) {
+        const blob = await response.blob()
+        if (blob.size > 0) {
+          await cacheAudioClip(reciter, verseKey, blob)
+          return { url: URL.createObjectURL(blob), blob: true }
+        }
+      }
+    } catch {
+      // Ağ isteği engellenirse doğrudan ses akışına dönülür.
+    }
+    return { url: remoteUrl, blob: false }
+  }, [])
 
   const reportFailure = useCallback((failure: unknown) => {
     if (failure instanceof DOMException && failure.name === 'AbortError') return
@@ -66,35 +109,66 @@ export function useQuranAudio({
     notifyRef.current?.(message)
   }, [])
 
-  const loadAndPlay = useCallback(
-    async (verseKey: string) => {
+  const loadVerse = useCallback(
+    async (verseKey: string, autoplay: boolean) => {
       const audio = audioRef.current
       if (!audio) return
-      if (!onlineRef.current) {
-        const message = 'Seslendirme için internet bağlantısı gerekiyor.'
-        setError(message)
-        notifyRef.current?.(message)
+      const request = ++requestRef.current
+      setError(null)
+      setIsLoading(autoplay)
+      if (autoplay) {
+        audio.pause()
+        isPlayingRef.current = false
+        setIsPlaying(false)
+        setCurrentTime(0)
+        setDuration(0)
+      }
+
+      const source = await resolveSource(verseKey)
+      if (request !== requestRef.current || audioRef.current !== audio) {
+        if (source?.blob) URL.revokeObjectURL(source.url)
+        return
+      }
+      if (!source) {
+        if (autoplay) {
+          isPlayingRef.current = false
+          setIsPlaying(false)
+          setIsLoading(false)
+          const message = 'Seslendirme için internet bağlantısı gerekiyor.'
+          setError(message)
+          notifyRef.current?.(message)
+        } else {
+          setIsLoading(false)
+        }
         return
       }
 
       currentVerseRef.current = verseKey
       setCurrentVerseKey(verseKey)
-      setError(null)
-      setIsLoading(true)
-      setCurrentTime(0)
-      setDuration(0)
-      audio.src = verseAudioUrl(reciterRef.current, verseKey)
-      audio.playbackRate = playbackRateRef.current
+      assignSource(audio, source.url, source.blob)
+      if (!autoplay) {
+        setCurrentTime(0)
+        setDuration(0)
+        setIsLoading(false)
+        return
+      }
       try {
         await audio.play()
+        if (request !== requestRef.current) return
         isPlayingRef.current = true
         setIsPlaying(true)
         setIsLoading(false)
       } catch (failure) {
+        if (request !== requestRef.current) return
         reportFailure(failure)
       }
     },
-    [reportFailure],
+    [assignSource, reportFailure, resolveSource],
+  )
+
+  const loadAndPlay = useCallback(
+    (verseKey: string) => loadVerse(verseKey, true),
+    [loadVerse],
   )
 
   const handleEnded = useCallback(() => {
@@ -166,13 +240,15 @@ export function useQuranAudio({
       audio.removeEventListener('loadedmetadata', onLoadedMetadata)
       audio.removeEventListener('ended', onEnded)
       audio.removeEventListener('error', onError)
+      requestRef.current += 1
+      releaseBlobUrl()
       audio.pause()
       audio.removeAttribute('src')
       audio.load()
       audioRef.current = null
       isPlayingRef.current = false
     }
-  }, [handleEnded])
+  }, [handleEnded, releaseBlobUrl])
 
   useEffect(() => {
     const onOnline = () => {
@@ -205,12 +281,6 @@ export function useQuranAudio({
   const togglePlay = useCallback(() => {
     const audio = audioRef.current
     if (!audio) return
-    if (!onlineRef.current) {
-      const message = 'Seslendirme için internet bağlantısı gerekiyor.'
-      setError(message)
-      notifyRef.current?.(message)
-      return
-    }
 
     if (isPlayingRef.current || (!audio.paused && !audio.ended)) {
       audio.pause()
@@ -221,6 +291,10 @@ export function useQuranAudio({
     }
 
     if (currentVerseRef.current && audio.getAttribute('src')) {
+      if (!onlineRef.current && !blobUrlRef.current) {
+        void loadAndPlay(currentVerseRef.current)
+        return
+      }
       setError(null)
       setIsLoading(true)
       void audio
@@ -259,17 +333,9 @@ export function useQuranAudio({
       const verseKey = currentVerseRef.current
       if (!audio || !verseKey || !audio.getAttribute('src')) return
       const wasPlaying = isPlayingRef.current || (!audio.paused && !audio.ended)
-      if (wasPlaying) {
-        void loadAndPlay(verseKey)
-        return
-      }
-      audio.src = verseAudioUrl(reciterRef.current, verseKey)
-      audio.playbackRate = playbackRateRef.current
-      setCurrentTime(0)
-      setDuration(0)
-      setError(null)
+      void loadVerse(verseKey, wasPlaying)
     },
-    [loadAndPlay],
+    [loadVerse],
   )
 
   const seek = useCallback((time: number) => {
@@ -289,12 +355,14 @@ export function useQuranAudio({
   const toggleFollow = useCallback(() => onToggleFollow(), [onToggleFollow])
 
   const reset = useCallback(() => {
+    requestRef.current += 1
     const audio = audioRef.current
     if (audio) {
       audio.pause()
       audio.removeAttribute('src')
       audio.load()
     }
+    releaseBlobUrl()
     currentVerseRef.current = undefined
     isPlayingRef.current = false
     setCurrentVerseKey(undefined)
@@ -303,7 +371,7 @@ export function useQuranAudio({
     setCurrentTime(0)
     setDuration(0)
     setError(null)
-  }, [])
+  }, [releaseBlobUrl])
 
   const effectiveKey = currentVerseKey ?? startVerseKey
   const canPrevious = Boolean(effectiveKey && adjacentVerseKey(meta, effectiveKey, -1))

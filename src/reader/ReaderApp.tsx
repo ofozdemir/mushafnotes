@@ -41,6 +41,7 @@ import { PageControls } from './PageControls'
 import { ReaderHeader } from './ReaderHeader'
 import { ScrollReader } from './ScrollReader'
 import { SettingsPanel } from './SettingsPanel'
+import { VerseActionSheet } from '../verse/VerseActionSheet'
 
 interface ScrollStart {
   surah: number
@@ -100,6 +101,7 @@ export function ReaderApp() {
   const [highlightVerseKey, setHighlightVerseKey] = useState<string | undefined>(undefined)
   const [toast, setToast] = useState<string | null>(null)
   const [audioOpen, setAudioOpen] = useState(false)
+  const [actionVerse, setActionVerse] = useState<Verse | null>(null)
 
   const initialRouteRef = useRef(parseReaderRoute(window.location.pathname, window.location.search))
   const nextSessionRef = useRef(1)
@@ -261,8 +263,10 @@ export function ReaderApp() {
         setCurrentSurah((previous) => data.v[0]?.s ?? previous)
         setCurrentVerseKey(data.v[0]?.k)
         window.scrollTo({ top: 0, behavior: 'auto' })
-        if (currentPage > 1) void loadPage(currentPage - 1).catch(() => undefined)
-        if (currentPage < PAGE_COUNT) void loadPage(currentPage + 1).catch(() => undefined)
+        if (navigator.onLine) {
+          if (currentPage > 1) void loadPage(currentPage - 1).catch(() => undefined)
+          if (currentPage < PAGE_COUNT) void loadPage(currentPage + 1).catch(() => undefined)
+        }
       })
       .catch((error: unknown) => {
         if (!active) return
@@ -288,6 +292,7 @@ export function ReaderApp() {
       setCurrentVerseKey(undefined)
       setMushafTarget(null)
       setHighlightVerseKey(undefined)
+      setActionVerse(null)
       setMobileCatalogOpen(false)
     },
     [resetAudio],
@@ -400,6 +405,7 @@ export function ReaderApp() {
       setCurrentVerseKey(verse)
       if (page) setCurrentPage(page)
       setScrollStart({ surah, verse, session: nextSessionRef.current++ })
+      setActionVerse(null)
       setMobileCatalogOpen(false)
     },
     [resetAudio],
@@ -443,6 +449,7 @@ export function ReaderApp() {
         setCurrentSurah(surah)
         setScrollStart({ surah, verse: undefined, session: nextSessionRef.current++ })
       }
+      setActionVerse(null)
       setMode(nextMode)
       updateSettings({ readingMode: nextMode })
       window.scrollTo({ top: 0, behavior: 'auto' })
@@ -949,6 +956,7 @@ export function ReaderApp() {
                       activeVerseKey={highlightVerseKey}
                       playingVerseKey={audio.currentVerseKey}
                       onBookmarkVerse={handleBookmarkVerse}
+                      onVerseAction={setActionVerse}
                     />
                   )}
                 </div>
@@ -963,6 +971,7 @@ export function ReaderApp() {
                     playingVerseKey={audio.currentVerseKey}
                     followVerseKey={followVerseKey}
                     onBookmarkVerse={handleBookmarkVerse}
+                    onVerseAction={setActionVerse}
                     onPositionChange={handlePositionChange}
                   />
                 )
@@ -1039,10 +1048,20 @@ export function ReaderApp() {
         />
       )}
 
+      {actionVerse && meta && (
+        <VerseActionSheet
+          key={actionVerse.k}
+          verse={actionVerse}
+          surahName={meta.surahs[actionVerse.s - 1]?.name ?? `Sure ${actionVerse.s}`}
+          onClose={() => setActionVerse(null)}
+          onCopied={() => showToast('Kopyalandı')}
+        />
+      )}
+
       {toast && (
         <div
           role="status"
-          className="fixed bottom-[calc(var(--mobile-bar-h)+1rem)] left-1/2 z-[80] -translate-x-1/2 rounded-full border border-gold-400/45 bg-emerald-deep px-4 py-2 text-xs font-bold text-cream shadow-xl lg:bottom-6"
+          className="fixed bottom-[calc(var(--mobile-bar-h)+1rem)] left-1/2 z-[95] -translate-x-1/2 rounded-full border border-gold-400/45 bg-emerald-deep px-4 py-2 text-xs font-bold text-cream shadow-xl lg:bottom-6"
         >
           {toast}
         </div>

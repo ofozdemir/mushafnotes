@@ -503,6 +503,10 @@
     inset -3px 0 0 rgba(199, 159, 81, 0.9);
 }
 
+.verse-block {
+  -webkit-touch-callout: none;
+}
+
 .mushaf-page-enter {
   animation: page-enter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -557,10 +561,32 @@
 
 .mushaf-token {
   border-radius: 0.2rem;
+  cursor: pointer;
+  -webkit-touch-callout: none;
+  transition: background-color 160ms ease;
+}
+
+.mushaf-token:hover {
+  background-color: rgba(236, 217, 168, 0.34);
 }
 
 .mushaf-token[id] {
   scroll-margin-top: 7rem;
+}
+
+.verse-sheet-enter {
+  animation: verse-sheet-enter 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes verse-sheet-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .mushaf-token-playing {
@@ -895,6 +921,10 @@ html[data-theme='dark'] .notebook-paper mark {
 html[data-theme='dark'] .notebook-paper code {
   background: rgba(115, 208, 173, 0.16);
   color: #9be3c7;
+}
+
+html[data-theme='dark'] .mushaf-token:hover {
+  background-color: rgba(220, 189, 120, 0.16);
 }
 
 @media (max-width: 640px) {

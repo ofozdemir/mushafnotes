@@ -13,6 +13,7 @@ interface ScrollReaderProps {
   playingVerseKey?: string
   followVerseKey?: string
   onBookmarkVerse?: (verse: Verse) => void
+  onVerseAction?: (verse: Verse) => void
   onPositionChange: (
     surah: number,
     page: number,
@@ -30,6 +31,7 @@ export function ScrollReader({
   playingVerseKey,
   followVerseKey,
   onBookmarkVerse,
+  onVerseAction,
   onPositionChange,
 }: ScrollReaderProps) {
   const [loaded, setLoaded] = useState<SurahData[]>([])
@@ -268,6 +270,7 @@ export function ScrollReader({
                   active={activeVerseKey === verse.k || highlightKey === verse.k}
                   playing={playingVerseKey === verse.k}
                   onBookmark={onBookmarkVerse}
+                  onInteract={onVerseAction ? () => onVerseAction(verse) : undefined}
                 />
               </div>
             )

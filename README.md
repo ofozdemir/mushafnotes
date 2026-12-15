@@ -2,7 +2,7 @@
 
 Mushaf & Çalışma Defteri PWA — Kur'an-ı Kerim'i 604 sayfalık Mushaf düzeninde veya kesintisiz akışta okumak, Türkçe satır arası meali takip etmek ve ayet satırlarıyla hizalı çizgili deftere not almak için geliştirilen ücretsiz web uygulaması.
 
-> Durum: **Faz 5 tamamlandı** (Dexie şeması, Kur'an veri katmanı, Mushaf ve kesintisiz okuma modları, katalog, çizgili çalışma defteri, satır içi biçimlendirme, isimlendirilebilir yer imleri, çevrimiçi tilavet takibi ve isteğe bağlı Google Drive yedeği). Uygulama kabuğu Vite + React + TypeScript + Tailwind CSS v4 üzerinde çalışır.
+> Durum: **Faz 8 tamamlandı** (Dexie şeması, Kur'an veri katmanı, 15 satırlık Mushaf ve kesintisiz okuma modları, katalog, çizgili çalışma defteri, satır içi biçimlendirme, isimlendirilebilir yer imleri, çevrimiçi tilavet takibi ve çevrimdışı ses önbelleği, isteğe bağlı Google Drive yedeği, ayet etkileşim paneli, kelime sözlüğü, Türkçe tefsir ve güçlendirilmiş PWA önbelleği). Uygulama kabuğu Vite + React + TypeScript + Tailwind CSS v4 üzerinde çalışır.
 
 ## Teknoloji
 
@@ -23,12 +23,21 @@ Mushaf & Çalışma Defteri PWA — Kur'an-ı Kerim'i 604 sayfalık Mushaf düze
 - Yazımlar debounce ile IndexedDB'ye ham metin olarak kaydedilir
 - Ayetlere ve defter satırlarına özel ad verilerek eklenen yer imleri; katalogdaki "Yer İmi" sekmesinden tıklayınca ilgili sayfa/ayet/satır kaydırılıp vurgulanır
 
+## Ayet Etkileşimi, Kelime Sözlüğü ve Tefsir
+
+- Mushaf veya akış modunda bir ayete tıklayınca, sağ tıklayınca veya mobilde uzun basınca alttan açılan panelde üç aksiyon sunulur:
+  - **Kopyala:** Arapça ayet, Türkçe meal ve `Sure Adı, Sure:Ayet` referansını panoya kopyalar; "Kopyalandı" bildirimi gösterir
+  - **Kelime Sözlüğü:** Ayetin kelimelerini Arapça yazılışı, okunuşu, kökü ve Türkçe kelime anlamıyla listeler; veri Quran.com API v4 kelime uç noktası ve Quranic Arabic Corpus kök verisinden alınır, IndexedDB'de önbelleklenir
+  - **Tefsir:** Ayetin Türkçe Muhtasar Tefsir metnini (Iqra API) okunaklı bir panelde gösterir; sure tefsiri IndexedDB'ye önbelleklenir, çevrimdışıyken önbellekten okunur
+- Kelime sözlüğü ve tefsir paneli çevrimdışıyken daha önce açılan içerikleri önbellekten gösterir, önbellekte olmayan içerik için nazik bir bilgi verir
+
 ## Tilavet ve Takip
 
 - Üst bardaki "Dinle" düğmesiyle açılan oynatıcıda 6 hafız arasından seçim (`settings.reciterId` olarak saklanır)
 - Ayet bazlı EveryAyah MP3 kaynağı; oynat/duraklat, önceki/sonraki ayet, ilerleme çubuğu, oynatma hızı ve otomatik sonraki ayete geçiş
 - Çalan ayet Mushaf sayfasında ve kesintisiz akışta vurgulanır; "Takip" açıkken Mushaf sayfası ve akış konumu okunan ayete göre otomatik kayar
-- Ayet surah sonuna gelince bir sonraki sureye geçer; çevrimdışıyken panelde ve bildirimde internet gerektiği nazikçe bildirilir
+- Ayet surah sonuna gelince bir sonraki sureye geçer; çevrimdışıyken oynatılamayan ses için panelde ve bildirimde internet gerektiği nazikçe bildirilir
+- Dinlenen ayet sesleri IndexedDB'ye ve Service Worker önbelleğine alınır; daha önce dinlenmiş ayetler çevrimdışıyken de oynatılabilir
 
 ## Google Drive Yedeği (İsteğe Bağlı)
 
@@ -80,11 +89,13 @@ scripts/
 site.config.json         Kanonik site adresi ve SEO sabitleri
 src/
   App.tsx                Tanıtım / okuyucu rota seçimi
-  db/database.ts         Dexie şeması (notes, bookmarks, readingProgress, settings, tombstones)
+  db/database.ts         Dexie şeması (notlar, yer imleri, ayarlar, tombstone'lar, kelime/tefsir/ses önbellekleri)
   hooks/                 Splash, okuyucu ayarları, sayfa notları ve yer imleri
-  audio/                 Hafız listesi, EveryAyah ses motoru (useQuranAudio), oynatıcı paneli
+  audio/                 Hafız listesi, EveryAyah ses motoru (useQuranAudio), ses önbelleği, oynatıcı paneli
   cloud/                 Google OAuth, Drive appDataFolder yedeği, birleştirme motoru, yedek paneli
-  lib/                   Kur'an veri yükleyici, Arapça yardımcıları, rota ayrıştırıcı
+  knowledge/             Kelime sözlüğü ve tefsir veri yükleyici + IndexedDB önbellekleri
+  verse/                 Ayet etkileşim paneli (kopyala, kelime sözlüğü, tefsir)
+  lib/                   Kur'an veri yükleyici, Arapça yardımcıları, rota ayrıştırıcı, pano/dokunma yardımcıları
   notebook/              Çizgili defter, satır düzenleyici, biçimlendirme ayrıştırıcı, yer imi penceresi
   reader/                Mushaf sayfası, kesintisiz akış, katalog, süslemeler, sayfa kontrolleri
   data/features.ts

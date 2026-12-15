@@ -1,5 +1,6 @@
 import { basmalaLine } from '../lib/arabic'
 import type { MushafToken, QuranMeta, QuranPageData, SurahMeta } from '../lib/quran'
+import { useVerseTap } from '../lib/useVerseTap'
 import { AyahRose } from './Ornaments'
 
 interface MushafLinesProps {
@@ -7,6 +8,7 @@ interface MushafLinesProps {
   page: QuranPageData
   activeVerseKey?: string
   playingVerseKey?: string
+  onVerseSelect?: (verseKey: string) => void
 }
 
 interface BannerSlot {
@@ -71,6 +73,7 @@ function TokenSpan({
   tokenIndex,
   active,
   playing,
+  onSelect,
 }: {
   token: MushafToken
   pageNo: number
@@ -79,8 +82,10 @@ function TokenSpan({
   tokenIndex: number
   active: boolean
   playing: boolean
+  onSelect?: () => void
 }) {
   const verseNo = Number(token.k.split(':')[1])
+  const tapHandlers = useVerseTap(onSelect)
   const highlight = playing
     ? 'mushaf-token-playing'
     : active
@@ -95,6 +100,7 @@ function TokenSpan({
       data-playing={playing ? 'true' : undefined}
       aria-current={playing ? 'true' : undefined}
       className={`mushaf-token ${highlight}`}
+      {...tapHandlers}
     >
       {token.e ? <AyahRose number={verseNo} /> : `${token.t ?? ''} `}
     </span>
@@ -106,6 +112,7 @@ export function MushafLines({
   page,
   activeVerseKey,
   playingVerseKey,
+  onVerseSelect,
 }: MushafLinesProps) {
   const lines = page.l ?? []
   const surahMap = new Map(meta.surahs.map((surah) => [surah.number, surah]))
@@ -209,6 +216,7 @@ export function MushafLines({
                       tokenIndex={tokenIndex}
                       active={activeVerseKey === token.k}
                       playing={playingVerseKey === token.k}
+                      onSelect={onVerseSelect ? () => onVerseSelect(token.k) : undefined}
                     />
                   )
                 })}

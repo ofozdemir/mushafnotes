@@ -1,5 +1,6 @@
 import { BookmarkPlus } from 'lucide-react'
 import type { Verse } from '../lib/quran'
+import { useVerseTap } from '../lib/useVerseTap'
 import { AyahRose } from './Ornaments'
 
 interface VerseViewProps {
@@ -8,6 +9,7 @@ interface VerseViewProps {
   active?: boolean
   playing?: boolean
   onBookmark?: (verse: Verse) => void
+  onInteract?: () => void
 }
 
 export function VerseView({
@@ -16,8 +18,10 @@ export function VerseView({
   active = false,
   playing = false,
   onBookmark,
+  onInteract,
 }: VerseViewProps) {
   const anchor = `ayet-${verse.s}-${verse.a}`
+  const tapHandlers = useVerseTap(onInteract)
   return (
     <article
       id={anchor}
@@ -25,7 +29,8 @@ export function VerseView({
       data-page={verse.p ?? ''}
       data-playing={playing ? 'true' : undefined}
       aria-current={playing ? 'true' : undefined}
-      className={`verse-block group relative scroll-mt-28 rounded-xl px-1.5 py-2 transition-colors sm:px-2 ${
+      {...tapHandlers}
+      className={`verse-block group relative cursor-pointer scroll-mt-28 rounded-xl px-1.5 py-2 transition-colors sm:px-2 ${
         playing
           ? 'verse-playing bg-emerald-soft/55 ring-1 ring-emerald-deep/20'
           : active
@@ -36,7 +41,10 @@ export function VerseView({
       {onBookmark && (
         <button
           type="button"
-          onClick={() => onBookmark(verse)}
+          onClick={(event) => {
+            event.stopPropagation()
+            onBookmark(verse)
+          }}
           className="absolute left-1 top-2.5 z-10 inline-flex h-6 w-6 items-center justify-center rounded-full border border-gold-400/30 bg-cream/85 text-gold-600 opacity-70 shadow-sm transition hover:border-gold-500 hover:text-emerald-deep focus-visible:opacity-100 sm:left-2 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
           aria-label={`${verse.s}:${verse.a} ayetine yer imi ekle`}
           title="Bu ayete yer imi ekle"

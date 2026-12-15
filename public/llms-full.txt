@@ -62,13 +62,23 @@ Kullanıcı herhangi bir ayete veya defter satırına özel bir isim vererek yer
 
 Yer imleri listesinden bir kayda tıklandığında uygulama ilgili sayfaya ve ayete gider; varsa ilgili defter satırına kaydırır ve kısa süreliğine vurgular. Yer imleri de diğer veriler gibi cihazda saklanır ve isteğe bağlı olarak Google Drive'a yedeklenir.
 
-## 6. Tilavet ve imleç takibi
+## 6. Ayet etkileşimi, kelime sözlüğü ve tefsir
+
+Mushaf veya kesintisiz akış görünümünde bir ayete tıklamak, sağ tıklamak ya da mobil cihazda uzun basmak alttan açılan zarif bir işlem panelini gösterir. Panelde üç temel aksiyon bulunur:
+
+- **Kopyala:** Ayetin Arapça metnini, Türkçe mealini ve "Sure Adı, Sure:Ayet" biçimindeki referansını tek seferde panoya kopyalar ve "Kopyalandı" bildirimi gösterir.
+- **Kelime Sözlüğü:** Ayeti kelimelerine ayırarak her kelimenin Arapça yazılışını, okunuşunu, kökünü ve Türkçe kelime anlamını listeler. Kelime verisi Quran.com API v4 sözlük uç noktasından, kök bilgisi Quranic Arabic Corpus tabanlı açık veri servisinden alınır ve cihazda IndexedDB'ye önbelleklenir.
+- **Tefsir:** İlgili ayetin Türkçe Muhtasar Tefsir metnini açık kaynak Türkçe tefsir API'sinden (Iqra) çekip okunaklı bir panelde gösterir. Okunan surenin tefsiri IndexedDB'ye kaydedilir; internet yoksa daha önce açılmış tefsir önbellekten okunur.
+
+Panel kapatılmadan geri düğmesiyle ana aksiyonlara dönülebilir; Esc tuşu paneli kapatır.
+
+## 7. Tilavet ve imleç takibi
 
 İnternet bağlantısı varsa kullanıcı güvenilir bir çevrimiçi kaynaktan (örneğin EveryAyah veya Quran.com ses arşivi) bir hafızın tilavetini dinleyebilir. Ses oynarken okunan ayet anlık olarak vurgulanır; sayfa veya akış görünümü okunan yeri otomatik olarak takip eder. Veri desteklediğinde kelime düzeyinde vurgulama da amaçlanır.
 
-Tilavet sesleri çevrimdışı kullanım için uygulamaya gömülü değildir. İnternet yoksa kullanıcıya seslendirmenin bağlantı gerektirdiği nazikçe bildirilir; okuma ve not alma özellikleri çalışmaya devam eder.
+Dinlenen ayet sesleri hem Service Worker çalışma zamanı önbelleğine hem de IndexedDB ses önbelleğine kaydedilir. Böylece daha önce dinlenmiş ayetler internet olmadan da tekrar oynatılabilir. Hiç dinlenmemiş bir ayet için internet yoksa kullanıcıya seslendirmenin bağlantı gerektirdiği nazikçe bildirilir; okuma ve not alma özellikleri çalışmaya devam eder.
 
-## 7. Google hesabı ve Google Drive yedeği
+## 8. Google hesabı ve Google Drive yedeği
 
 Google ile giriş tamamen isteğe bağlıdır. Kullanıcı giriş yapmadığında da uygulamanın tüm yerel özellikleri açıktır.
 
@@ -78,20 +88,20 @@ Kullanıcı başka bir cihazda Google hesabıyla giriş yaptığında Drive'daki
 
 Ayrıntılar için: https://defter.farukozdemir.com/auth.html
 
-## 8. Gizlilik ve veri saklama
+## 9. Gizlilik ve veri saklama
 
 - **Yerel öncelik:** Notlar, yer imleri, tercihler ve okuma konumu cihazdaki IndexedDB veritabanında tutulur.
 - **Sunucu yok:** Uygulamanın kendi arka uç sunucusu, kullanıcı hesabı sistemi veya veri tabanı yoktur.
 - **Takip yok:** Reklam, üçüncü taraf analitik veya kullanıcı profilleme hizmeti kullanılmaz.
 - **Satış yok:** Hiçbir kullanıcı verisi satılmaz veya reklam amacıyla paylaşılmaz.
-- **Dış servisler:** Google Fonts yazı tiplerini iletir; tilavet özelliği kullanıldığında ses CDN'ine istek gider; Google ile giriş yalnızca kullanıcı başlattığında Google servislerine bağlanır.
+- **Dış servisler:** Google Fonts yazı tiplerini iletir; tilavet özelliği kullanıldığında ses CDN'ine istek gider; kelime sözlüğü ve tefsir açıldığında ilgili açık API'lere (Quran.com, Quranpedia/Kur'an Arapça Derlemi, Iqra) istek gider; Google ile giriş yalnızca kullanıcı başlattığında Google servislerine bağlanır.
 - **Kontrol kullanıcıda:** Kullanıcı tarayıcı verilerini temizleyerek yerel kayıtları, Google hesap ayarlarından da uygulamanın Drive iznini kaldırarak bulut yedeğini silebilir.
 
-## 9. Çevrimdışı kullanım ve kurulum
+## 10. Çevrimdışı kullanım ve kurulum
 
-Uygulama bir service worker aracılığıyla uygulama kabuğunu ve yazı tiplerini önbelleğe alır. İlk açılıştan sonra Mushaf metni ve mealler yerel önbellekten okunabilir; not alma ve yer imi özellikleri bağlantı olmadan çalışır. Tarayıcı menüsündeki "Uygulamayı yükle" veya "Ana ekrana ekle" seçeneğiyle cihaza kurulabilir.
+Uygulama bir service worker aracılığıyla uygulama kabuğunu, yazı tiplerini, ziyaret edilen Mushaf sayfalarını, sure/meal parçalarını, harici kelime/tefsir API yanıtlarını ve ses dosyalarını önbelleğe alır. Kelime sözlüğü ve tefsir ayrıca IndexedDB'de saklanır; dinlenen sesler de IndexedDB'ye kaydedilir. İlk açılıştan sonra Mushaf metni ve mealler yerel önbellekten okunabilir; not alma, yer imi, daha önce açılmış kelime/tefsir içerikleri ve dinlenmiş tilavet sesleri bağlantı olmadan çalışır. Tarayıcı menüsündeki "Uygulamayı yükle" veya "Ana ekrana ekle" seçeneğiyle cihaza kurulabilir.
 
-## 10. Teknik genel bakış
+## 11. Teknik genel bakış
 
 - Vite, React ve TypeScript ile geliştirilen tek sayfalık uygulama (SPA)
 - Tailwind CSS ile oluşturulmuş duyarlı arayüz
@@ -101,7 +111,7 @@ Uygulama bir service worker aracılığıyla uygulama kabuğunu ve yazı tipleri
 - Google Identity Services (OAuth 2.0) ve Google Drive API `appDataFolder` kapsamı
 - Vercel'de statik yayın ve ileride Tauri v2 ile masaüstü/mobil paketleme uyumu
 
-## 11. Sık sorulan sorular
+## 12. Sık sorulan sorular
 
 **Kur'an Defteri'ni kullanmak için hesap açmam gerekir mi?**
 Hayır. Uygulama hesap olmadan tam olarak çalışır. Google hesabı yalnızca cihazlar arası yedek isteyenler içindir.
@@ -110,7 +120,7 @@ Hayır. Uygulama hesap olmadan tam olarak çalışır. Google hesabı yalnızca 
 Öncelikle kullandığınız cihazın tarayıcı veritabanında. Google ile giriş yaparsanız ayrıca kendi Drive hesabınızdaki uygulamaya özel klasörde yedeklenir.
 
 **İnternet olmadan okuyabilir miyim?**
-Uygulama bir kez yüklendikten sonra Mushaf metni, meal ve notlar çevrimdışı kullanılabilir. Tilavet dinlemek için internet gerekir.
+Uygulama bir kez yüklendikten sonra Mushaf metni, meal, notlar, daha önce açılmış kelime sözlüğü/tefsir içerikleri ve dinlenmiş tilavet sesleri çevrimdışı kullanılabilir. Hiç indirilmemiş ses veya yeni içerik için internet gerekir.
 
 **Meal ve ses kaynağı hangisidir?**
 Uygulama Türkçe meal ve Arapça Mushaf metnini güvenilir, açıkça atıf yapılan kaynaklardan sunar. Seslendirme için seçili hafızın çevrimiçi tilavet kaydı kullanılır. Kaynak bilgileri uygulama içinde ayrıca belirtilir.
@@ -118,7 +128,7 @@ Uygulama Türkçe meal ve Arapça Mushaf metnini güvenilir, açıkça atıf yap
 **Uygulama resmî bir Diyanet yayını mı?**
 Hayır. Kur'an Defteri bağımsız bir çalışma aracıdır; resmî bir kurum yayını değildir.
 
-## 12. Bağlantılar
+## 13. Bağlantılar
 
 - Ana sayfa: https://defter.farukozdemir.com/
 - Gizlilik ve Google girişi: https://defter.farukozdemir.com/auth.html
