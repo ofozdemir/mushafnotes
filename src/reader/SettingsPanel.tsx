@@ -20,6 +20,7 @@ import type {
   ReaderSettings,
   ThemePreference,
 } from '../hooks/useReaderSettings'
+import { PwaInstallCard } from './PwaInstallCard'
 
 interface SettingsPanelProps {
   settings: ReaderSettings
@@ -304,6 +305,8 @@ export function SettingsPanel({
               Bulut yedeğini {cloudSignedIn ? 'yönet' : 'aç'}
             </button>
           </div>
+
+          <PwaInstallCard />
         </div>
       </section>
     </div>

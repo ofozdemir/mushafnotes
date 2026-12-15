@@ -2,7 +2,7 @@
 
 Mushaf & Çalışma Defteri PWA — Kur'an-ı Kerim'i 604 sayfalık Mushaf düzeninde veya kesintisiz akışta okumak, Türkçe satır arası meali takip etmek ve ayet satırlarıyla hizalı çizgili deftere not almak için geliştirilen ücretsiz web uygulaması.
 
-> Durum: **Faz 12 tamamlandı** (Dexie şeması, Kur'an veri katmanı, 15 satırlık Mushaf ve kesintisiz okuma modları, katalog, çizgili çalışma defteri, satır içi biçimlendirme, isimlendirilebilir yer imleri, çevrimiçi tilavet takibi ve çevrimdışı ses önbelleği, isteğe bağlı Google Drive yedeği, ayet etkileşim paneli, kelime sözlüğü, Türkçe tefsir, güçlendirilmiş PWA önbelleği, sadeleşmiş gezinme ve hızlı sayfa/ayet atlama). Uygulama kabuğu Vite + React + TypeScript + Tailwind CSS v4 üzerinde çalışır.
+> Durum: **Faz 13 tamamlandı** (Dexie şeması, Kur'an veri katmanı, 15 satırlık Mushaf ve kesintisiz okuma modları, katalog, çizgili çalışma defteri, satır içi biçimlendirme, isimlendirilebilir yer imleri, çevrimiçi tilavet takibi ve çevrimdışı ses önbelleği, isteğe bağlı Google Drive yedeği, ayet etkileşim paneli, kelime sözlüğü, Türkçe tefsir, güçlendirilmiş PWA önbelleği, akıllı PWA kurulum önerisi, sadeleşmiş gezinme ve hızlı sayfa/ayet atlama). Uygulama kabuğu Vite + React + TypeScript + Tailwind CSS v4 üzerinde çalışır.
 
 ## Teknoloji
 
