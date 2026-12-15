@@ -124,8 +124,13 @@ export function MushafLines({
     const grid = gridRef.current
     if (!grid) return
     let cancelled = false
+    let lastWidth = 0
+    let rafId = 0
 
     const fitLines = () => {
+      const availableWidth = grid.clientWidth
+      if (!availableWidth) return
+      lastWidth = availableWidth
       const lineElements = Array.from(
         grid.querySelectorAll<HTMLElement>('.mushaf-line-text'),
       )
@@ -142,18 +147,35 @@ export function MushafLines({
         maxNatural > 0 && available > 0 && maxNatural > available
           ? Math.max(0.4, (available - 2) / maxNatural)
           : 1
-      grid.style.setProperty('--mushaf-fit', fit.toFixed(4))
+      const next = fit.toFixed(4)
+      if (grid.style.getPropertyValue('--mushaf-fit') !== next) {
+        grid.style.setProperty('--mushaf-fit', next)
+      }
+    }
+
+    const scheduleFit = () => {
+      if (rafId) return
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0
+        if (!cancelled) fitLines()
+      })
     }
 
     fitLines()
-    const observer = new ResizeObserver(fitLines)
+    const observer = new ResizeObserver(() => {
+      // Height changes from --mushaf-fit must not re-trigger fitting; only
+      // width changes require a new measurement, deferred out of the
+      // ResizeObserver delivery cycle to avoid loop errors.
+      if (grid.clientWidth !== lastWidth) scheduleFit()
+    })
     observer.observe(grid)
     void document.fonts?.ready.then(() => {
-      if (!cancelled) fitLines()
+      if (!cancelled) scheduleFit()
     })
 
     return () => {
       cancelled = true
+      if (rafId) window.cancelAnimationFrame(rafId)
       observer.disconnect()
     }
   }, [page.p, page.l, special])
