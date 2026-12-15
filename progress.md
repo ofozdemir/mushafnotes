@@ -13,6 +13,7 @@
 | Faz 4 | Seslendirme & imleç takibi | Tamamlandı |
 | Faz 5 | Google Auth & Drive senkronizasyonu | Tamamlandı |
 | Faz 6 | 15 satırlık Mushaf düzeni, RTL sayfa yönü, defter iyileştirmeleri | Tamamlandı |
+| Faz 7 | Arayüz sadeleştirme, tema, ayarlar menüsü ve mobil UX | Tamamlandı |
 
 ## Mimari Kararlar
 
@@ -48,6 +49,11 @@
 - **Ayraç, gül ve sayfa numarası düzeltmeleri (Faz 6):** `AyahRose` SVG metni `text-anchor="middle"` + `dominant-baseline="central"` ile 1/2/3 haneli ayet numaralarına göre ölçeklenir; `PageControls` sayfa göstergesi tek font ailesi/kalınlık ve `tabular-nums` kullanır. `ScrollReader` sayfa geçişlerinde tam genişlikte `PageDivider` (`✦ N. Sayfa ✦`) gösterir.
 - **RTL sayfa yönü (Faz 6):** Alt barda sol buton `Sonraki` (bir sonraki sayfa), sağ buton `Önceki` olacak şekilde düzeltildi; başlıklar ve klavye sol/sağ ok davranışı aynı yönle uyumludur. Mobilde `ReaderApp` dokunma hareketleriyle soldan sağa kaydırma sonraki sayfaya, sağdan sola kaydırma önceki sayfaya geçirir (form alanları/butonlar hariç).
 - **Defter split-pane ve Enter (Faz 6):** Masaüstünde defter sınırındaki tutamaç sürüklenerek veya ok tuşlarıyla genişlik ayarlanır (`280–640px`), genişlik `localStorage`'da saklanır. Defterde Enter imlecin sağındaki metni kesip yeni satıra taşır; alt satırlardaki notlar tek tek korunarak birer satır aşağı kaydırılır. Bu işlem `usePageNotes.replaceNotes` ve Dexie `replacePageNotes` ile sayfa notlarını tek işlemde günceller, silinen satırlar için tombstone yazar; yeni satır odakta imleç başa konumlanır.
+- **PWA doğrudan açılış (Faz 7):** Manifest `start_url` değeri `/oku` yapıldı; standalone modda kök `/` adresi de doğrudan okuyucuya düşer. Splash sonrası son kalınan sayfa veya 1. sayfa açılır; tarayıcıdaki `/` tanıtım sayfası SEO içeriği için korunur.
+- **Sadeleşen okuyucu kabuğu (Faz 7):** Üst bardaki Home düğmesi kaldırıldı; başlık tek yerde kesilmeden gösterilir, alt bar artık sure adını tekrarlamaz. Sol katalog başlığındaki ekstra `X` kaldırıldı; aynı katalog düğmesi aç/kapat yapar. Masaüstü katalog `sticky` ve bağımsız kaydırma alanına sahiptir; katalog içine sure seçimi + ayet numarasıyla doğrudan ayete giden `CatalogQuickJump` eklendi.
+- **Ayarlar ve tema (Faz 7):** Hafız seçimi, defter fontu, meal görünürlüğü, tilavet takibi ve bulut yedekleme durumu tek `SettingsPanel` çekmecesinde toplandı. `useReaderSettings` içine `theme` (`light` / `dark` / `auto`) ve `followEnabled` (varsayılan açık) eklendi; `useTheme` kök `data-theme` özniteliğini, `color-scheme` ve tarayıcı `theme-color` değerini yönetir. Otomatik tema sistem tercihini ve akşam/gündüz saatini (19:00–06:00) birlikte dikkate alır. Koyu tema CSS değişkenleriyle Mushaf, defter, katalog, ayarlar ve oynatıcı yüzeylerini kapsar.
+- **Kompakt oynatıcı ve navigasyon sıfırlama (Faz 7):** `AudioPanel` yüzen karttan başlık altındaki ince şeride dönüştürüldü; hafız seçimi ve takip düğmesi panelden kaldırılıp ayarlara taşındı. `useQuranAudio.reset()` ile kullanıcı sayfa/sure/ayet değiştirdiğinde ses belleği temizlenir; Play her seferinde görüntülenen sayfanın/surenin ilk ayetinden başlar. Takip tercihi `settings.followEnabled` üzerinden yönetilir.
+- **Mobil alt bar ve yatay immersive mod (Faz 7):** Mobilde katalog, önceki/sonraki sayfa, play/duraklat ve Mushaf/Defter geçişi tek `MobileBottomBar` alt barında toplandı; eski üst sekmeler ve mobil sayfa kontrol çubuğu kaldırıldı. `(orientation: landscape) and (max-height: 540px)` koşulunda üst/alt barlar 36px olur, dokununca görünür, kaydırınca gizlenir; `--reader-header-h` ve `--mobile-bar-h` değişkenleri düzeni yönetir.
 
 ## Tamamlanan Modüller
 
@@ -78,6 +84,24 @@
 - [x] Faz 6: Quran.com `line_number` verisiyle 15 satırlık Medine Mushafı sayfa düzeni, sure başlığı/besmele yuvaları, cüz/hizb işaretleri, akış modunda sayfa ayraçları
 - [x] Faz 6: Ayet gülü SVG metin hizalaması (1–3 hane), tabular sayfa göstergesi, RTL sayfa yönü ve mobil swipe hareketleri
 - [x] Faz 6: Sürüklenebilir Mushaf/Defter split-pane ve gelişmiş Enter (satır bölme + alt satırları kaydırma) davranışı
+- [x] Faz 7: PWA doğrudan Mushaf açılışı, Home düğmesinin kaldırılması, katalog sabitleme + ayete hızlı git, tekrar eden sure bilgisinin temizlenmesi
+- [x] Faz 7: Ayarlar çekmecesi (hafız, defter fontu, meal, takip, bulut durumu), Açık/Koyu/Otomatik tema sistemi
+- [x] Faz 7: Kompakt audio şeridi, navigasyonda ses belleği sıfırlama, mobil alt kontrol barı ve yatay immersive mod
+
+## Doğrulama (Faz 7)
+
+- `npm run check` (oxlint + `tsc -b` + `vite build`): başarılı; PWA 32 ön-önbellek girdisi, `dist/manifest.webmanifest` içinde `start_url: "/oku"` doğrulandı. 9 `react(set-state-in-effect)` uyarısı bilinçli veri yükleme/başlatma etkilerinden gelir; hata yoktur.
+- Playwright + Chrome (1440×900):
+  - `/oku` splash sonrası 1. sayfada açıldı; başlık `Fâtiha · 1. Sayfa`, Home bağlantısı yok, alt barda sure tekrarı yok, yatay taşma yok.
+  - Katalogdan 2:255 hızlı git → `/oku/sayfa/42`, ayet vurgulandı; katalog içinde `X` yok, üst bar katalog düğmesiyle kapanıp açıldı.
+  - Ayarlar modalında Açık tema, Koyu tema, Otomatik, Hafız, defter yazı tipi, meal, tilavet takibi (varsayılan açık) ve Google Drive yedek durumu göründü; koyu tema `data-theme="dark"` ve koyu gövde rengiyle uygulandı, Esc ile kapandı.
+  - Audio şeridi 49px yüksekliğinde; hafız/takip kontrolleri panelde yok. 1:1 oynatıldıktan sonra sayfa 2'ye geçilince ses belleği sıfırlandı ve Play 2:1 (`002001.mp3`) ile başladı.
+  - Tema, defter fontu ve takip tercihi sayfa yenilenmesinden sonra IndexedDB'den korundu; standalone ortamda `/` doğrudan okuyucuyu açtı.
+- Playwright + Chrome (390×844, mobil):
+  - Yatay taşma yok; eski üst sekmeler yok, mobil alt bar görünür. Sonraki sayfa → `/oku/sayfa/2`, katalog alt bar/üst bar düğmesiyle açılıp kapandı, Defter ↔ Mushaf geçişi çalıştı; defter font seçici panelde değil ayarlarda.
+  - Ayarlar alt sayfası ekrana sığdı; alt bardan oynatma başladı; konsol ve sayfa hatası yok.
+  - 320px genişlikte başlık tek satırda kesilmeden sığdı, yatay taşma yok.
+- Playwright + Chrome (844×390, yatay): üst bar 37px ölçüldü; 3,2 sn sonra kontroller otomatik gizlendi, dokununca göründü, kaydırınca tekrar gizlendi.
 
 ## Doğrulama (Faz 6)
 
@@ -255,4 +279,19 @@ d74e83f feat: add verse audio player with reciter sync and follow
 ```
 
 - **c1382e7** — Quran.com `by_page` satır verisiyle 604 sayfa 15 satırlık Mushaf düzeni (`public/quran/pages/*.json` `l` alanı, `MushafLines`), ayet gülü SVG hizalama ve sayfa göstergesi düzeltmeleri, RTL sayfa butonları + mobil swipe, akış modunda sayfa ayraçları, sürüklenebilir split-pane ve gelişmiş Enter satır bölme/kaydırma davranışı (`replacePageNotes`).
+- Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
+
+### 2026-12-15 — Faz 7 tamamlandı
+
+`git log --oneline` (Faz 7 özellik commit'i sonrası):
+
+```text
+a188cf9 feat: simplify reader UI with settings, themes and mobile controls
+5197d97 docs: record phase 6 progress and verification
+c1382e7 feat: add 15-line Mushaf layout and notebook split improvements
+2d78caa docs: record phase 5 progress and verification
+aca8e81 feat: add Google Drive backup and cloud sync
+```
+
+- **a188cf9** — `start_url: /oku` ve standalone doğrudan açılış, sadeleşen üst/alt bar, katalog sabitleme ve `CatalogQuickJump`, `SettingsPanel` + `useTheme` ile 3 temalı ayar sistemi, kompakt `AudioPanel`, `useQuranAudio.reset()` ile navigasyon sıfırlama, `MobileBottomBar` ve yatay immersive mod CSS/JS davranışı.
 - Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
