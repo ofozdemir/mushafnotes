@@ -19,6 +19,7 @@
 | Faz 10 | Arayüz sadeleştirme, navigasyon ve kullanıcı etkileşimleri | Tamamlandı |
 | Faz 11 | Tipografi, sure başlıkları ve Arapça hat düzeltmeleri | Tamamlandı |
 | Faz 12 | Masaüstü yüzen oynatıcı ve mobil katalog / navigasyon düzeltmeleri | Tamamlandı |
+| Faz 13 | Ayarlar menüsünde akıllı PWA kurulum önerisi kontrolü | Tamamlandı |
 
 ## Mimari Kararlar
 
@@ -66,6 +67,7 @@
 - **Mushaf tipografisi ve kelime dizilimi (Faz 9):** `MushafLines` satırları artık kelimeleri sayfa genişliğine yayan `text-align-last: justify` / flex düzeninden çıkarıldı; her satır tek bir doğal RTL Arapça metin akışı (`mushaf-line-inner`) olarak kelimeler arasında normal boşlukla, ortalı ve akıcı blok halinde render edilir. Punto masaüstünde `clamp(1.65rem, 2.2vw, 2.15rem)`, mobilde `clamp(1.45rem, 5.2vw, 1.85rem)`; `line-height: 2.1` ve satır yüksekliği bu puntoya göre hesaplanır. Uzun satırlar taşmasın diye `useLayoutEffect` + `ResizeObserver` ile sayfa başına tek `--mushaf-fit` ölçeği hesaplanır; ölçüm yalnızca genişlik değişiminde ve `requestAnimationFrame` ile ResizeObserver döngüsü dışına ertelenerek yapılır, font yüklendikçe yeniden ölçülür. Fatiha (1) ve Bakara başı (2) sayfaları çift çizgili köşe süslemeli `mushaf-special-frame` içinde, kalın/dolgun punktolu ve ortalı gösterilir; koyu tema karşılığı eklendi. 15 satırlık ızgara korunur, sayfa yüksekliği satır içeriklerine göre büyür.
 
 - **Tipografi, sure banner ve Arapça hat düzeltmeleri (Faz 11):** `SurahBanner` kutusu `surah-banner-content` dikey flex akışına alındı; Arapça sure adı `clamp(1.75rem, 3.4vw, 2.25rem)`, Besmele `clamp(1.75rem, 2.6vw, 2.15rem)` ve `line-height` 1.9/2 ile Türkçe alt başlıkla çakışma engellendi; kutu içi dikey boşluklar artırıldı ve her iki kenara geleneksel geometrik `surah-banner-ornament` SVG motifleri yerleştirildi. 15 satırlı Mushaf içindeki `MushafSurahHeading` başlığı `min-h-full`, daha büyük Arapça/Besmele puntosu ve yan süs motifleriyle güncellendi; alt başlık `Meryem Sûresi · 19` biçiminde düzgün satır aralığıyla gösterilir. Mobilde `.mushaf-lines-grid` için `--mushaf-line-height: 2.25` değişkeni kullanıldı (grid satır yüksekliği, metin ve iç satır birlikte); `AyahRose` içindeki ayet numaraları koyu zümrüt (`#123f2e`) dolgu ve daha büyük punto ile yüksek kontrastlı hale getirildi. Üst bar alt başlığından `· 604 sayfa` kaldırıldı (`16. Cüz`), sol katalogdaki `Kur'an Kataloğu` başlık satırı tamamen silindi; panel doğrudan sekmelerle başlar.
+- **Akıllı PWA kurulum önerisi (Faz 13):** `src/pwa/installPrompt.ts` uygulama başlangıcında (`main.tsx`) `beforeinstallprompt` ve `appinstalled` olaylarını dinler; `display-mode: standalone` / iOS `navigator.standalone` algısıyla kurulu modda öneriyi kesinlikle gizler. `appinstalled` olayında ve `pwa_installed` localStorage bayrağında öneri anında kaldırılır; `navigator.getInstalledRelatedApps()` sonucu boş değilse `pwa_installed` işaretlenir. `PwaInstallCard` yalnızca `beforeinstallprompt` yakalanmış Chromium/Android cihazlarda "Uygulamayı Cihaza Yükle" butonunu, yalnızca iOS cihazlarda ise "Paylaş (↑) > Ana Ekrana Ekle" yönergesini ve `pwa_install_dismissed` ile kalıcı gizleyen "Kapat / Bir daha gösterme" seçeneğini gösterir; ayarlar menüsü her açıldığında durum yeniden doğrulanır.
 - **Masaüstü yüzen oynatıcı ve mobil katalog düzeltmeleri (Faz 12):** `AudioPanel` başlık altındaki akış içi şeritten çıkarılıp `fixed` konumlu, kapatılabilir kompakt karta dönüştürüldü; masaüstünde ekranın sağ alt köşesinde (`right/bottom: 20px`, 464px genişlik) durur ve Mushaf/Defter içeriğini aşağı itmez, mobilde alt barın üzerinde konumlanır. Mobilde (`<768px`) üst bardaki katalog düğmesi ve ses düğmesi gizlendi; ses kontrolü alt bardaki merkezi Play/Pause ile açılan ince mini-bar üzerinden yürür. Mobil katalog çekmecesi `bottom: calc(var(--mobile-bar-h) + env(safe-area-inset-bottom) + 1px)` ile alt navigasyon barının tam üzerinde açılır; alt bardaki Katalog düğmesi, karartılmış alan ve sure/seçim sonrası otomatik kapatma çalışır.
 - **Sadeleşen gezinme ve hızlı erişim (Faz 10):** Katalog başlığı altındaki `114 sure · 30 cüz · 604 sayfa` alt başlığı kaldırıldı; katalog içindeki `AYETE HIZLI GİT` formu kaldırılıp masaüstü üst barının ortasına kompakt `HeaderQuickJump` (sure seçimi + ayet no + Git, `Enter` desteği) yerleştirildi. Üst barda aktif sayfayı gösteren tıklanabilir `PageJumpBadge` (`77 / 604`) eklendi; açılan küçük popover’da sayfa numarası yazılıp `Enter` ile doğrudan o sayfaya atlanır, dışarı tıklama/Esc ile kapanır. Masaüstü altındaki büyük `PageControls` barı (`77 / 604` ve `4. CÜZ · ← SONRAKİ · ÖNCEKİ →` statik alanı) tamamen kaldırıldı; yerine Mushaf sayfası kenarlarında yapışkan konumlanan, hover/odakta belirginleşen yarı saydam `MushafEdgeNav` okları getirildi (RTL: sol `<` sonraki sayfa, sağ `>` önceki sayfa) ve klavye ok tuşları korundu. Üst barda sol katalog düğmesi ile hızlı git seçicisi grid kolonlarına ayrılarak açık/kapalı katalog durumunda kayma/örtüşme engellendi. Mobil alt bardaki yön hatası düzeltildi: solda `< Sonraki`, sağda `Önceki >`. Katalogdaki yer imi silme işlemi artık doğrudan silmek yerine satır içi “Bu yer imini silmek istediğinize emin misiniz?” onayı ve `Sil / Vazgeç` düğmeleri gösterir; onaylanınca IndexedDB ve bulut senkronizasyonundan silinir. `PageControls.tsx` ve `CatalogQuickJump.tsx` kaldırıldı, README güncellendi.
 
@@ -114,6 +116,20 @@
 - [x] Faz 11: Mobil Arapça hatlarda `line-height: 2.25`, yüksek kontrastlı ayet gülü rakamları, üst bardan `604 sayfa` ve katalogdan başlık satırının kaldırılması
 - [x] Faz 12: Masaüstünde sayfa içeriğini itmeyen sağ alt yüzen kompakt oynatıcı; mobil üst bardan katalog ve ses ikonlarının kaldırılması
 - [x] Faz 12: Mobil katalog çekmecesinin alt navigasyon barının üzerinde konumlanması, karartılmış alan ve seçim ile otomatik kapanması
+- [x] Faz 13: Standalone/kurulu algısı, `appinstalled` + `pwa_installed` kalıcı hafızası ve `getInstalledRelatedApps()` kontrolüyle PWA kurulum önerisini gizleme
+- [x] Faz 13: Android/Chromium için `beforeinstallprompt` tabanlı yükleme butonu, iOS Safari için Paylaş > Ana Ekrana Ekle yönergesi ve kalıcı kapatma
+
+## Doğrulama (Faz 13)
+
+- `npm run check` (oxlint + `tsc -b` + `vite build`): başarılı; 32 PWA ön-önbellek girdisi. Mevcut 9 `react(set-state-in-effect)` uyarısı bilinçli veri yükleme/başlatma noktalarından gelir; yeni uyarı/hata yoktur.
+- `dist/manifest.webmanifest`: `display: standalone`, `orientation: any`, `start_url: /oku`, `scope: /` ve `any`/`maskable` 192/512 ikon setleri doğrulandı.
+- Playwright + Chrome (1440×900) ve iOS UA (390×844):
+  - `beforeinstallprompt` yokken öneri kartı görünmüyor; olay yakalandığında "Uygulamayı Cihaza Yükle" butonu görünüyor ve tıklanınca `prompt()` bir kez çağrılıp kart gizleniyor.
+  - `appinstalled` olayı `localStorage.pwa_installed='true'` yazıyor ve kartı anında kaldırıyor; ayarlar yeniden açıldığında kart görünmüyor.
+  - `pwa_installed='true'` önceden kayıtlıyken, `display-mode: standalone` veya iOS `navigator.standalone=true` iken kart kesinlikle render edilmiyor.
+  - `getInstalledRelatedApps()` dolu sonuç döndürdüğünde `pwa_installed` işaretleniyor ve kart gizleniyor.
+  - iOS Safari'de yalnızca "Paylaş (↑) > Ana Ekrana Ekle" yönergesi ve "Kapat / Bir daha gösterme" butonu görünüyor; tıklanınca `pwa_install_dismissed='true'` yazılıyor ve ayarlar yeniden açıldığında da gizli kalıyor. `beforeinstallprompt` varsa Android butonu iOS yönergesine öncelik veriyor.
+  - Tüm senaryolarda konsol ve sayfa hatası yok.
 
 ## Doğrulama (Faz 12)
 
@@ -426,6 +442,21 @@ aeeb03e fix: improve Mushaf line typography and natural word flow
 ```
 
 - **d5c67b9** — Katalog alt başlığı ve sayfa altı statik gezinme alanının kaldırılması, büyük `PageControls` barının yerine yüzen `MushafEdgeNav` kenar okları, tıklanabilir `PageJumpBadge` ve sayfa atlama popover’ı, üst bar ortasında `HeaderQuickJump` (katalogdaki `CatalogQuickJump` kaldırıldı), mobil alt barda RTL yön düzeltmesi, yer imi silme için satır içi `Sil / Vazgeç` onayı, README güncellemesi.
+- Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
+
+### 2026-12-15 — Faz 13 tamamlandı
+
+`git log --oneline` (Faz 13 özellik commit'i sonrası):
+
+```text
+3fb965f feat: add smart PWA install prompt to settings
+6397d7f docs: record phase 12 progress and verification
+a7858f4 fix: float desktop player and refine mobile catalog drawer
+e5fa01b docs: record phase 11 progress and verification
+0f814a6 fix: refine surah banners, mobile arabic spacing and header cleanup
+```
+
+- **3fb965f** — `src/pwa/installPrompt.ts` (standalone algısı, `beforeinstallprompt`/`appinstalled` dinleyicileri, `pwa_installed`/`pwa_install_dismissed` kalıcı hafızası, `getInstalledRelatedApps()` kontrolü), `usePwaInstall` hook'u, `PwaInstallCard` bileşeni ve `SettingsPanel` içine yerleştirilmesi, `main.tsx` başlangıç kaydı, README güncellemesi.
 - Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
 
 ### 2026-12-15 — Faz 12 tamamlandı
