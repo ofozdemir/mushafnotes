@@ -27,6 +27,7 @@
 | Faz 18 | Ayet işlemleri paneli (4'lü aksiyon düzeni) ve PWA otomatik güncelleme | Tamamlandı |
 | Faz 19 | Arayüz iyileştirme ve bug fix (meal başlığı, yatay mod titremesi, akış sayfa ayracı) | Tamamlandı |
 | Faz 20 | Mobil oynatıcı tek merkezli Play/Pause ve kapatılabilir durum şeridi | Tamamlandı |
+| Faz 21 | Mobil yatay mod optimizasyonu ve alt çubuğa entegre oynatıcı | Tamamlandı |
 
 ## Mimari Kararlar
 
@@ -84,6 +85,7 @@
 - **1. ve 2. sayfa alt meal bloğu (Faz 16):** `MushafPage` içindeki `SATIR ARASI MEAL` bölümünün koşulundan `!specialPage` kısıtı kaldırıldı; `hasLines && showMeal` koşuluyla 1. ve 2. sayfalarda da süslü `mushaf-special-frame` çerçevesinin hemen altında 3–604. sayfalarla aynı meal listesi (ayraç, başlık, `s:n` rozetleri, yer imi düğmeleri ve tıklama etkileşimi) gösterilir. Ayarlardan meal kapatıldığında tüm sayfalarda gizlenir; 8 satırlı özel Mushaf çerçevesi değişmeden korunur.
 - **Arayüz iyileştirme ve bug fix (Faz 19):** `Mushaf` modunda sayfa çerçevesi altındaki meal bölümünün `Satır Arası Meal` başlığı kaldırıldı; yalnızca üst ince ayraç çizgisi ve meal maddeleri korunur. Yatay kısa ekran (`orientation: landscape` ve `max-height: 540px`) modunda kaydırmaya bağlı üst/alt bar gizleme ve dokunma/zamanlayıcı mantığı (`chrome-hidden`, `setTimeout`, `scroll` dinleyicisi) tamamen kaldırıldı; barlar `40px` (`2.5rem`) yüksekliğinde sabit, tek satır ve hareketsizdir. `Akış` modunda yeni bir sure yeni bir sayfada başlıyorsa `PageDivider` (`N. Sayfa`) artık sure başlık kartından önce render edilir; sure içi sayfa geçişleri aynı kalır ve ilk ayet için ayraç tekrarlanmaz.
 - **Mobil tek merkezli oynatıcı ve durum şeridi (Faz 20):** Mobil alt navigasyon barının ortasındaki ana dairesel buton artık tek Play/Pause kontrolüdür: ses çalmıyorken `Play`, çalarken `Pause` ikonu ve dışında `AudioPanel` ile aynı `stroke-dashoffset` mantığıyla ilerleyen SVG dairesel ilerleme halkası gösterilir; yüklenirken spinner korunur. Alt bar üzerindeki `AudioPanel variant="floating"` ince şeridinden ikinci dairesel Play/Pause kaldırıldı; şerit yalnızca önceki/sonraki ayet (`SkipBack`/`SkipForward`), aktif ayet etiketi (`Sure · sure:ayet`), hız seçici (`1×`) ve en sağda `×` (`Durdur ve kapat`) içerir. `×` veya şeridi aşağı doğru sürükleme (`touchstart`/`touchend`, `touch-action: pan-x`) `useQuranAudio.reset()` ile sesi tamamen durdurur, `currentVerseKey` vurgusunu temizler, şeridi kapatır ve sayfa/sure değişimlerinde de aynı kapatma davranışı uygulanır. Şerit açıkken mobil `<main>` alt dolgusu `calc(var(--mobile-bar-h) + env(safe-area-inset-bottom) + 4.5rem)` ile dinamik artırılır; yatay kompakt modda dairesel halka gizlenip merkez buton `1.75rem` boyutuna uyarlanır.
+- **Mobil yatay mod ve entegre oynatıcı (Faz 21):** Mobil/tablet kontrol ayrımı yalnızca genişliğe bağlı kalmadan `(max-width: 767px), (max-height: 540px), (pointer: coarse)` sorgusuyla `is-mobile-controls` sınıfına bağlandı; bu sınıfta üst bardaki katalog düğmesi, mod etiketleri, hızlı git ve masaüstü kenar okları gizlenir, mobil alt bar/çekmece/üst şerit zorunlu kılınır ve geniş dokunmatik ekranlar da masaüstü düzenine düşmez. `PageJumpBadge` butonu `whitespace-nowrap shrink-0` ve `reader-page-badge` sınıfıyla tek satırda tutuldu; kompakt yatay CSS'inde yalnızca kare ikon butonlarına uygulanan `1.75rem` genişlik kısıtı sayfa rozetini kapsamıyor. Mobil/tablet yatay mod (`orientation: landscape` + `max-height: 540px` veya `pointer: coarse` ve en fazla `1024px`) algılandığında yüzen `AudioPanel` render edilmez; `MobileBottomBar` yatay entegre düzenine geçer: sol uçta `Katalog`, ortada sayfa ve ses kontrolleri (`Sonraki`, önceki ayet, ilerleme halkalı Play/Pause, sonraki ayet, ayet etiketi, hız seçici, `×` durdur, `Önceki`), sağ uçta `Defter`. Kompakt yatay CSS'inde tüm SVG'leri gizleyen kural kaldırılıp yalnızca oynatma ikonu ve ilerleme halkası boyutlandırıldı; dikey↔yatay geçişte `audioOpen` durumu korunduğu için yataydan dikeye dönünce kapatılabilir üst şerit kendiliğinden geri gelir.
 - **Sadeleşen gezinme ve hızlı erişim (Faz 10):** Katalog başlığı altındaki `114 sure · 30 cüz · 604 sayfa` alt başlığı kaldırıldı; katalog içindeki `AYETE HIZLI GİT` formu kaldırılıp masaüstü üst barının ortasına kompakt `HeaderQuickJump` (sure seçimi + ayet no + Git, `Enter` desteği) yerleştirildi. Üst barda aktif sayfayı gösteren tıklanabilir `PageJumpBadge` (`77 / 604`) eklendi; açılan küçük popover’da sayfa numarası yazılıp `Enter` ile doğrudan o sayfaya atlanır, dışarı tıklama/Esc ile kapanır. Masaüstü altındaki büyük `PageControls` barı (`77 / 604` ve `4. CÜZ · ← SONRAKİ · ÖNCEKİ →` statik alanı) tamamen kaldırıldı; yerine Mushaf sayfası kenarlarında yapışkan konumlanan, hover/odakta belirginleşen yarı saydam `MushafEdgeNav` okları getirildi (RTL: sol `<` sonraki sayfa, sağ `>` önceki sayfa) ve klavye ok tuşları korundu. Üst barda sol katalog düğmesi ile hızlı git seçicisi grid kolonlarına ayrılarak açık/kapalı katalog durumunda kayma/örtüşme engellendi. Mobil alt bardaki yön hatası düzeltildi: solda `< Sonraki`, sağda `Önceki >`. Katalogdaki yer imi silme işlemi artık doğrudan silmek yerine satır içi “Bu yer imini silmek istediğinize emin misiniz?” onayı ve `Sil / Vazgeç` düğmeleri gösterir; onaylanınca IndexedDB ve bulut senkronizasyonundan silinir. `PageControls.tsx` ve `CatalogQuickJump.tsx` kaldırıldı, README güncellendi.
 
 ## Tamamlanan Modüller
@@ -141,6 +143,23 @@
 - [x] Faz 18: Workbox `skipWaiting` / `clientsClaim` / `cleanupOutdatedCaches`, `index.html` `NetworkFirst`, açılış + odağa gelince `registration.update()` ve `controllerchange` otomatik yenileme; Vercel no-cache başlıkları
 - [x] Faz 19: Mushaf altı meal bloğundan `Satır Arası Meal` başlığının kaldırılması, yatay modda sabit ve ultra-kompakt (40px) üst/alt bar ile scroll jitter'ının giderilmesi, Akış modunda yeni sure başlığından önce sayfa ayracının gösterilmesi
 - [x] Faz 20: Mobil alt bar merkezinde ilerleme halkalı tek Play/Pause kontrolü, ikinci dairesel butonun kaldırıldığı ince durum şeridi (`|<` · ayet bilgisi · `>|` · hız · `×`), `×` ve aşağı kaydırma ile sesi durdurup kapatma, dinamik içerik alt boşluğu
+- [x] Faz 21: Dokunmatik/kısa ekran mobil kontrol algısı, yatayda üst bar katalog düğmesi ve mod etiketlerinin gizlenmesi, `305 / 604` sayfa rozetinin tek satırda sabitlenmesi
+- [x] Faz 21: Mobil/tablet yatay modda yüzen oynatıcı şeridinin kaldırılıp Katalog–entegre oynatıcı–Defter tek satırlık alt bar düzenine geçilmesi, yatay Play/Pause ikonunun ve ilerleme halkasının görünür hale getirilmesi, dikey/yatay otomatik geçişte şeridin geri dönmesi
+
+## Doğrulama (Faz 21)
+
+- `npm run check` (oxlint + `tsc -b` + `vite build`): başarılı; 32 PWA ön-önbellek girdisi. Mevcut 8 `react(set-state-in-effect)` uyarısı korunuyor; yeni uyarı/hata yoktur.
+- Playwright + Chrome (390×844 dikey mobil → 844×390 yatay mobil → dikey dönüş, EveryAyah sahte WAV ile karşılandı):
+  - Dikey modda üst bar katalog düğmesi gizli ve alt bar standart 5'li düzende; Oynat ile yüzen şerit açıldı ve buton `Duraklat` oldu.
+  - Yatay moda geçince yüzen şerit DOM'dan kalktı, entegre alt bar geldi; `Katalog` solda, ortada `Sonraki`, önceki ayet, Play/Pause, sonraki ayet, `Fâtiha · 1:1`, hız seçici, `Durdur ve kapat` ve `Önceki`, sağda `Defter` yer aldı; yatay taşma ve orta blok taşması `0`.
+  - Yatay Play/Pause düğmesi `26×26px`, içindeki beyaz SVG ikon `14×14px` ve `display: block`; ilerleme halkası `34×34px` görünür; üst bardaki katalog düğmesi `display: none`.
+  - Dikey moda dönünce alt bar standart 5'li düzene döndü ve yüzen kapatılabilir şerit otomatik geri geldi; yatayda `×` ile durdurunca dikeye dönüşte şerit kapalı kaldı. Konsol ve sayfa hatası yok.
+- Playwright + Chrome (844×390 ve 667×375 yatay mobil):
+  - `305 / 604` sayfa rozeti tek satırda (`white-space: nowrap`, taşma yok, `28px` yükseklik, `67.7px` genişlik); katalog düğmesi gizli; yatay taşma `0`.
+  - `667×375` küçük yatay ekranda da entegre bar ve orta blok taşmadan sığdı.
+- Playwright + Chrome (1440×900 masaüstü; 1024×768 dokunmatik tablet):
+  - Masaüstünde katalog düğmesi ve Hızlı Git görünür, mobil alt bar gizli, docked oynatıcı var, yüzen şerit yok; `is-mobile-controls` eklenmedi.
+  - 1024×768 dokunmatik yatay tablette masaüstü düzeni devreye girmedi: `is-mobile-controls is-landscape-player`, mobil alt bar ve entegre oynatıcı görünür, kenar çubuğu render edilmedi, katalog/Hızlı Git gizli.
 
 ## Doğrulama (Faz 20)
 
@@ -606,4 +625,19 @@ f74a4c4 fix: polish meal header, landscape bars and flow dividers
 ```
 
 - **3699983** — Mobil alt bar merkezindeki ana düğmenin aktif ses durumuna bağlanması ve dairesel ilerleme halkası, yüzen oynatıcı şeridinden ikinci Play/Pause'un kaldırılıp `×` ve aşağı kaydırma ile durdurup kapatma, yatay kompakt mod uyumu, şerit açıkken dinamik içerik alt dolgusu ve Faz 20 doğrulama kayıtları.
+- Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
+
+### 2026-12-16 — Faz 21 tamamlandı
+
+`git log --oneline` (Faz 21 özellik commit'i sonrası):
+
+```text
+006d11b fix: integrate mobile landscape player into bottom bar
+3764537 docs: record phase 20 progress and verification
+3699983 fix: unify mobile audio controls and add dismissible now playing strip
+f74a4c4 fix: polish meal header, landscape bars and flow dividers
+267daf0 feat: add 4-action verse sheet bookmarks and PWA auto-update
+```
+
+- **006d11b** — Dokunmatik/kısa ekran algısıyla mobil kontrol barının masaüstü düzenine düşmesinin engellenmesi, yatayda üst bar katalog düğmesi ve mod etiketlerinin gizlenmesi, `PageJumpBadge`'in tek satıra sabitlenmesi, mobil/tablet yatay modda yüzen oynatıcının kaldırılıp tüm ses ve sayfa kontrollerinin alt bar ortasına entegre edilmesi, oynatma ikonu ve ilerleme halkasının görünürlük düzeltmesi, dikey/yatay otomatik geçiş ve doğrulama kayıtları.
 - Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
