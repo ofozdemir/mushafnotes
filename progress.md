@@ -14,6 +14,7 @@
 | Faz 5 | Google Auth & Drive senkronizasyonu | Tamamlandı |
 | Faz 6 | 15 satırlık Mushaf düzeni, RTL sayfa yönü, defter iyileştirmeleri | Tamamlandı |
 | Faz 7 | Arayüz sadeleştirme, tema, ayarlar menüsü ve mobil UX | Tamamlandı |
+| Faz 8 | Ayet etkileşimi, tefsir, kelime sözlüğü ve PWA optimizasyonu | Tamamlandı |
 
 ## Mimari Kararlar
 
@@ -54,6 +55,10 @@
 - **Ayarlar ve tema (Faz 7):** Hafız seçimi, defter fontu, meal görünürlüğü, tilavet takibi ve bulut yedekleme durumu tek `SettingsPanel` çekmecesinde toplandı. `useReaderSettings` içine `theme` (`light` / `dark` / `auto`) ve `followEnabled` (varsayılan açık) eklendi; `useTheme` kök `data-theme` özniteliğini, `color-scheme` ve tarayıcı `theme-color` değerini yönetir. Otomatik tema sistem tercihini ve akşam/gündüz saatini (19:00–06:00) birlikte dikkate alır. Koyu tema CSS değişkenleriyle Mushaf, defter, katalog, ayarlar ve oynatıcı yüzeylerini kapsar.
 - **Kompakt oynatıcı ve navigasyon sıfırlama (Faz 7):** `AudioPanel` yüzen karttan başlık altındaki ince şeride dönüştürüldü; hafız seçimi ve takip düğmesi panelden kaldırılıp ayarlara taşındı. `useQuranAudio.reset()` ile kullanıcı sayfa/sure/ayet değiştirdiğinde ses belleği temizlenir; Play her seferinde görüntülenen sayfanın/surenin ilk ayetinden başlar. Takip tercihi `settings.followEnabled` üzerinden yönetilir.
 - **Mobil alt bar ve yatay immersive mod (Faz 7):** Mobilde katalog, önceki/sonraki sayfa, play/duraklat ve Mushaf/Defter geçişi tek `MobileBottomBar` alt barında toplandı; eski üst sekmeler ve mobil sayfa kontrol çubuğu kaldırıldı. `(orientation: landscape) and (max-height: 540px)` koşulunda üst/alt barlar 36px olur, dokununca görünür, kaydırınca gizlenir; `--reader-header-h` ve `--mobile-bar-h` değişkenleri düzeni yönetir.
+- **Ayet etkileşim paneli (Faz 8):** `src/verse/VerseActionSheet.tsx` ayet altından mobilde bottom sheet, masaüstünde ortalanmış modal olarak açılır; `src/lib/useVerseTap.ts` tıklama, sağ tık ve 500 ms dokunmatik uzun basmayı yönetir (metin seçimi ve iç buton tıklamaları hariç). Panelde Kopyala, Kelime Sözlüğü ve Tefsir aksiyonları bulunur; Kopyala Arapça metin + Türkçe meal + `Sure Adı, Sure:Ayet` referansını panoya yazar (`src/lib/clipboard.ts`, pano API'si yoksa `execCommand` yedeği) ve "Kopyalandı" bildirimi gösterir. Uzun basmadan sonra parmak kalkarken oluşan backdrop tıklaması, panel açılış zamanına göre yutulur.
+- **Kelime sözlüğü (Faz 8):** `src/knowledge/verseWords.ts` Quran.com API v4 `verses/by_key` (`words=true`, `language=tr`, `text_uthmani/transliteration/location`) ile kelimeleri, Quranpedia `/v1/ayah/{surah}/{ayah}/morphology` (Quranic Arabic Corpus) ile kökleri paralel çeker; sonuç Dexie v3 `verseWords` tablosunda (kök yüklemesi başarısızsa `rootsLoaded` ile sonraki çevrimiçi açılışta yeniden denenir) saklanır. Çevrimdışıyken önbellek varsa okunur, yoksa nazik bilgi verilir.
+- **Tefsir (Faz 8):** `src/knowledge/tafsir.ts` Türkçe Muhtasar Tefsir için Iqra API `tafsirs/tr.mukhtasar/surahs/{surah}` uç noktasını kullanır; HTML parçaları `DOMParser` ile güvenli düz metne çevrilir, pasajlar ayet aralığına göre eşlenir ve sure bazında Dexie v3 `tafsirs` tablosuna önbelleklenir. Tefsir paneli kaynak/aralık/önbellek bilgisini ve tekrar dene aksiyonunu gösterir.
+- **PWA ve çevrimdışı dayanıklılık (Faz 8):** Dexie v3 şemasına `verseWords`, `tafsirs` ve `audioClips` eklendi. Workbox çalışma zamanı önbellekleri `quran-audio-clips` (EveryAyah MP3, `CacheFirst` + `rangeRequests`), `quran-com-api`, `quranpedia-api` ve `iqra-tafsir-api` (`NetworkFirst`) ile genişletildi. `useQuranAudio` dinlenen ayet sesini `audioClips` IndexedDB tablosuna Blob olarak kaydeder (en fazla 200 klip, en eski kayıtlar temizlenir) ve blob URL üzerinden çevrimdışı tekrar oynatır; `reset`, reciter değişimi ve yeni ayet geçişlerinde eski blob URL'ler serbest bırakılır. Komşu Mushaf sayfası ön yüklemesi çevrimdışıyken atlanır. Manifestte `display: standalone`, `orientation: any`, `start_url: /oku` ve `any`/`maskable` ikon setleri doğrulandı.
 
 ## Tamamlanan Modüller
 
@@ -87,6 +92,24 @@
 - [x] Faz 7: PWA doğrudan Mushaf açılışı, Home düğmesinin kaldırılması, katalog sabitleme + ayete hızlı git, tekrar eden sure bilgisinin temizlenmesi
 - [x] Faz 7: Ayarlar çekmecesi (hafız, defter fontu, meal, takip, bulut durumu), Açık/Koyu/Otomatik tema sistemi
 - [x] Faz 7: Kompakt audio şeridi, navigasyonda ses belleği sıfırlama, mobil alt kontrol barı ve yatay immersive mod
+- [x] Faz 8: Ayet tıklama/sağ tık/uzun basma etkileşim paneli; Arapça + meal + referans kopyalama ve "Kopyalandı" bildirimi
+- [x] Faz 8: Kelime sözlüğü (okunuş, kök, Türkçe anlam) ve Türkçe tefsir panelleri; Dexie v3 IndexedDB önbellekleri ve çevrimdışı önbellek okuma
+- [x] Faz 8: Workbox ses/API önbellekleri, IndexedDB ses topaklarıyla çevrimdışı tilavet, manifest doğrulaması ve güçlendirilmiş çevrimdışı deneyim
+
+## Doğrulama (Faz 8)
+
+- `npm run check` (oxlint + `tsc -b` + `vite build`): başarılı; 9 mevcut `react(set-state-in-effect)` uyarısı bilinçli veri yükleme/başlatma etkilerinden gelir; yeni uyarı/hata yoktur. PWA 32 ön-önbellek girdisi üretti; `dist/manifest.webmanifest` içinde `start_url: /oku`, `display: standalone`, `orientation: any`, `scope: /` ve 192/512 + maskable 512 ikonları doğrulandı. `dist/sw.js` içinde `quran-audio-clips`, `quran-com-api`, `quranpedia-api`, `iqra-tafsir-api` ve `RangeRequestsPlugin` yer aldı.
+- Playwright + Chrome (1440×900):
+  - 1:1 Mushaf token'ına tıklanınca `[data-verse-sheet="1:1"]` açıldı; `copy`, `words`, `tafsir` aksiyonları göründü.
+  - Kopyala panoya `Fâtiha, 1:1`, Arapça ayet ve Türkçe meali yazdı; `role="status"` bildirimi "Kopyalandı" oldu.
+  - Kelime Sözlüğü 4 kelimeyi gösterdi: `بِسْمِ` + `bis'mi` + kök `سمو` + `adıyla`, `ٱللَّهِ` + `l-lahi` + `Allah'ın`, `ٱلرَّحْمَـٰنِ` + `l-raḥmāni` + kök `رحم` + `Rahman`; IndexedDB `verseWords['1:1']` kaydı `rootsLoaded: true` ve 4 kelimeyle yazıldı.
+  - Tefsir paneli Türkçe Muhtasar Tefsir metnini gösterdi; IndexedDB `tafsirs['tr.mukhtasar:1']` 7 pasajla önbelleklendi; Esc paneli kapattı.
+  - Akış modunda `/sure/1` üzerinde 1:2'ye sağ tık, 1:3'e tıklama paneli açtı.
+  - Oynatılan 1:1 ve 1:2 sesleri `audioClips` IndexedDB tablosuna yazıldı; ayet geçişi ve ses etiketi (`Fâtiha · 1:1` → `1:2`) çalıştı; Service Worker önbellek listesi tüm yeni önbellekleri içerdi.
+  - Çevrimdışı bırakılıp sayfa yenilendiğinde Mushaf 1. sayfa açıldı; kelime sözlüğü ve tefsir IndexedDB önbelleğinden, 1:1 sesi `audioClips` blob önbelleğinden oynatıldı (oynatıcı "Duraklat" durumuna geçti). Çevrimdışı 2. sayfaya geçiş önbellekten çalıştı; konsol ve sayfa hatası yok.
+- Playwright + Chrome (390×844, mobil dokunmatik):
+  - Ayet token'ına dokunma paneli açtı; panel 390×327 px ölçüldü, yatay taşma yok, kelime sözlüğü yüklendi.
+  - CDP dokunma basılı tutma (650 ms) 1:2 için paneli açtı ve parmak kalktıktan sonra panel açık kaldı; konsol ve sayfa hatası yok.
 
 ## Doğrulama (Faz 7)
 
@@ -294,4 +317,19 @@ aca8e81 feat: add Google Drive backup and cloud sync
 ```
 
 - **a188cf9** — `start_url: /oku` ve standalone doğrudan açılış, sadeleşen üst/alt bar, katalog sabitleme ve `CatalogQuickJump`, `SettingsPanel` + `useTheme` ile 3 temalı ayar sistemi, kompakt `AudioPanel`, `useQuranAudio.reset()` ile navigasyon sıfırlama, `MobileBottomBar` ve yatay immersive mod CSS/JS davranışı.
+- Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
+
+### 2026-12-15 — Faz 8 tamamlandı
+
+`git log --oneline` (Faz 8 özellik commit'i sonrası):
+
+```text
+cbd369f feat: add verse actions, word dictionary, tafsir and offline caching
+9e58fd1 docs: record phase 7 progress and verification
+a188cf9 feat: simplify reader UI with settings, themes and mobile controls
+5197d97 docs: record phase 6 progress and verification
+c1382e7 feat: add 15-line Mushaf layout and notebook split improvements
+```
+
+- **cbd369f** — Ayet etkileşim paneli (`VerseActionSheet`, `useVerseTap`), kopyalama yardımcısı, Quran.com API v4 + Quranic Arabic Corpus tabanlı kelime sözlüğü, Iqra API tabanlı Türkçe tefsir, Dexie v3 `verseWords`/`tafsirs`/`audioClips` tabloları, IndexedDB ses önbelleğiyle çevrimdışı tilavet, Workbox ses ve API çalışma zamanı önbellekleri, çevrimdışı komşu sayfa ön yükleme koruması ve dokümantasyon güncellemeleri.
 - Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
