@@ -17,6 +17,7 @@
 | Faz 8 | Ayet etkileşimi, tefsir, kelime sözlüğü ve PWA optimizasyonu | Tamamlandı |
 | Faz 9 | Mushaf tipografisi ve satır içi kelime dizilimi | Tamamlandı |
 | Faz 10 | Arayüz sadeleştirme, navigasyon ve kullanıcı etkileşimleri | Tamamlandı |
+| Faz 11 | Tipografi, sure başlıkları ve Arapça hat düzeltmeleri | Tamamlandı |
 
 ## Mimari Kararlar
 
@@ -63,6 +64,7 @@
 - **PWA ve çevrimdışı dayanıklılık (Faz 8):** Dexie v3 şemasına `verseWords`, `tafsirs` ve `audioClips` eklendi. Workbox çalışma zamanı önbellekleri `quran-audio-clips` (EveryAyah MP3, `CacheFirst` + `rangeRequests`), `quran-com-api`, `quranpedia-api` ve `iqra-tafsir-api` (`NetworkFirst`) ile genişletildi. `useQuranAudio` dinlenen ayet sesini `audioClips` IndexedDB tablosuna Blob olarak kaydeder (en fazla 200 klip, en eski kayıtlar temizlenir) ve blob URL üzerinden çevrimdışı tekrar oynatır; `reset`, reciter değişimi ve yeni ayet geçişlerinde eski blob URL'ler serbest bırakılır. Komşu Mushaf sayfası ön yüklemesi çevrimdışıyken atlanır. Manifestte `display: standalone`, `orientation: any`, `start_url: /oku` ve `any`/`maskable` ikon setleri doğrulandı.
 - **Mushaf tipografisi ve kelime dizilimi (Faz 9):** `MushafLines` satırları artık kelimeleri sayfa genişliğine yayan `text-align-last: justify` / flex düzeninden çıkarıldı; her satır tek bir doğal RTL Arapça metin akışı (`mushaf-line-inner`) olarak kelimeler arasında normal boşlukla, ortalı ve akıcı blok halinde render edilir. Punto masaüstünde `clamp(1.65rem, 2.2vw, 2.15rem)`, mobilde `clamp(1.45rem, 5.2vw, 1.85rem)`; `line-height: 2.1` ve satır yüksekliği bu puntoya göre hesaplanır. Uzun satırlar taşmasın diye `useLayoutEffect` + `ResizeObserver` ile sayfa başına tek `--mushaf-fit` ölçeği hesaplanır; ölçüm yalnızca genişlik değişiminde ve `requestAnimationFrame` ile ResizeObserver döngüsü dışına ertelenerek yapılır, font yüklendikçe yeniden ölçülür. Fatiha (1) ve Bakara başı (2) sayfaları çift çizgili köşe süslemeli `mushaf-special-frame` içinde, kalın/dolgun punktolu ve ortalı gösterilir; koyu tema karşılığı eklendi. 15 satırlık ızgara korunur, sayfa yüksekliği satır içeriklerine göre büyür.
 
+- **Tipografi, sure banner ve Arapça hat düzeltmeleri (Faz 11):** `SurahBanner` kutusu `surah-banner-content` dikey flex akışına alındı; Arapça sure adı `clamp(1.75rem, 3.4vw, 2.25rem)`, Besmele `clamp(1.75rem, 2.6vw, 2.15rem)` ve `line-height` 1.9/2 ile Türkçe alt başlıkla çakışma engellendi; kutu içi dikey boşluklar artırıldı ve her iki kenara geleneksel geometrik `surah-banner-ornament` SVG motifleri yerleştirildi. 15 satırlı Mushaf içindeki `MushafSurahHeading` başlığı `min-h-full`, daha büyük Arapça/Besmele puntosu ve yan süs motifleriyle güncellendi; alt başlık `Meryem Sûresi · 19` biçiminde düzgün satır aralığıyla gösterilir. Mobilde `.mushaf-lines-grid` için `--mushaf-line-height: 2.25` değişkeni kullanıldı (grid satır yüksekliği, metin ve iç satır birlikte); `AyahRose` içindeki ayet numaraları koyu zümrüt (`#123f2e`) dolgu ve daha büyük punto ile yüksek kontrastlı hale getirildi. Üst bar alt başlığından `· 604 sayfa` kaldırıldı (`16. Cüz`), sol katalogdaki `Kur'an Kataloğu` başlık satırı tamamen silindi; panel doğrudan sekmelerle başlar.
 - **Sadeleşen gezinme ve hızlı erişim (Faz 10):** Katalog başlığı altındaki `114 sure · 30 cüz · 604 sayfa` alt başlığı kaldırıldı; katalog içindeki `AYETE HIZLI GİT` formu kaldırılıp masaüstü üst barının ortasına kompakt `HeaderQuickJump` (sure seçimi + ayet no + Git, `Enter` desteği) yerleştirildi. Üst barda aktif sayfayı gösteren tıklanabilir `PageJumpBadge` (`77 / 604`) eklendi; açılan küçük popover’da sayfa numarası yazılıp `Enter` ile doğrudan o sayfaya atlanır, dışarı tıklama/Esc ile kapanır. Masaüstü altındaki büyük `PageControls` barı (`77 / 604` ve `4. CÜZ · ← SONRAKİ · ÖNCEKİ →` statik alanı) tamamen kaldırıldı; yerine Mushaf sayfası kenarlarında yapışkan konumlanan, hover/odakta belirginleşen yarı saydam `MushafEdgeNav` okları getirildi (RTL: sol `<` sonraki sayfa, sağ `>` önceki sayfa) ve klavye ok tuşları korundu. Üst barda sol katalog düğmesi ile hızlı git seçicisi grid kolonlarına ayrılarak açık/kapalı katalog durumunda kayma/örtüşme engellendi. Mobil alt bardaki yön hatası düzeltildi: solda `< Sonraki`, sağda `Önceki >`. Katalogdaki yer imi silme işlemi artık doğrudan silmek yerine satır içi “Bu yer imini silmek istediğinize emin misiniz?” onayı ve `Sil / Vazgeç` düğmeleri gösterir; onaylanınca IndexedDB ve bulut senkronizasyonundan silinir. `PageControls.tsx` ve `CatalogQuickJump.tsx` kaldırıldı, README güncellendi.
 
 ## Tamamlanan Modüller
@@ -106,6 +108,18 @@
 - [x] Faz 10: Masaüstü yüzen kenar sayfa okları, tıklanabilir `sayfa / 604` rozeti ve sayfa atlama popover’ı, üst bar ortasında kompakt Hızlı Git seçicisi
 - [x] Faz 10: Mobil alt barda RTL yön düzeltmesi (solda `< Sonraki`, sağda `Önceki >`)
 - [x] Faz 10: Yer imi silme için satır içi “Sil / Vazgeç” onayı ve IndexedDB/Drive silme akışı
+- [x] Faz 11: Sure başlığı banner'ında Arapça sure adı/Besmele çakışmasının giderilmesi, büyütülmüş punktolar ve kenar tezhip motifleri
+- [x] Faz 11: Mobil Arapça hatlarda `line-height: 2.25`, yüksek kontrastlı ayet gülü rakamları, üst bardan `604 sayfa` ve katalogdan başlık satırının kaldırılması
+
+## Doğrulama (Faz 11)
+
+- `npm run check` (oxlint + `tsc -b` + `vite build`): başarılı; 32 PWA ön-önbellek girdisi. Mevcut 9 `react(set-state-in-effect)` uyarısı bilinçli veri yükleme/başlatma noktalarından gelir; yeni uyarı/hata yoktur.
+- Playwright + Chrome (1440×900, 390×844 ve 320×720):
+  - Mushaf 1, 2, 305 ve 604. sayfalarda sure başlığı Arapça adı ile Türkçe alt başlık arasında çakışma yok; 2/305/604. sayfalarda Arapça punktolar 23.2px (mobil) / 30.58px (masaüstü), yatay taşma yok.
+  - Masaüstünde ve mobilde Arapça satır `line-height / font-size` oranı sırasıyla `2.1` ve `2.25`; ayet gülü rakam dolgusu `rgb(18, 63, 46)` ve 3 haneli numaralar `12.4px` ile ölçüldü.
+  - Akış modunda `/sure/19` banner'ı: Arapça sure adı 36px (masaüstü) / 28px (mobil), Besmele 34.4px / 28px; Arapça–Türkçe başlık ve başlık–Besmele arası çakışma `0`, iki kenar süsü motifi görünür ve metinle çakışmıyor.
+  - Üst bar alt başlığı `16. Cüz` (604 sayfa yok); katalogda `Kur'an Kataloğu` başlığı yok, sekmeler `Sureler / Cüzler / Sayfalar / Yer İmi` doğrudan görünür.
+  - Tüm viewport'larda yatay taşma 0; konsol ve sayfa hatası yok.
 
 ## Doğrulama (Faz 10)
 
@@ -397,4 +411,19 @@ aeeb03e fix: improve Mushaf line typography and natural word flow
 ```
 
 - **d5c67b9** — Katalog alt başlığı ve sayfa altı statik gezinme alanının kaldırılması, büyük `PageControls` barının yerine yüzen `MushafEdgeNav` kenar okları, tıklanabilir `PageJumpBadge` ve sayfa atlama popover’ı, üst bar ortasında `HeaderQuickJump` (katalogdaki `CatalogQuickJump` kaldırıldı), mobil alt barda RTL yön düzeltmesi, yer imi silme için satır içi `Sil / Vazgeç` onayı, README güncellemesi.
+- Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
+
+### 2026-12-15 — Faz 11 tamamlandı
+
+`git log --oneline` (Faz 11 özellik commit'i sonrası):
+
+```text
+0f814a6 fix: refine surah banners, mobile arabic spacing and header cleanup
+27143d5 docs: record phase 10 progress and verification
+d5c67b9 feat: simplify reader navigation and add page jump controls
+b4d96fd docs: record ResizeObserver fix in phase 9 progress
+7704975 fix: defer Mushaf line fit measurement outside ResizeObserver cycle
+```
+
+- **0f814a6** — `SurahBanner` ve `MushafSurahHeading` çakışma/punto/boşluk ve kenar süsü motifleri, mobil `line-height: 2.25`, `AyahRose` yüksek kontrastlı koyu zümrüt rakamlar, üst bardan `604 sayfa` ifadesinin ve katalogdan `Kur'an Kataloğu` başlığının kaldırılması.
 - Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
