@@ -667,3 +667,7 @@ b4f939a docs: record phase 21 progress and verification
 
 - **9219be1** — Mobil yatay alt barın `justify-between` ile 3 gruba ayrılması (`Katalog` + `< Sonraki` / tek kompakt player kapsülü / `Önceki >` + `Defter`), orta kapsülde `|<` · Play/Pause · `>|` · ayet etiketi · hız seçici · koşullu `×` düzeni, ses aktif değilken `×` gizlenmesi, 40px kompakt bar uyumu ve Faz 22 doğrulama kayıtları.
 - Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
+
+### 2026-12-16 — Mobil katalog butonu etiketi
+
+- Mobil alt kontrol barındaki (dikey ve yatay görünüm) `Katalog` buton etiketi `Fihrist` olarak değiştirildi (`src/reader/MobileBottomBar.tsx`).

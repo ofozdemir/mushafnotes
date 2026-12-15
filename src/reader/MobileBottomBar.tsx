@@ -164,7 +164,7 @@ export function MobileBottomBar({
               ) : (
                 <Menu className="h-3.5 w-3.5" aria-hidden="true" />
               )}
-              <span className="whitespace-nowrap">Katalog</span>
+              <span className="whitespace-nowrap">Fihrist</span>
             </button>
 
             <button
@@ -295,7 +295,7 @@ export function MobileBottomBar({
           ) : (
             <Menu className="h-4.5 w-4.5" aria-hidden="true" />
           )}
-          <span className="mobile-bar-label">Katalog</span>
+          <span className="mobile-bar-label">Fihrist</span>
         </button>
 
         <button
