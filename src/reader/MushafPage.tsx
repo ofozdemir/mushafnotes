@@ -32,14 +32,14 @@ export function MushafPage({
   const hasLines = Array.isArray(page.l) && page.l.length === 15
 
   return (
-    <div className="mushaf-sheet relative mx-auto w-full max-w-[50rem] px-4 sm:px-8">
+    <div className="mushaf-sheet relative mx-auto w-full max-w-[54rem] px-2 sm:px-4">
       {juzStartsHere && (
         <div className="absolute left-0 top-4 z-10 hidden sm:block xl:-left-8">
           <JuzRose number={juz.number} />
         </div>
       )}
 
-      <div className="mushaf-page tezhip-frame relative rounded-[1.55rem] px-4 pb-6 pt-5 sm:px-7 sm:pb-8 sm:pt-7">
+      <div className="mushaf-page tezhip-frame relative rounded-[1.55rem] px-3 pb-6 pt-5 sm:px-5 sm:pb-8 sm:pt-7">
         <span className="mushaf-page-corner mushaf-page-corner-tl" aria-hidden="true" />
         <span className="mushaf-page-corner mushaf-page-corner-tr" aria-hidden="true" />
         <span className="mushaf-page-corner mushaf-page-corner-bl" aria-hidden="true" />

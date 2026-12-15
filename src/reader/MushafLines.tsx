@@ -1,3 +1,4 @@
+import { Fragment, useLayoutEffect, useRef } from 'react'
 import { basmalaLine } from '../lib/arabic'
 import type { MushafToken, QuranMeta, QuranPageData, SurahMeta } from '../lib/quran'
 import { useVerseTap } from '../lib/useVerseTap'
@@ -102,7 +103,7 @@ function TokenSpan({
       className={`mushaf-token ${highlight}`}
       {...tapHandlers}
     >
-      {token.e ? <AyahRose number={verseNo} /> : `${token.t ?? ''} `}
+      {token.e ? <AyahRose number={verseNo} /> : (token.t ?? '')}
     </span>
   )
 }
@@ -115,7 +116,47 @@ export function MushafLines({
   onVerseSelect,
 }: MushafLinesProps) {
   const lines = page.l ?? []
+  const special = page.p === 1 || page.p === 2
+  const gridRef = useRef<HTMLDivElement>(null)
   const surahMap = new Map(meta.surahs.map((surah) => [surah.number, surah]))
+
+  useLayoutEffect(() => {
+    const grid = gridRef.current
+    if (!grid) return
+    let cancelled = false
+
+    const fitLines = () => {
+      const lineElements = Array.from(
+        grid.querySelectorAll<HTMLElement>('.mushaf-line-text'),
+      )
+      let maxNatural = 0
+      let available = 0
+      for (const line of lineElements) {
+        const inner = line.firstElementChild as HTMLElement | null
+        if (!inner) continue
+        const width = line.clientWidth
+        if (width > 0) available = width
+        maxNatural = Math.max(maxNatural, inner.offsetWidth)
+      }
+      const fit =
+        maxNatural > 0 && available > 0 && maxNatural > available
+          ? Math.max(0.4, (available - 2) / maxNatural)
+          : 1
+      grid.style.setProperty('--mushaf-fit', fit.toFixed(4))
+    }
+
+    fitLines()
+    const observer = new ResizeObserver(fitLines)
+    observer.observe(grid)
+    void document.fonts?.ready.then(() => {
+      if (!cancelled) fitLines()
+    })
+
+    return () => {
+      cancelled = true
+      observer.disconnect()
+    }
+  }, [page.p, page.l, special])
 
   const firstLineByVerse = new Map<string, number>()
   const seenVerse = new Set<string>()
@@ -159,10 +200,10 @@ export function MushafLines({
     if (hizb.firstPage === page.p) addMark(hizb.firstVerse, `${hizb.number}. Hizb`)
   }
 
-  return (
+  const grid = (
     <div
-      className="mushaf-lines-grid relative grid w-full"
-      style={{ gridTemplateRows: 'repeat(15, minmax(0, 1fr))' }}
+      ref={gridRef}
+      className={`mushaf-lines-grid relative grid w-full ${special ? 'is-special' : ''}`}
       dir="rtl"
     >
       {Array.from({ length: 15 }, (_, lineIndex) => {
@@ -202,29 +243,47 @@ export function MushafLines({
               </span>
             )}
             {tokens.length > 0 && (
-              <p className="mushaf-line-text w-full text-ink-950">
-                {tokens.map((token, tokenIndex) => {
-                  const firstInVerse = !seenVerse.has(token.k)
-                  seenVerse.add(token.k)
-                  return (
-                    <TokenSpan
-                      key={`${lineIndex}-${tokenIndex}`}
-                      token={token}
-                      pageNo={page.p}
-                      firstInVerse={firstInVerse}
-                      lineIndex={lineIndex}
-                      tokenIndex={tokenIndex}
-                      active={activeVerseKey === token.k}
-                      playing={playingVerseKey === token.k}
-                      onSelect={onVerseSelect ? () => onVerseSelect(token.k) : undefined}
-                    />
-                  )
-                })}
+              <p className="mushaf-line-text w-full text-ink-950" dir="rtl" lang="ar">
+                <span className="mushaf-line-inner">
+                  {tokens.map((token, tokenIndex) => {
+                    const firstInVerse = !seenVerse.has(token.k)
+                    seenVerse.add(token.k)
+                    return (
+                      <Fragment key={`${lineIndex}-${tokenIndex}`}>
+                        {tokenIndex > 0 ? ' ' : null}
+                        <TokenSpan
+                          token={token}
+                          pageNo={page.p}
+                          firstInVerse={firstInVerse}
+                          lineIndex={lineIndex}
+                          tokenIndex={tokenIndex}
+                          active={activeVerseKey === token.k}
+                          playing={playingVerseKey === token.k}
+                          onSelect={
+                            onVerseSelect ? () => onVerseSelect(token.k) : undefined
+                          }
+                        />
+                      </Fragment>
+                    )
+                  })}
+                </span>
               </p>
             )}
           </div>
         )
       })}
+    </div>
+  )
+
+  if (!special) return grid
+
+  return (
+    <div className="mushaf-special-frame relative">
+      <span className="surah-banner-corner mushaf-special-corner mushaf-special-corner-tl" aria-hidden="true" />
+      <span className="surah-banner-corner mushaf-special-corner mushaf-special-corner-tr" aria-hidden="true" />
+      <span className="surah-banner-corner mushaf-special-corner mushaf-special-corner-bl" aria-hidden="true" />
+      <span className="surah-banner-corner mushaf-special-corner mushaf-special-corner-br" aria-hidden="true" />
+      {grid}
     </div>
   )
 }
