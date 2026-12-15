@@ -592,3 +592,18 @@ b4d96fd docs: record ResizeObserver fix in phase 9 progress
 
 - **0f814a6** — `SurahBanner` ve `MushafSurahHeading` çakışma/punto/boşluk ve kenar süsü motifleri, mobil `line-height: 2.25`, `AyahRose` yüksek kontrastlı koyu zümrüt rakamlar, üst bardan `604 sayfa` ifadesinin ve katalogdan `Kur'an Kataloğu` başlığının kaldırılması.
 - Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
+
+### 2026-12-16 — Faz 20 tamamlandı
+
+`git log --oneline` (Faz 20 özellik commit'i sonrası):
+
+```text
+3699983 fix: unify mobile audio controls and add dismissible now playing strip
+f74a4c4 fix: polish meal header, landscape bars and flow dividers
+267daf0 feat: add 4-action verse sheet bookmarks and PWA auto-update
+4e2b88e feat: dock compact audio player under desktop notebook
+4ecd5be fix: show meal block under ornate Mushaf pages 1 and 2
+```
+
+- **3699983** — Mobil alt bar merkezindeki ana düğmenin aktif ses durumuna bağlanması ve dairesel ilerleme halkası, yüzen oynatıcı şeridinden ikinci Play/Pause'un kaldırılıp `×` ve aşağı kaydırma ile durdurup kapatma, yatay kompakt mod uyumu, şerit açıkken dinamik içerik alt dolgusu ve Faz 20 doğrulama kayıtları.
+- Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
