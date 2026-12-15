@@ -12,6 +12,7 @@
 | Faz 3 | Çizgili defter & yer imleri (3.1 biçimlendirme dahil) | Tamamlandı |
 | Faz 4 | Seslendirme & imleç takibi | Tamamlandı |
 | Faz 5 | Google Auth & Drive senkronizasyonu | Tamamlandı |
+| Faz 6 | 15 satırlık Mushaf düzeni, RTL sayfa yönü, defter iyileştirmeleri | Tamamlandı |
 
 ## Mimari Kararlar
 
@@ -43,6 +44,10 @@
 - **Birleştirme ve silme (Faz 5):** `src/cloud/backup.ts` notları `[page+line]` güncelleme zamanına göre, yer imlerini `uid` ve zaman damgasına göre birleştirir; okuma konumunda daha yeni `updatedAt` kazanır. Dexie v2 şemasına eklenen `tombstones` tablosu silinen not ve yer imlerinin başka cihazda geri gelmesini engeller. Uzak birleştirme `notifyRemoteSync` ile açık defter/yer imi listelerini tazeler; `progressUpdated` ayrıntısı okuma konumunun gerçekten uzaktan geldiği durumu bildirir.
 - **Otomatik eşitleme ve açılış (Faz 5):** `src/cloud/syncEngine.ts` yerel değişikliklerde 1,5 sn debounce ile arka plan eşitlemesi yapar, çevrimiçi olma ve sekme görünürlüğünde gecikmiş eşitlemeyi tetikler, aynı anda tek eşitleme çalıştırır. Okuma konumu yalnızca kullanıcı kaynaklı gezinmelerde kaydedilir; böylece eski bir cihazın açılması diğer cihazdaki daha yeni konumu ezmez. Açık bir sayfa/sure rotası yoksa (`/oku`) uzaktan gelen yeni konum uygulanır ve son kalınan sayfa açılır.
 - **Bulut arayüzü (Faz 5):** Üst bara eklenen "Yedek" düğmesi `CloudPanel` panelini açar: Google ile giriş, hesap adı/e-posta, eşitleme durumu, son yedek zamanı, "Şimdi yedekle", çıkış, çevrimdışı uyarısı ve gizlilik bağlantısı. Panel mobilde ekrana sığar; Google yapılandırılmamışsa açıklayıcı bilgi verir.
+- **15 satırlık Mushaf düzeni (Faz 6):** `scripts/generate-quran-data.mjs` her sayfa için Quran.com API v4 `verses/by_page` (`words=true`, `word_fields=text_uthmani`) çağrısından `line_number` verisini çeker; sayfa JSON'larına 15 satırlık `l` alanı (kelime/bölünmüş ayet sonu gülü token'ları) eklenir. `MushafLines` 15 eşit satırlı grid kurar, sure başlangıçlarında ayrılan boş satır yuvalarına süslü sure başlığı+besmeleyi yerleştirir, cüz/hizb geçişlerini kenar işaretleriyle gösterir; ayetler aynı satırda yan yana akar. `MushafPage` 15 satırlı görünümü kullanır, meal isteğe bağlı olarak sayfanın altında ayet listesi olarak kalır; eski akış görünümü `VerseView` ile `Akış` modunda ve eski veri yedeğinde korunur.
+- **Ayraç, gül ve sayfa numarası düzeltmeleri (Faz 6):** `AyahRose` SVG metni `text-anchor="middle"` + `dominant-baseline="central"` ile 1/2/3 haneli ayet numaralarına göre ölçeklenir; `PageControls` sayfa göstergesi tek font ailesi/kalınlık ve `tabular-nums` kullanır. `ScrollReader` sayfa geçişlerinde tam genişlikte `PageDivider` (`✦ N. Sayfa ✦`) gösterir.
+- **RTL sayfa yönü (Faz 6):** Alt barda sol buton `Sonraki` (bir sonraki sayfa), sağ buton `Önceki` olacak şekilde düzeltildi; başlıklar ve klavye sol/sağ ok davranışı aynı yönle uyumludur. Mobilde `ReaderApp` dokunma hareketleriyle soldan sağa kaydırma sonraki sayfaya, sağdan sola kaydırma önceki sayfaya geçirir (form alanları/butonlar hariç).
+- **Defter split-pane ve Enter (Faz 6):** Masaüstünde defter sınırındaki tutamaç sürüklenerek veya ok tuşlarıyla genişlik ayarlanır (`280–640px`), genişlik `localStorage`'da saklanır. Defterde Enter imlecin sağındaki metni kesip yeni satıra taşır; alt satırlardaki notlar tek tek korunarak birer satır aşağı kaydırılır. Bu işlem `usePageNotes.replaceNotes` ve Dexie `replacePageNotes` ile sayfa notlarını tek işlemde günceller, silinen satırlar için tombstone yazar; yeni satır odakta imleç başa konumlanır.
 
 ## Tamamlanan Modüller
 
@@ -70,6 +75,23 @@
 - [x] Faz 5: Dexie v2 `tombstones` şeması, yedek birleştirme/silme koruması, Google Drive `appDataFolder` dosya katmanı
 - [x] Faz 5: Google Identity Services girişi, oturum geri yükleme, çıkışta jeton iptali, yapılandırılmamış kurulum desteği
 - [x] Faz 5: Otomatik/debounce eşitleme, uzak verilerin arayüze yansıması, başka cihazda son kalınan sayfaya otomatik yönlendirme, bulut paneli
+- [x] Faz 6: Quran.com `line_number` verisiyle 15 satırlık Medine Mushafı sayfa düzeni, sure başlığı/besmele yuvaları, cüz/hizb işaretleri, akış modunda sayfa ayraçları
+- [x] Faz 6: Ayet gülü SVG metin hizalaması (1–3 hane), tabular sayfa göstergesi, RTL sayfa yönü ve mobil swipe hareketleri
+- [x] Faz 6: Sürüklenebilir Mushaf/Defter split-pane ve gelişmiş Enter (satır bölme + alt satırları kaydırma) davranışı
+
+## Doğrulama (Faz 6)
+
+- `npm run quran:generate`: 604 sayfanın tamamı Quran.com API v4 `words` verisiyle doğrulandı; her sayfa 15 satırlık `l` alanına sahip, sayfa ayet kapsamı birebir eşleşti (`public/quran` ~9,8 MB).
+- `npm run check` (oxlint + `tsc -b` + `vite build`): başarılı; PWA 32 ön-önbellek girdisi. 8 `react(set-state-in-effect)` uyarısı bilinçli veri yükleme/başlatma etkilerinden gelir; hata yoktur.
+- Playwright + Chrome (1440×900):
+  - 1. sayfada 15 satırlık grid (1 sure başlığı + 14 satır yuvası), 2. sayfada 3. satırda 2:1 ve 2 satır yüksekliğinde Bakara başlığı + besmele, 604. sayfada İhlâs/Felak/Nâs olmak üzere 3 sure başlığı doğrulandı; 1, 2, 50 ve 604. sayfalarda satır taşması/başlık kaybı yok.
+  - 286 (3 haneli) ayet gülü SVG metni merkezde (`cx≈cy≈22`) ve iç çembere sığar ölçüldü; 1/2/3 haneli gül boyutları orantılı.
+  - Alt bar butonları: solda `Sonraki`, sağda `Önceki`; 1. sayfada Önceki devre dışı, tıklamalarla 1→2→1 geçişi doğrulandı. Sayfa göstergesi `1 / 604` tek font, 700 ağırlık ve `tabular-nums` ile ölçüldü.
+  - Akış modunda `/sure/2` üzerinde 47 sayfa ayracı (`3. Sayfa`, `4. Sayfa`, …) oluştu.
+  - Masaüstü split-pane tutamacı sürüklenerek defter 368px → 458px genişletildi ve `localStorage`'a kaydedildi.
+  - Defter gelişmiş Enter testi: alt satırlara `ALT1`, `ALT2` yazıldıktan sonra ilk satırdaki `ABCD` metninin ortasında Enter ile `AB | CD` bölündü ve mevcut alt satırlar korunarak `AB`, `CD`, `ALT1`, `ALT2` elde edildi; yeni satırda imleç 0 konumunda; sayfa yenilendikten sonra IndexedDB'den aynı 4 satır geri yüklendi.
+  - Konsol ve sayfa hatası yok.
+- Playwright + Chrome (390×844, mobil): yatay sayfa taşması yok, 1. sayfa satırları sığıyor; CDP dokunma hareketiyle soldan sağa swipe 1→2, sağdan sola swipe 2→1 geçişi doğrulandı; konsol ve sayfa hatası yok.
 
 ## Doğrulama (Faz 5)
 
@@ -218,4 +240,19 @@ d74e83f feat: add verse audio player with reciter sync and follow
 ```
 
 - **aca8e81** — `src/cloud/googleAuth.ts` (GIS OAuth token istemcisi, userinfo, oturum saklama, revoke), `src/cloud/drive.ts` (`appDataFolder` dosya arama/oluşturma/indirme/yükleme), `src/cloud/backup.ts` (not/yer imi/okuma konumu birleştirme + tombstone'lar), `src/cloud/syncEngine.ts` (otomatik/debounce eşitleme, oturum geri yükleme, çevrimdışı yönetimi), `src/cloud/useCloudSync.ts`, `src/cloud/CloudPanel.tsx`, üst bar "Yedek" düğmesi, Dexie v2 `tombstones` şeması, `useBookmarks`/`usePageNotes` uzak yenileme, `ReaderApp` son kalınan sayfaya yönlendirme ve kullanıcı kaynaklı konum kaydı, `ScrollReader` kullanıcı kaydırma ayrımı ve README güncellemesi.
+- Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
+
+### 2026-12-15 — Faz 6 tamamlandı
+
+`git log --oneline` (Faz 6 özellik commit'i sonrası):
+
+```text
+c1382e7 feat: add 15-line Mushaf layout and notebook split improvements
+2d78caa docs: record phase 5 progress and verification
+aca8e81 feat: add Google Drive backup and cloud sync
+1552189 docs: record phase 4 progress and verification
+d74e83f feat: add verse audio player with reciter sync and follow
+```
+
+- **c1382e7** — Quran.com `by_page` satır verisiyle 604 sayfa 15 satırlık Mushaf düzeni (`public/quran/pages/*.json` `l` alanı, `MushafLines`), ayet gülü SVG hizalama ve sayfa göstergesi düzeltmeleri, RTL sayfa butonları + mobil swipe, akış modunda sayfa ayraçları, sürüklenebilir split-pane ve gelişmiş Enter satır bölme/kaydırma davranışı (`replacePageNotes`).
 - Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
