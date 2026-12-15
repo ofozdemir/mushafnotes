@@ -15,6 +15,7 @@
 | Faz 6 | 15 satırlık Mushaf düzeni, RTL sayfa yönü, defter iyileştirmeleri | Tamamlandı |
 | Faz 7 | Arayüz sadeleştirme, tema, ayarlar menüsü ve mobil UX | Tamamlandı |
 | Faz 8 | Ayet etkileşimi, tefsir, kelime sözlüğü ve PWA optimizasyonu | Tamamlandı |
+| Faz 9 | Mushaf tipografisi ve satır içi kelime dizilimi | Tamamlandı |
 
 ## Mimari Kararlar
 
@@ -59,6 +60,7 @@
 - **Kelime sözlüğü (Faz 8):** `src/knowledge/verseWords.ts` Quran.com API v4 `verses/by_key` (`words=true`, `language=tr`, `text_uthmani/transliteration/location`) ile kelimeleri, Quranpedia `/v1/ayah/{surah}/{ayah}/morphology` (Quranic Arabic Corpus) ile kökleri paralel çeker; sonuç Dexie v3 `verseWords` tablosunda (kök yüklemesi başarısızsa `rootsLoaded` ile sonraki çevrimiçi açılışta yeniden denenir) saklanır. Çevrimdışıyken önbellek varsa okunur, yoksa nazik bilgi verilir.
 - **Tefsir (Faz 8):** `src/knowledge/tafsir.ts` Türkçe Muhtasar Tefsir için Iqra API `tafsirs/tr.mukhtasar/surahs/{surah}` uç noktasını kullanır; HTML parçaları `DOMParser` ile güvenli düz metne çevrilir, pasajlar ayet aralığına göre eşlenir ve sure bazında Dexie v3 `tafsirs` tablosuna önbelleklenir. Tefsir paneli kaynak/aralık/önbellek bilgisini ve tekrar dene aksiyonunu gösterir.
 - **PWA ve çevrimdışı dayanıklılık (Faz 8):** Dexie v3 şemasına `verseWords`, `tafsirs` ve `audioClips` eklendi. Workbox çalışma zamanı önbellekleri `quran-audio-clips` (EveryAyah MP3, `CacheFirst` + `rangeRequests`), `quran-com-api`, `quranpedia-api` ve `iqra-tafsir-api` (`NetworkFirst`) ile genişletildi. `useQuranAudio` dinlenen ayet sesini `audioClips` IndexedDB tablosuna Blob olarak kaydeder (en fazla 200 klip, en eski kayıtlar temizlenir) ve blob URL üzerinden çevrimdışı tekrar oynatır; `reset`, reciter değişimi ve yeni ayet geçişlerinde eski blob URL'ler serbest bırakılır. Komşu Mushaf sayfası ön yüklemesi çevrimdışıyken atlanır. Manifestte `display: standalone`, `orientation: any`, `start_url: /oku` ve `any`/`maskable` ikon setleri doğrulandı.
+- **Mushaf tipografisi ve kelime dizilimi (Faz 9):** `MushafLines` satırları artık kelimeleri sayfa genişliğine yayan `text-align-last: justify` / flex düzeninden çıkarıldı; her satır tek bir doğal RTL Arapça metin akışı (`mushaf-line-inner`) olarak kelimeler arasında normal boşlukla, ortalı ve akıcı blok halinde render edilir. Punto masaüstünde `clamp(1.65rem, 2.2vw, 2.15rem)`, mobilde `clamp(1.45rem, 5.2vw, 1.85rem)`; `line-height: 2.1` ve satır yüksekliği bu puntoya göre hesaplanır. Uzun satırlar taşmasın diye `useLayoutEffect` + `ResizeObserver` ile sayfa başına tek `--mushaf-fit` ölçeği hesaplanır; font yüklendikçe yeniden ölçülür. Fatiha (1) ve Bakara başı (2) sayfaları çift çizgili köşe süslemeli `mushaf-special-frame` içinde, kalın/dolgun punktolu ve ortalı gösterilir; koyu tema karşılığı eklendi. 15 satırlık ızgara korunur, sayfa yüksekliği satır içeriklerine göre büyür.
 
 ## Tamamlanan Modüller
 
@@ -95,6 +97,15 @@
 - [x] Faz 8: Ayet tıklama/sağ tık/uzun basma etkileşim paneli; Arapça + meal + referans kopyalama ve "Kopyalandı" bildirimi
 - [x] Faz 8: Kelime sözlüğü (okunuş, kök, Türkçe anlam) ve Türkçe tefsir panelleri; Dexie v3 IndexedDB önbellekleri ve çevrimdışı önbellek okuma
 - [x] Faz 8: Workbox ses/API önbellekleri, IndexedDB ses topaklarıyla çevrimdışı tilavet, manifest doğrulaması ve güçlendirilmiş çevrimdışı deneyim
+- [x] Faz 9: Mushaf satırlarında doğal RTL Arapça akış, kelime aralarında normal boşluk, büyütülmüş punto ve `line-height: 2.1`
+- [x] Faz 9: Uzun satırlar için sayfa bazlı otomatik sığdırma ölçeği, Fatiha ve Bakara başı için süslü çerçeveli ortalı özel düzen
+
+## Doğrulama (Faz 9)
+
+- `npm run check` (oxlint + `tsc -b` + `vite build`): başarılı; 32 PWA ön-önbellek girdisi. Mevcut 9 `react(set-state-in-effect)` uyarısı bilinçli effect tabanlı veri yükleme noktalarından gelir; yeni uyarı/hata yoktur.
+- Playwright + Chrome (1440×1000): 1., 2., 50. ve 604. sayfalarda `.mushaf-line-text` hesaplanan punto `31.68px`, `line-height` `66.528px` (2.1) ve kelime araları normal; satır içi kelimeler kopuk değil, akıcı blok halinde ortalı. 1. ve 2. sayfalar `mushaf-special-frame` içinde kalın/ortalı; yatay taşma yok.
+- Playwright + Chrome (390×844): 1. ve 2. sayfalarda punto `25.6px`, 50. ve 604. sayfalarda `23.2px`, `line-height` 2.1; otomatik sığdırma ölçeği (0.73–0.93) sayesinde satırlar sayfa genişliğine sığıyor ve yatay taşma oluşmuyor.
+- Playwright + Chrome (1280, 1024, 768, 360 px): tüm test sayfalarında yatay taşma 0; konsol ve sayfa hatası yok.
 
 ## Doğrulama (Faz 8)
 
@@ -332,4 +343,19 @@ c1382e7 feat: add 15-line Mushaf layout and notebook split improvements
 ```
 
 - **cbd369f** — Ayet etkileşim paneli (`VerseActionSheet`, `useVerseTap`), kopyalama yardımcısı, Quran.com API v4 + Quranic Arabic Corpus tabanlı kelime sözlüğü, Iqra API tabanlı Türkçe tefsir, Dexie v3 `verseWords`/`tafsirs`/`audioClips` tabloları, IndexedDB ses önbelleğiyle çevrimdışı tilavet, Workbox ses ve API çalışma zamanı önbellekleri, çevrimdışı komşu sayfa ön yükleme koruması ve dokümantasyon güncellemeleri.
+- Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
+
+### 2026-12-15 — Faz 9 tamamlandı
+
+`git log --oneline` (Faz 9 özellik commit'i sonrası):
+
+```text
+aeeb03e fix: improve Mushaf line typography and natural word flow
+fbea5d4 docs: record phase 8 progress and verification
+cbd369f feat: add verse actions, word dictionary, tafsir and offline caching
+9e58fd1 docs: record phase 7 progress and verification
+a188cf9 feat: simplify reader UI with settings, themes and mobile controls
+```
+
+- **aeeb03e** — `MushafLines` satırlarında kelimeleri sayfa genişliğine yayan hizalama kaldırıldı; doğal RTL Arapça akış, normal kelime boşluğu, büyütülmüş punto (`clamp` masaüstü/mobil), `line-height: 2.1`, otomatik satır sığdırma ölçeği ve 1./2. sayfalara özel süslü çerçeveli ortalı düzen eklendi; `index.css` ve `MushafPage` genişlik/padding ayarları güncellendi.
 - Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
