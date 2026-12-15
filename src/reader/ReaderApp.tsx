@@ -1,5 +1,13 @@
 import { BookOpen, NotebookPen } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+  type TouchEvent,
+} from 'react'
 import { AudioPanel } from '../audio/AudioPanel'
 import { useQuranAudio } from '../audio/useQuranAudio'
 import { CloudPanel } from '../cloud/CloudPanel'
@@ -64,6 +72,18 @@ export function ReaderApp() {
   const [desktopCatalogOpen, setDesktopCatalogOpen] = useState(true)
   const [mobileCatalogOpen, setMobileCatalogOpen] = useState(false)
   const [mobileView, setMobileView] = useState<'reader' | 'notebook'>('reader')
+  const [notebookWidth, setNotebookWidth] = useState(() => {
+    try {
+      const saved = Number(window.localStorage.getItem('mushafnotes.notebookWidth'))
+      if (Number.isFinite(saved) && saved >= 280) {
+        return Math.min(saved, Math.max(280, window.innerWidth * 0.5))
+      }
+    } catch {
+      // localStorage kullanılamıyorsa varsayılan genişlik kullanılır.
+    }
+    return 368
+  })
+  const resizeStateRef = useRef<{ startX: number; startWidth: number } | null>(null)
 
   const { bookmarks, add: addBookmark, remove: deleteBookmark } = useBookmarks()
   const [bookmarkDraft, setBookmarkDraft] = useState<BookmarkDraft | null>(null)
@@ -457,6 +477,50 @@ export function ReaderApp() {
     [],
   )
 
+  // Mobil yatay kaydırma ile Mushaf sayfası çevirme (RTL: soldan sağa = sonraki).
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null)
+
+  const handleMushafTouchStart = useCallback(
+    (event: TouchEvent<HTMLDivElement>) => {
+      if (mode !== 'mushaf') return
+      const target = event.target as HTMLElement | null
+      if (
+        target?.closest('input, textarea, select, button, a, [contenteditable="true"]')
+      ) {
+        touchStartRef.current = null
+        return
+      }
+      const touch = event.touches[0]
+      touchStartRef.current = touch ? { x: touch.clientX, y: touch.clientY } : null
+    },
+    [mode],
+  )
+
+  const handleMushafTouchEnd = useCallback(
+    (event: TouchEvent<HTMLDivElement>) => {
+      const start = touchStartRef.current
+      touchStartRef.current = null
+      if (!start || mode !== 'mushaf') return
+      const touch = event.changedTouches[0]
+      if (!touch) return
+      const dx = touch.clientX - start.x
+      const dy = touch.clientY - start.y
+      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.4) return
+      if (dx > 0) {
+        if (currentPage >= PAGE_COUNT) return
+        userNavigatedRef.current = true
+        progressDirtyRef.current = true
+        setCurrentPage((page) => Math.min(PAGE_COUNT, page + 1))
+      } else {
+        if (currentPage <= 1) return
+        userNavigatedRef.current = true
+        progressDirtyRef.current = true
+        setCurrentPage((page) => Math.max(1, page - 1))
+      }
+    },
+    [mode, currentPage],
+  )
+
   // Klavye ok tuşlarıyla sayfa çevirme.
   useEffect(() => {
     if (!initialized || mode !== 'mushaf') return
@@ -516,6 +580,65 @@ export function ReaderApp() {
       setMobileCatalogOpen((open) => !open)
     }
   }, [isDesktop])
+
+  const clampNotebookWidth = useCallback((value: number) => {
+    const max = Math.min(640, Math.max(300, window.innerWidth * 0.52))
+    return Math.min(max, Math.max(280, Math.round(value)))
+  }, [])
+
+  const handleResizePointerDown = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>) => {
+      event.preventDefault()
+      resizeStateRef.current = { startX: event.clientX, startWidth: notebookWidth }
+      event.currentTarget.setPointerCapture(event.pointerId)
+    },
+    [notebookWidth],
+  )
+
+  const handleResizePointerMove = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>) => {
+      const state = resizeStateRef.current
+      if (!state) return
+      // Defter sağda: ayırıcıyı sola çekmek defteri genişletir.
+      const delta = state.startX - event.clientX
+      setNotebookWidth(clampNotebookWidth(state.startWidth + delta))
+    },
+    [clampNotebookWidth],
+  )
+
+  const handleResizePointerUp = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>) => {
+      if (!resizeStateRef.current) return
+      resizeStateRef.current = null
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId)
+      }
+      try {
+        window.localStorage.setItem('mushafnotes.notebookWidth', String(notebookWidth))
+      } catch {
+        // Kaydedilemezse oturum süresince genişlik korunur.
+      }
+    },
+    [notebookWidth],
+  )
+
+  const handleResizeKeyDown = useCallback(
+    (event: ReactKeyboardEvent<HTMLDivElement>) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+      event.preventDefault()
+      const step = event.key === 'ArrowLeft' ? 24 : -24
+      setNotebookWidth((width) => {
+        const next = clampNotebookWidth(width + step)
+        try {
+          window.localStorage.setItem('mushafnotes.notebookWidth', String(next))
+        } catch {
+          // Kaydedilemezse oturum süresince genişlik korunur.
+        }
+        return next
+      })
+    },
+    [clampNotebookWidth],
+  )
 
   const handleToggleAudio = useCallback(() => setAudioOpen((open) => !open), [])
   const handleCloseAudio = useCallback(() => setAudioOpen(false), [])
@@ -718,7 +841,14 @@ export function ReaderApp() {
               !isDesktop && mobileView === 'notebook' ? 'hidden' : 'flex'
             } min-h-0 flex-1 flex-col`}
           >
-            <div className="flex-1 py-4 sm:py-6">
+            <div
+              className="flex-1 py-4 sm:py-6"
+              onTouchStart={handleMushafTouchStart}
+              onTouchEnd={handleMushafTouchEnd}
+              onTouchCancel={() => {
+                touchStartRef.current = null
+              }}
+            >
               {mode === 'mushaf' ? (
                 <div key={currentPage} className="mushaf-page-enter">
                   {pageError ? (
@@ -780,7 +910,28 @@ export function ReaderApp() {
         </main>
 
         {isDesktop && (
-          <aside className="sticky top-[3.9rem] hidden h-[calc(100dvh-3.9rem)] w-[21rem] shrink-0 self-start border-l border-gold-400/25 lg:block xl:w-[23rem]">
+          <aside
+            className="sticky top-[3.9rem] hidden h-[calc(100dvh-3.9rem)] shrink-0 self-start border-l border-gold-400/25 bg-[#fffdf8] lg:block"
+            style={{ width: notebookWidth }}
+          >
+            <div
+              role="separator"
+              aria-orientation="vertical"
+              aria-label="Mushaf ve defter ayırıcısı"
+              aria-valuenow={notebookWidth}
+              aria-valuemin={280}
+              aria-valuemax={640}
+              tabIndex={0}
+              title="Defter genişliğini ayarlamak için sürükleyin"
+              onPointerDown={handleResizePointerDown}
+              onPointerMove={handleResizePointerMove}
+              onPointerUp={handleResizePointerUp}
+              onPointerCancel={handleResizePointerUp}
+              onKeyDown={handleResizeKeyDown}
+              className="group absolute -left-2 top-0 z-20 flex h-full w-4 cursor-col-resize touch-none items-center justify-center outline-none"
+            >
+              <span className="h-16 w-1 rounded-full bg-gold-400/35 transition group-hover:bg-gold-500 group-focus-visible:bg-gold-500" />
+            </div>
             <NotebookPanel {...notebookProps} />
           </aside>
         )}

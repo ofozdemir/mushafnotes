@@ -138,6 +138,43 @@ export async function saveNote(page: number, line: number, text: string) {
   }
 }
 
+export async function replacePageNotes(page: number, notes: Record<number, string>) {
+  try {
+    const existing = await db.notes.where('page').equals(page).toArray()
+    const existingByLine = new Map(existing.map((record) => [record.line, record]))
+    const nextLines = new Set<number>()
+    const updatedAt = Date.now()
+
+    for (const [lineKey, text] of Object.entries(notes)) {
+      if (text.trim()) nextLines.add(Number(lineKey))
+    }
+
+    await db.transaction('rw', db.notes, db.tombstones, async () => {
+      for (const line of nextLines) {
+        const text = notes[line]
+        const record = existingByLine.get(line)
+        if (record?.id !== undefined) {
+          await db.notes.update(record.id, { text, updatedAt })
+        } else {
+          await db.notes.add({ page, line, text, updatedAt })
+        }
+        await db.tombstones.delete(noteTombstoneKey(page, line))
+      }
+      for (const record of existing) {
+        if (nextLines.has(record.line)) continue
+        if (record.id !== undefined) await db.notes.delete(record.id)
+        await db.tombstones.put({
+          key: noteTombstoneKey(page, record.line),
+          updatedAt,
+        })
+      }
+    })
+    notifyLocalChange()
+  } catch {
+    // Toplu kayıt başarısız olsa da yazma deneyimi kesilmez.
+  }
+}
+
 export async function listBookmarks(): Promise<BookmarkRecord[]> {
   try {
     const items = await db.bookmarks.toArray()

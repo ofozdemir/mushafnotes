@@ -29,10 +29,12 @@ export function NotebookPanel({
   target,
   onBookmarkLine,
 }: NotebookPanelProps) {
-  const { notes, loaded, setLine, flushLine } = usePageNotes(page)
+  const { notes, loaded, setLine, flushLine, replaceNotes } = usePageNotes(page)
   const [editingLine, setEditingLine] = useState<number | null>(null)
   const [extraLines, setExtraLines] = useState(0)
   const [highlightLine, setHighlightLine] = useState<number | null>(null)
+  const [caretTarget, setCaretTarget] = useState<{ line: number; position: number } | null>(null)
+  const [lineResetNonce, setLineResetNonce] = useState(0)
 
   const maxNoteLine = useMemo(() => {
     const keys = Object.keys(notes).map(Number)
@@ -47,6 +49,7 @@ export function NotebookPanel({
     setEditingLine(null)
     setExtraLines(0)
     setHighlightLine(null)
+    setCaretTarget(null)
   }, [page])
 
   // Yer iminden gelen satır hedefini kaydır ve vurgula.
@@ -65,12 +68,29 @@ export function NotebookPanel({
   }, [target, page])
 
   const moveTo = (line: number) => {
+    setCaretTarget(null)
     if (line < 0) {
       setEditingLine(null)
       return
     }
     if (line >= lineCount) setExtraLines((value) => value + (line - lineCount + 1))
     setEditingLine(line)
+  }
+
+  const handleSplit = (line: number, left: string, right: string) => {
+    const next: Record<number, string> = {}
+    for (const [key, value] of Object.entries(notes)) {
+      const index = Number(key)
+      if (index < line) next[index] = value
+      else if (index > line) next[index + 1] = value
+    }
+    if (left) next[line] = left
+    if (right) next[line + 1] = right
+    replaceNotes(next)
+    if (line + 1 >= lineCount) setExtraLines((value) => value + (line + 2 - lineCount))
+    setLineResetNonce((value) => value + 1)
+    setCaretTarget({ line: line + 1, position: 0 })
+    setEditingLine(line + 1)
   }
 
   const toggleFont = (next: NotebookFont) => {
@@ -135,16 +155,21 @@ export function NotebookPanel({
             <div className="notebook-lines py-0">
               {Array.from({ length: lineCount }, (_, line) => (
                 <NotebookLine
-                  key={line}
+                  key={`${line}-${lineResetNonce}`}
                   page={page}
                   line={line}
                   text={notes[line] ?? ''}
                   font={font}
                   editing={editingLine === line}
                   highlighted={highlightLine === line}
-                  onStartEdit={(targetLine) => setEditingLine(targetLine)}
+                  caretPosition={caretTarget?.line === line ? caretTarget.position : undefined}
+                  onStartEdit={(targetLine) => {
+                    setCaretTarget(null)
+                    setEditingLine(targetLine)
+                  }}
                   onCommit={(targetLine, text) => setLine(targetLine, text)}
                   onFlush={flushLine}
+                  onSplit={handleSplit}
                   onFinishEdit={(targetLine) =>
                     setEditingLine((current) => (current === targetLine ? null : current))
                   }

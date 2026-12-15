@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { QuranMeta, SurahData, Verse } from '../lib/quran'
 import { loadSurah } from '../lib/quran'
-import { ErrorBlock, HizbMark, JuzMark, LoadingBlock, SurahBanner } from './Ornaments'
+import { ErrorBlock, HizbMark, JuzMark, LoadingBlock, PageDivider, SurahBanner } from './Ornaments'
 import { VerseView } from './VerseView'
 
 interface ScrollReaderProps {
@@ -252,8 +252,14 @@ export function ScrollReader({
             const previousVerse = index > 0 ? surah.verses[index - 1] : previousSurahLast
             const startsJuz = previousVerse !== undefined && previousVerse.j !== verse.j
             const startsHizb = previousVerse !== undefined && previousVerse.h !== verse.h
+            const pageBreak =
+              previousVerse !== undefined &&
+              previousVerse.p !== undefined &&
+              verse.p !== undefined &&
+              previousVerse.p !== verse.p
             return (
               <div key={verse.k}>
+                {pageBreak && <PageDivider page={verse.p!} />}
                 {startsJuz && <JuzMark number={verse.j} />}
                 {startsHizb && !startsJuz && <HizbMark number={verse.h} juz={verse.j} />}
                 <VerseView

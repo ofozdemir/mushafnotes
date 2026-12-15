@@ -46,9 +46,16 @@ export interface Verse {
   p?: number
 }
 
+export interface MushafToken {
+  k: string
+  t?: string
+  e?: boolean
+}
+
 export interface QuranPageData {
   p: number
   v: Verse[]
+  l?: MushafToken[][]
 }
 
 export interface SurahData {

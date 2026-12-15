@@ -9,6 +9,8 @@ const surahsDir = path.join(outDir, 'surahs')
 const ARABIC_SOURCE = 'https://api.alquran.cloud/v1/quran/quran-uthmani'
 const TURKISH_SOURCE = 'https://api.alquran.cloud/v1/quran/tr.diyanet'
 const CHAPTERS_SOURCE = 'https://api.quran.com/api/v4/chapters?language=tr'
+const PAGE_WORDS_SOURCE = (page) =>
+  `https://api.quran.com/api/v4/verses/by_page/${page}?words=true&word_fields=text_uthmani&per_page=50`
 
 async function fetchJson(url) {
   const response = await fetch(url, {
@@ -16,6 +18,33 @@ async function fetchJson(url) {
   })
   if (!response.ok) throw new Error(`${url} → HTTP ${response.status}`)
   return response.json()
+}
+
+async function fetchWithRetry(url, attempts = 4) {
+  let lastError
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      return await fetchJson(url)
+    } catch (error) {
+      lastError = error
+      if (attempt < attempts) await new Promise((resolve) => setTimeout(resolve, 400 * attempt))
+    }
+  }
+  throw lastError
+}
+
+async function mapLimit(items, limit, worker) {
+  const results = new Array(items.length)
+  let next = 0
+  const run = async () => {
+    while (next < items.length) {
+      const index = next
+      next += 1
+      results[index] = await worker(items[index], index)
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, run))
+  return results
 }
 
 function clean(text) {
@@ -31,6 +60,12 @@ const [arabic, turkish, chaptersPayload] = await Promise.all([
   fetchJson(TURKISH_SOURCE),
   fetchJson(CHAPTERS_SOURCE),
 ])
+
+console.log('Medine Mushafı 15 satırlık sayfa düzeni indiriliyor…')
+const pageNumbers = Array.from({ length: 604 }, (_, index) => index + 1)
+const pageWordsPayloads = await mapLimit(pageNumbers, 8, (page) =>
+  fetchWithRetry(PAGE_WORDS_SOURCE(page)),
+)
 
 const arabicSurahs = arabic?.data?.surahs
 const turkishSurahs = turkish?.data?.surahs
@@ -151,6 +186,41 @@ const hizbs = [...hizbStats.values()].sort((a, b) => a.number - b.number)
 if (juzs.length !== 30 || hizbs.length !== 60) {
   throw new Error(`Beklenmeyen cüz/hizb sayısı: ${juzs.length}/${hizbs.length}`)
 }
+
+const pageLines = new Map()
+for (let page = 1; page <= 604; page += 1) {
+  const payload = pageWordsPayloads[page - 1]
+  const apiVerses = payload?.verses
+  if (!Array.isArray(apiVerses)) throw new Error(`Quran.com satır verisi eksik: ${page}`)
+  const expectedKeys = new Set((pages.get(page) ?? []).map((verse) => verse.k))
+  const seenKeys = new Set()
+  const lines = Array.from({ length: 15 }, () => [])
+
+  for (const apiVerse of apiVerses) {
+    if (!expectedKeys.has(apiVerse.verse_key)) {
+      throw new Error(`Beklenmeyen ayet (${page}. sayfa): ${apiVerse.verse_key}`)
+    }
+    seenKeys.add(apiVerse.verse_key)
+    for (const word of apiVerse.words ?? []) {
+      const lineNumber = word.line_number
+      if (!Number.isInteger(lineNumber) || lineNumber < 1 || lineNumber > 15) {
+        throw new Error(`Geçersiz satır numarası: ${apiVerse.verse_key} → ${lineNumber}`)
+      }
+      if (word.char_type_name === 'end') {
+        lines[lineNumber - 1].push({ k: apiVerse.verse_key, e: true })
+      } else {
+        const text = clean(word.text_uthmani ?? word.text ?? '')
+        if (text) lines[lineNumber - 1].push({ k: apiVerse.verse_key, t: text })
+      }
+    }
+  }
+
+  for (const key of expectedKeys) {
+    if (!seenKeys.has(key)) throw new Error(`Satır verisinde ayet eksik: ${key} (${page}. sayfa)`)
+  }
+  pageLines.set(page, lines)
+}
+
 const meta = {
   generatedAt: new Date().toISOString(),
   pageCount: 604,
@@ -159,6 +229,7 @@ const meta = {
     arabic: 'AlQuran Cloud — quran-uthmani (Tanzil Uthmani)',
     turkish: 'AlQuran Cloud — tr.diyanet (Diyanet İşleri)',
     chapters: 'Quran.com API v4 — Türkçe sure adları',
+    lines: 'Quran.com API v4 — verses/by_page (15 satırlık Medine Mushafı düzeni)',
   },
   surahs: surahMeta,
   juzs,
@@ -176,7 +247,7 @@ for (let page = 1; page <= 604; page += 1) {
   if (!verses) throw new Error(`Sayfa boş: ${page}`)
   await writeFile(
     path.join(pagesDir, `${pad(page)}.json`),
-    JSON.stringify({ p: page, v: verses }),
+    JSON.stringify({ p: page, v: verses, l: pageLines.get(page) }),
     'utf8',
   )
 }

@@ -1,0 +1,222 @@
+import { basmalaLine } from '../lib/arabic'
+import type { MushafToken, QuranMeta, QuranPageData, SurahMeta } from '../lib/quran'
+import { AyahRose } from './Ornaments'
+
+interface MushafLinesProps {
+  meta: QuranMeta
+  page: QuranPageData
+  activeVerseKey?: string
+  playingVerseKey?: string
+}
+
+interface BannerSlot {
+  surah: SurahMeta
+  span: number
+}
+
+function MushafSurahHeading({ surah, span }: { surah: SurahMeta; span: number }) {
+  const showBasmala = surah.number !== 1 && surah.number !== 9
+  if (span <= 1) {
+    return (
+      <div className="flex h-full items-center justify-center gap-2 overflow-hidden rounded-lg border border-gold-400/55 bg-gradient-to-b from-[#fbf3e2] to-[#f1dfbe] px-2 text-center shadow-[inset_0_0_0_2px_#fffdf8]">
+        <p lang="ar" dir="rtl" className="font-arabic shrink-0 text-[clamp(0.78rem,2cqw,1.18rem)] leading-none text-emerald-deep">
+          سُورَةُ {surah.arabicName}
+        </p>
+        <p className="shrink-0 text-[0.6rem] font-extrabold uppercase tracking-[0.12em] text-ink-500">
+          {surah.name} Sûresi
+        </p>
+        {showBasmala && (
+          <p
+            lang="ar"
+            dir="rtl"
+            className="font-arabic min-w-0 truncate border-r border-gold-400/40 pr-2 text-[clamp(0.6rem,1.6cqw,0.95rem)] leading-none text-ink-900"
+          >
+            {basmalaLine()}
+          </p>
+        )}
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-0.5 overflow-hidden rounded-xl border border-gold-400/60 bg-gradient-to-b from-[#fbf3e2] via-[#f5e8cf] to-[#f1dfbe] px-3 text-center shadow-[inset_0_0_0_2px_#fffdf8]">
+      <div className="flex items-center gap-2">
+        <span className="h-px w-8 bg-gold-400/70" aria-hidden="true" />
+        <p lang="ar" dir="rtl" className="font-arabic text-[clamp(0.95rem,2.4cqw,1.5rem)] leading-tight text-emerald-deep">
+          سُورَةُ {surah.arabicName}
+        </p>
+        <span className="h-px w-8 bg-gold-400/70" aria-hidden="true" />
+      </div>
+      <p className="text-[0.6rem] font-extrabold uppercase tracking-[0.14em] text-ink-500">
+        {surah.number}. {surah.name} Sûresi
+      </p>
+      {showBasmala && (
+        <p
+          lang="ar"
+          dir="rtl"
+          className="font-arabic text-[clamp(0.78rem,1.9cqw,1.18rem)] leading-tight text-ink-900"
+        >
+          {basmalaLine()}
+        </p>
+      )}
+    </div>
+  )
+}
+
+function TokenSpan({
+  token,
+  pageNo,
+  firstInVerse,
+  lineIndex,
+  tokenIndex,
+  active,
+  playing,
+}: {
+  token: MushafToken
+  pageNo: number
+  firstInVerse: boolean
+  lineIndex: number
+  tokenIndex: number
+  active: boolean
+  playing: boolean
+}) {
+  const verseNo = Number(token.k.split(':')[1])
+  const highlight = playing
+    ? 'mushaf-token-playing'
+    : active
+      ? 'mushaf-token-active'
+      : ''
+  return (
+    <span
+      key={`${lineIndex}-${tokenIndex}`}
+      id={firstInVerse ? `ayet-${token.k.replace(':', '-')}` : undefined}
+      data-verse-key={token.k}
+      data-page={pageNo}
+      data-playing={playing ? 'true' : undefined}
+      aria-current={playing ? 'true' : undefined}
+      className={`mushaf-token ${highlight}`}
+    >
+      {token.e ? <AyahRose number={verseNo} /> : `${token.t ?? ''} `}
+    </span>
+  )
+}
+
+export function MushafLines({
+  meta,
+  page,
+  activeVerseKey,
+  playingVerseKey,
+}: MushafLinesProps) {
+  const lines = page.l ?? []
+  const surahMap = new Map(meta.surahs.map((surah) => [surah.number, surah]))
+
+  const firstLineByVerse = new Map<string, number>()
+  const seenVerse = new Set<string>()
+  lines.forEach((tokens, lineIndex) => {
+    for (const token of tokens) {
+      if (!firstLineByVerse.has(token.k)) firstLineByVerse.set(token.k, lineIndex)
+    }
+  })
+
+  const bannerAt = new Map<number, BannerSlot>()
+  const coveredLines = new Set<number>()
+  for (const verse of page.v) {
+    if (verse.a !== 1) continue
+    const surah = surahMap.get(verse.s)
+    const firstLine = firstLineByVerse.get(verse.k)
+    if (!surah || firstLine === undefined) continue
+    let previous = firstLine - 1
+    while (previous >= 0 && (lines[previous]?.length ?? 0) === 0 && !bannerAt.has(previous)) {
+      previous -= 1
+    }
+    const start = previous + 1
+    const span = firstLine - start
+    if (span > 0) {
+      bannerAt.set(start, { surah, span })
+      for (let index = start + 1; index < firstLine; index += 1) coveredLines.add(index)
+    }
+  }
+
+  const marks = new Map<number, string[]>()
+  const addMark = (verseKey: string, label: string) => {
+    const line = firstLineByVerse.get(verseKey)
+    if (line === undefined) return
+    const list = marks.get(line) ?? []
+    list.push(label)
+    marks.set(line, list)
+  }
+  for (const juz of meta.juzs) {
+    if (juz.firstPage === page.p) addMark(juz.firstVerse, `${juz.number}. Cüz`)
+  }
+  for (const hizb of meta.hizbs) {
+    if (hizb.firstPage === page.p) addMark(hizb.firstVerse, `${hizb.number}. Hizb`)
+  }
+
+  return (
+    <div
+      className="mushaf-lines-grid relative grid w-full"
+      style={{ gridTemplateRows: 'repeat(15, minmax(0, 1fr))' }}
+      dir="rtl"
+    >
+      {Array.from({ length: 15 }, (_, lineIndex) => {
+        if (coveredLines.has(lineIndex)) return null
+        const banner = bannerAt.get(lineIndex)
+        if (banner) {
+          return (
+            <div
+              key={`banner-${lineIndex}`}
+              style={{ gridRow: `${lineIndex + 1} / span ${banner.span}` }}
+              className="py-0.5"
+            >
+              <MushafSurahHeading surah={banner.surah} span={banner.span} />
+            </div>
+          )
+        }
+
+        const tokens = lines[lineIndex] ?? []
+        const lineMarks = marks.get(lineIndex)
+        return (
+          <div
+            key={`line-${lineIndex}`}
+            data-mushaf-line={lineIndex + 1}
+            style={{ gridRow: lineIndex + 1 }}
+            className="mushaf-line relative flex min-h-0 items-center"
+          >
+            {lineMarks && (
+              <span className="absolute -left-3 top-1/2 z-10 hidden -translate-y-1/2 flex-col gap-0.5 sm:flex">
+                {lineMarks.map((label) => (
+                  <span
+                    key={label}
+                    title={label}
+                    aria-label={label}
+                    className="inline-flex h-2.5 w-2.5 rotate-45 items-center justify-center border border-gold-500 bg-gold-300"
+                  />
+                ))}
+              </span>
+            )}
+            {tokens.length > 0 && (
+              <p className="mushaf-line-text w-full text-ink-950">
+                {tokens.map((token, tokenIndex) => {
+                  const firstInVerse = !seenVerse.has(token.k)
+                  seenVerse.add(token.k)
+                  return (
+                    <TokenSpan
+                      key={`${lineIndex}-${tokenIndex}`}
+                      token={token}
+                      pageNo={page.p}
+                      firstInVerse={firstInVerse}
+                      lineIndex={lineIndex}
+                      tokenIndex={tokenIndex}
+                      active={activeVerseKey === token.k}
+                      playing={playingVerseKey === token.k}
+                    />
+                  )
+                })}
+              </p>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+}

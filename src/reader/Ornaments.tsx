@@ -4,9 +4,11 @@ import type { SurahMeta } from '../lib/quran'
 
 export function AyahRose({ number }: { number: number }) {
   const gradientId = useId()
+  const digits = String(number).length
+  const fontSize = digits >= 3 ? 11.4 : digits === 2 ? 14.2 : 18.2
   return (
     <span className="ayah-rose" aria-label={`${number}. ayet`} role="img">
-      <svg viewBox="0 0 44 44" aria-hidden="true" className="absolute inset-0 h-full w-full">
+      <svg viewBox="0 0 44 44" aria-hidden="true" className="absolute inset-0 h-full w-full overflow-visible">
         <defs>
           <radialGradient id={gradientId} cx="50%" cy="42%" r="62%">
             <stop offset="0" stopColor="#fffdf8" />
@@ -20,13 +22,46 @@ export function AyahRose({ number }: { number: number }) {
           stroke="#b88c3e"
           strokeWidth="1.2"
         />
-        <circle cx="22" cy="22" r="10.6" fill="#fffdf8" stroke="#c79f51" strokeWidth="0.9" />
-        <circle cx="22" cy="22" r="12.5" fill="none" stroke="#c79f51" strokeWidth="0.55" strokeDasharray="1.1 1.6" />
+        <circle cx="22" cy="22" r="11.4" fill="#fffdf8" stroke="#c79f51" strokeWidth="0.9" />
+        <circle cx="22" cy="22" r="12.8" fill="none" stroke="#c79f51" strokeWidth="0.55" strokeDasharray="1.1 1.6" />
+        <text
+          x="22"
+          y="22"
+          textAnchor="middle"
+          dominantBaseline="central"
+          className="font-arabic"
+          fill="#876225"
+          fontSize={fontSize}
+          fontWeight="700"
+        >
+          {toArabicIndic(number)}
+        </text>
       </svg>
-      <span className="relative font-arabic text-[0.8em] font-bold leading-none text-gold-600">
-        {toArabicIndic(number)}
-      </span>
     </span>
+  )
+}
+
+export function PageDivider({ page }: { page: number }) {
+  return (
+    <div
+      className="my-6 flex w-full items-center gap-3 px-1"
+      role="separator"
+      aria-label={`${page}. sayfa`}
+    >
+      <span
+        className="h-px flex-1 bg-gradient-to-l from-gold-400/65 via-gold-400/35 to-transparent"
+        aria-hidden="true"
+      />
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[0.68rem] font-extrabold uppercase tracking-[0.18em] text-gold-600">
+        <span className="h-1.5 w-1.5 rotate-45 bg-gold-400" aria-hidden="true" />
+        {page}. Sayfa
+        <span className="h-1.5 w-1.5 rotate-45 bg-gold-400" aria-hidden="true" />
+      </span>
+      <span
+        className="h-px flex-1 bg-gradient-to-r from-gold-400/65 via-gold-400/35 to-transparent"
+        aria-hidden="true"
+      />
+    </div>
   )
 }
 

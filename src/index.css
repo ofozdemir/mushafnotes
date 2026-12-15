@@ -519,6 +519,47 @@
   filter: drop-shadow(0 1px 1px rgba(135, 98, 37, 0.18));
 }
 
+.mushaf-sheet {
+  container-type: inline-size;
+}
+
+.mushaf-lines-grid {
+  height: clamp(29rem, calc(100dvh - 15rem), 46rem);
+}
+
+.mushaf-line-text {
+  font-family: var(--font-arabic);
+  font-size: clamp(0.72rem, 2.55cqw, 1.55rem);
+  line-height: 1.7;
+  text-align: justify;
+  text-align-last: justify;
+  text-justify: inter-word;
+}
+
+.mushaf-line-text .ayah-rose {
+  width: 1.5em;
+  height: 1.5em;
+  margin-inline-start: 0.12em;
+  vertical-align: -0.3em;
+}
+
+.mushaf-token {
+  border-radius: 0.2rem;
+}
+
+.mushaf-token[id] {
+  scroll-margin-top: 7rem;
+}
+
+.mushaf-token-playing {
+  background-color: rgba(220, 236, 228, 0.7);
+  box-shadow: 0 0 0 1px rgba(15, 76, 58, 0.14);
+}
+
+.mushaf-token-active {
+  background-color: rgba(236, 217, 168, 0.5);
+}
+
 .surah-banner-frame {
   position: relative;
   padding: 1.15rem 1rem 1.1rem;

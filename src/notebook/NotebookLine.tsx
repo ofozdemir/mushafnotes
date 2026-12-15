@@ -11,9 +11,11 @@ interface NotebookLineProps {
   font: NotebookFont
   editing: boolean
   highlighted: boolean
+  caretPosition?: number
   onStartEdit: (line: number) => void
   onCommit: (line: number, text: string) => void
   onFlush: (page: number, line: number) => void
+  onSplit: (line: number, left: string, right: string) => void
   onFinishEdit: (line: number) => void
   onMove: (line: number) => void
   onBookmark: (line: number) => void
@@ -29,33 +31,39 @@ export function NotebookLine({
   font,
   editing,
   highlighted,
+  caretPosition,
   onStartEdit,
   onCommit,
   onFlush,
+  onSplit,
   onFinishEdit,
   onMove,
   onBookmark,
 }: NotebookLineProps) {
   const [draft, setDraft] = useState(text)
   const inputRef = useRef<HTMLInputElement | null>(null)
+  const skipBlurCommitRef = useRef(false)
 
   // Dışarıdan gelen güncellemeleri (sayfa değişimi vb.) düzenleme dışında yansıt.
   useEffect(() => {
     if (!editing) setDraft(text)
   }, [text, editing])
 
-  // Düzenleme başladığında imleci satır sonuna yerleştir.
+  // Düzenleme başladığında imleci istenen konuma (yoksa satır sonuna) yerleştir.
   useEffect(() => {
     if (!editing) return
     const input = inputRef.current
     if (!input) return
+    skipBlurCommitRef.current = false
     input.focus({ preventScroll: true })
-    const end = input.value.length
+    const position = caretPosition !== undefined ? caretPosition : input.value.length
     try {
-      input.setSelectionRange(end, end)
+      input.setSelectionRange(position, position)
     } catch {
       // Seçim desteklenmiyorsa odak yeterlidir.
     }
+    // caretPosition yalnızca odak başlangıcında kullanılır.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editing])
 
   const commit = (value: string) => {
@@ -63,6 +71,11 @@ export function NotebookLine({
   }
 
   const finish = () => {
+    if (skipBlurCommitRef.current) {
+      skipBlurCommitRef.current = false
+      onFinishEdit(line)
+      return
+    }
     commit(draft)
     onFlush(page, line)
     onFinishEdit(line)
@@ -71,9 +84,13 @@ export function NotebookLine({
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Enter') {
       event.preventDefault()
-      commit(draft)
-      onFlush(page, line)
-      onMove(line + 1)
+      const input = event.currentTarget
+      const start = input.selectionStart ?? draft.length
+      const end = input.selectionEnd ?? start
+      const left = draft.slice(0, start)
+      const right = draft.slice(end)
+      skipBlurCommitRef.current = true
+      onSplit(line, left, right)
       return
     }
     if (event.key === 'Escape') {

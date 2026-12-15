@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { subscribeSyncChanges } from '../cloud/syncBus'
-import { getNotesForPage, saveNote } from '../db/database'
+import { getNotesForPage, replacePageNotes, saveNote } from '../db/database'
 
 interface PendingWrite {
   page: number
@@ -99,5 +99,20 @@ export function usePageNotes(page: number) {
     pendingRef.current.set(key, { page, line, text, timer })
   }, [page])
 
-  return { notes, loaded, setLine, flushLine }
+  const replaceNotes = useCallback(
+    (nextNotes: Record<number, string>) => {
+      const prefix = `${page}:`
+      for (const [key, item] of Array.from(pendingRef.current.entries())) {
+        if (key.startsWith(prefix)) {
+          window.clearTimeout(item.timer)
+          pendingRef.current.delete(key)
+        }
+      }
+      setNotes(nextNotes)
+      void replacePageNotes(page, nextNotes)
+    },
+    [page],
+  )
+
+  return { notes, loaded, setLine, flushLine, replaceNotes }
 }
