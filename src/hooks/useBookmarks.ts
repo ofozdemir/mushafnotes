@@ -4,6 +4,7 @@ import {
   addBookmark,
   deleteBookmark,
   listBookmarks,
+  updateBookmark,
   type BookmarkRecord,
   type NewBookmark,
 } from '../db/database'
@@ -34,6 +35,15 @@ export function useBookmarks() {
     [reload],
   )
 
+  const update = useCallback(
+    async (id: number, name: string) => {
+      const record = await updateBookmark(id, name)
+      await reload()
+      return record
+    },
+    [reload],
+  )
+
   const remove = useCallback(
     async (id: number) => {
       await deleteBookmark(id)
@@ -42,5 +52,5 @@ export function useBookmarks() {
     [reload],
   )
 
-  return { bookmarks, loaded, add, remove, reload }
+  return { bookmarks, loaded, add, update, remove, reload }
 }

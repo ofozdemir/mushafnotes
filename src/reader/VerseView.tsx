@@ -1,4 +1,3 @@
-import { BookmarkPlus } from 'lucide-react'
 import type { Verse } from '../lib/quran'
 import { useVerseTap } from '../lib/useVerseTap'
 import { AyahRose } from './Ornaments'
@@ -8,7 +7,6 @@ interface VerseViewProps {
   showMeal: boolean
   active?: boolean
   playing?: boolean
-  onBookmark?: (verse: Verse) => void
   onInteract?: () => void
 }
 
@@ -17,7 +15,6 @@ export function VerseView({
   showMeal,
   active = false,
   playing = false,
-  onBookmark,
   onInteract,
 }: VerseViewProps) {
   const anchor = `ayet-${verse.s}-${verse.a}`
@@ -38,20 +35,6 @@ export function VerseView({
             : ''
       }`}
     >
-      {onBookmark && (
-        <button
-          type="button"
-          onClick={(event) => {
-            event.stopPropagation()
-            onBookmark(verse)
-          }}
-          className="absolute left-1 top-2.5 z-10 inline-flex h-6 w-6 items-center justify-center rounded-full border border-gold-400/30 bg-cream/85 text-gold-600 opacity-70 shadow-sm transition hover:border-gold-500 hover:text-emerald-deep focus-visible:opacity-100 sm:left-2 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
-          aria-label={`${verse.s}:${verse.a} ayetine yer imi ekle`}
-          title="Bu ayete yer imi ekle"
-        >
-          <BookmarkPlus className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
-      )}
       <p
         lang="ar"
         dir="rtl"

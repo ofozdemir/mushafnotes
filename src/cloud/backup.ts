@@ -247,7 +247,7 @@ export async function exportLocalBackup(): Promise<CloudBackup> {
       verseKey: row.verseKey,
       line: row.line,
       createdAt: row.createdAt,
-      updatedAt: row.createdAt,
+      updatedAt: row.updatedAt ?? row.createdAt,
     })
   }
 
@@ -292,6 +292,7 @@ function bookmarkFromCloud(bookmark: CloudBookmark, existing?: BookmarkRecord): 
     verseKey: bookmark.verseKey,
     line: bookmark.line,
     createdAt: bookmark.createdAt,
+    updatedAt: bookmark.updatedAt,
   }
 }
 

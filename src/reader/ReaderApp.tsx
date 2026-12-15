@@ -94,7 +94,12 @@ export function ReaderApp() {
   })
   const resizeStateRef = useRef<{ startX: number; startWidth: number } | null>(null)
 
-  const { bookmarks, add: addBookmark, remove: deleteBookmark } = useBookmarks()
+  const {
+    bookmarks,
+    add: addBookmark,
+    update: updateBookmark,
+    remove: deleteBookmark,
+  } = useBookmarks()
   const [bookmarkDraft, setBookmarkDraft] = useState<BookmarkDraft | null>(null)
   const [notebookTarget, setNotebookTarget] = useState<NotebookTarget | null>(null)
   const [mushafTarget, setMushafTarget] = useState<{ page: number; verseKey: string } | null>(null)
@@ -353,14 +358,18 @@ export function ReaderApp() {
 
   const handleBookmarkVerse = useCallback(
     (verse: Verse) => {
+      const existing = bookmarks.find(
+        (bookmark) => bookmark.verseKey === verse.k && bookmark.line === undefined,
+      )
       setBookmarkDraft({
-        page: verse.p ?? currentPage,
-        surah: verse.s,
+        id: existing?.id,
+        page: existing?.page ?? verse.p ?? currentPage,
+        surah: existing?.surah ?? verse.s,
         verseKey: verse.k,
-        defaultName: `${verse.s}:${verse.a} ayeti`,
+        defaultName: existing?.name ?? `${verse.s}:${verse.a} ayeti`,
       })
     },
-    [currentPage],
+    [bookmarks, currentPage],
   )
 
   const handleBookmarkLine = useCallback((page: number, line: number) => {
@@ -376,6 +385,11 @@ export function ReaderApp() {
       const draft = bookmarkDraft
       if (!draft) return
       setBookmarkDraft(null)
+      if (draft.id !== undefined) {
+        await updateBookmark(draft.id, name)
+        showToast('Yer imi güncellendi')
+        return
+      }
       await addBookmark({
         name,
         page: draft.page,
@@ -385,7 +399,7 @@ export function ReaderApp() {
       })
       showToast('Yer imi kaydedildi')
     },
-    [bookmarkDraft, addBookmark, showToast],
+    [bookmarkDraft, addBookmark, updateBookmark, showToast],
   )
 
   const handleDeleteBookmark = useCallback(
@@ -965,7 +979,6 @@ export function ReaderApp() {
                       showMeal={settings.showMeal}
                       activeVerseKey={highlightVerseKey}
                       playingVerseKey={audio.currentVerseKey}
-                      onBookmarkVerse={handleBookmarkVerse}
                       onVerseAction={setActionVerse}
                     />
                   )}
@@ -980,7 +993,6 @@ export function ReaderApp() {
                     targetVerse={scrollStart.verse}
                     playingVerseKey={audio.currentVerseKey}
                     followVerseKey={followVerseKey}
-                    onBookmarkVerse={handleBookmarkVerse}
                     onVerseAction={setActionVerse}
                     onPositionChange={handlePositionChange}
                   />
@@ -1044,7 +1056,7 @@ export function ReaderApp() {
 
       {bookmarkDraft && (
         <BookmarkDialog
-          key={`${bookmarkDraft.page}-${bookmarkDraft.verseKey ?? ''}-${bookmarkDraft.line ?? ''}-${bookmarkDraft.defaultName}`}
+          key={`${bookmarkDraft.id ?? 'new'}-${bookmarkDraft.page}-${bookmarkDraft.verseKey ?? ''}-${bookmarkDraft.line ?? ''}-${bookmarkDraft.defaultName}`}
           draft={bookmarkDraft}
           onSave={(name) => void handleSaveBookmark(name)}
           onCancel={() => setBookmarkDraft(null)}
@@ -1056,6 +1068,10 @@ export function ReaderApp() {
           key={actionVerse.k}
           verse={actionVerse}
           surahName={meta.surahs[actionVerse.s - 1]?.name ?? `Sure ${actionVerse.s}`}
+          bookmarked={bookmarks.some(
+            (bookmark) => bookmark.verseKey === actionVerse.k && bookmark.line === undefined,
+          )}
+          onBookmark={() => handleBookmarkVerse(actionVerse)}
           onClose={() => setActionVerse(null)}
           onCopied={() => showToast('Kopyalandı')}
         />

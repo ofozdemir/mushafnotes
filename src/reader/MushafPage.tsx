@@ -1,4 +1,3 @@
-import { BookmarkPlus } from 'lucide-react'
 import type { QuranMeta, QuranPageData, Verse } from '../lib/quran'
 import { hizbForPage, juzForPage } from '../lib/quran'
 import { HizbMark, JuzMark, JuzRose, SurahBanner } from './Ornaments'
@@ -11,7 +10,6 @@ interface MushafPageProps {
   showMeal: boolean
   activeVerseKey?: string
   playingVerseKey?: string
-  onBookmarkVerse?: (verse: Verse) => void
   onVerseAction?: (verse: Verse) => void
 }
 
@@ -21,7 +19,6 @@ export function MushafPage({
   showMeal,
   activeVerseKey,
   playingVerseKey,
-  onBookmarkVerse,
   onVerseAction,
 }: MushafPageProps) {
   const juz = juzForPage(meta, page.p)
@@ -99,7 +96,6 @@ export function MushafPage({
                     showMeal={showMeal}
                     active={activeVerseKey === verse.k}
                     playing={playingVerseKey === verse.k}
-                    onBookmark={onBookmarkVerse}
                     onInteract={onVerseAction ? () => onVerseAction(verse) : undefined}
                   />
                 </div>
@@ -142,20 +138,6 @@ export function MushafPage({
                       </span>
                       {verse.tr}
                     </p>
-                    {onBookmarkVerse && (
-                      <button
-                        type="button"
-                        onClick={(event) => {
-                          event.stopPropagation()
-                          onBookmarkVerse(verse)
-                        }}
-                        className="mt-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-gold-400/30 bg-cream/85 text-gold-600 opacity-70 shadow-sm transition hover:border-gold-500 hover:text-emerald-deep focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
-                        aria-label={`${verse.s}:${verse.a} ayetine yer imi ekle`}
-                        title="Bu ayete yer imi ekle"
-                      >
-                        <BookmarkPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                    )}
                   </article>
                 )
               })}

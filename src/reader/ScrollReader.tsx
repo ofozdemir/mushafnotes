@@ -12,7 +12,6 @@ interface ScrollReaderProps {
   activeVerseKey?: string
   playingVerseKey?: string
   followVerseKey?: string
-  onBookmarkVerse?: (verse: Verse) => void
   onVerseAction?: (verse: Verse) => void
   onPositionChange: (
     surah: number,
@@ -30,7 +29,6 @@ export function ScrollReader({
   activeVerseKey,
   playingVerseKey,
   followVerseKey,
-  onBookmarkVerse,
   onVerseAction,
   onPositionChange,
 }: ScrollReaderProps) {
@@ -269,7 +267,6 @@ export function ScrollReader({
                   showMeal={showMeal}
                   active={activeVerseKey === verse.k || highlightKey === verse.k}
                   playing={playingVerseKey === verse.k}
-                  onBookmark={onBookmarkVerse}
                   onInteract={onVerseAction ? () => onVerseAction(verse) : undefined}
                 />
               </div>

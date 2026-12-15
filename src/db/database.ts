@@ -18,6 +18,7 @@ export interface BookmarkRecord {
   verseKey?: string
   line?: number
   createdAt: number
+  updatedAt?: number
 }
 
 export interface NewBookmark {
@@ -238,6 +239,19 @@ export async function addBookmark(input: NewBookmark): Promise<BookmarkRecord | 
     const id = await db.bookmarks.add(record)
     notifyLocalChange()
     return { ...record, id }
+  } catch {
+    return undefined
+  }
+}
+
+export async function updateBookmark(id: number, name: string) {
+  try {
+    const existing = await db.bookmarks.get(id)
+    if (!existing) return undefined
+    const updatedAt = Date.now()
+    await db.bookmarks.update(id, { name, updatedAt })
+    notifyLocalChange()
+    return { ...existing, name, updatedAt }
   } catch {
     return undefined
   }

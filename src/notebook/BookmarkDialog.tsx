@@ -2,6 +2,7 @@ import { BookmarkPlus, X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 
 export interface BookmarkDraft {
+  id?: number
   page: number
   surah?: number
   verseKey?: string
@@ -48,7 +49,7 @@ export function BookmarkDialog({ draft, onSave, onCancel }: BookmarkDialogProps)
         : `${draft.page}. sayfa · Defter satırı ${(draft.line ?? 0) + 1}`
 
   return (
-    <div className="fixed inset-0 z-[70] grid place-items-center px-4">
+    <div className="fixed inset-0 z-[90] grid place-items-center px-4">
       <button
         type="button"
         className="absolute inset-0 h-full w-full cursor-default bg-ink-950/45 backdrop-blur-sm"
@@ -69,7 +70,7 @@ export function BookmarkDialog({ draft, onSave, onCancel }: BookmarkDialogProps)
               className="font-display flex items-center gap-2 text-lg font-semibold text-ink-950"
             >
               <BookmarkPlus className="h-4.5 w-4.5 text-gold-500" aria-hidden="true" />
-              Yer İmi Ekle
+              {draft.id !== undefined ? 'Yer İmi Düzenle' : 'Yer İmi Ekle'}
             </h2>
             <p className="mt-1 text-xs font-semibold text-ink-500">{context}</p>
           </div>

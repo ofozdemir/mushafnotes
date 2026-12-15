@@ -1,5 +1,6 @@
 import {
   ArrowLeft,
+  Bookmark,
   BookOpen,
   Check,
   Copy,
@@ -19,6 +20,8 @@ import { loadVerseWords, type VerseWordsResult } from '../knowledge/verseWords'
 interface VerseActionSheetProps {
   verse: Verse
   surahName: string
+  bookmarked?: boolean
+  onBookmark: () => void
   onClose: () => void
   onCopied: () => void
 }
@@ -99,6 +102,8 @@ function TafsirBody({ result }: { result: VerseTafsirResult }) {
 export function VerseActionSheet({
   verse,
   surahName,
+  bookmarked = false,
+  onBookmark,
   onClose,
   onCopied,
 }: VerseActionSheetProps) {
@@ -278,26 +283,45 @@ export function VerseActionSheet({
                 )}
               </div>
 
-              <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="Ayet aksiyonları">
+              <div className="mt-3 grid grid-cols-4 gap-1.5" role="group" aria-label="Ayet aksiyonları">
+                <button
+                  type="button"
+                  data-action="bookmark"
+                  onClick={onBookmark}
+                  aria-pressed={bookmarked}
+                  title={bookmarked ? 'Yer imini düzenle' : 'Ayete yer imi ekle'}
+                  className="flex min-w-0 flex-col items-center gap-1.5 rounded-2xl border border-gold-400/35 bg-parchment-50 px-1 py-2.5 text-center transition hover:border-gold-500 hover:bg-cream"
+                >
+                  <span
+                    className={`inline-flex h-8 w-8 items-center justify-center rounded-full sm:h-9 sm:w-9 ${
+                      bookmarked ? 'bg-emerald-deep text-cream' : 'bg-emerald-soft text-emerald-deep'
+                    }`}
+                    aria-hidden="true"
+                  >
+                    <Bookmark
+                      className="h-4 w-4"
+                      fill={bookmarked ? 'currentColor' : 'none'}
+                    />
+                  </span>
+                  <span className="text-[0.68rem] font-extrabold text-ink-950">İşaret</span>
+                </button>
+
                 <button
                   type="button"
                   data-action="copy"
                   onClick={() => void handleCopy()}
-                  className="flex flex-col items-center gap-1.5 rounded-2xl border border-gold-400/35 bg-parchment-50 px-2 py-3 text-center transition hover:border-gold-500 hover:bg-cream"
+                  className="flex min-w-0 flex-col items-center gap-1.5 rounded-2xl border border-gold-400/35 bg-parchment-50 px-1 py-2.5 text-center transition hover:border-gold-500 hover:bg-cream"
                 >
                   <span
-                    className={`inline-flex h-9 w-9 items-center justify-center rounded-full ${
+                    className={`inline-flex h-8 w-8 items-center justify-center rounded-full sm:h-9 sm:w-9 ${
                       copied ? 'bg-emerald-deep text-cream' : 'bg-emerald-soft text-emerald-deep'
                     }`}
                     aria-hidden="true"
                   >
                     {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                   </span>
-                  <span className="text-xs font-extrabold text-ink-950">
+                  <span className="whitespace-nowrap text-[0.68rem] font-extrabold text-ink-950">
                     {copied ? 'Kopyalandı' : 'Kopyala'}
-                  </span>
-                  <span className="text-[0.58rem] font-semibold leading-3 text-ink-500">
-                    Arapça, meal ve referans
                   </span>
                 </button>
 
@@ -305,36 +329,30 @@ export function VerseActionSheet({
                   type="button"
                   data-action="words"
                   onClick={openWords}
-                  className="flex flex-col items-center gap-1.5 rounded-2xl border border-gold-400/35 bg-parchment-50 px-2 py-3 text-center transition hover:border-gold-500 hover:bg-cream"
+                  className="flex min-w-0 flex-col items-center gap-1.5 rounded-2xl border border-gold-400/35 bg-parchment-50 px-1 py-2.5 text-center transition hover:border-gold-500 hover:bg-cream"
                 >
                   <span
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-emerald-soft text-emerald-deep"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-emerald-soft text-emerald-deep sm:h-9 sm:w-9"
                     aria-hidden="true"
                   >
                     <BookOpen className="h-4 w-4" />
                   </span>
-                  <span className="text-xs font-extrabold text-ink-950">Kelime Sözlüğü</span>
-                  <span className="text-[0.58rem] font-semibold leading-3 text-ink-500">
-                    Okunuş, kök ve anlam
-                  </span>
+                  <span className="text-[0.68rem] font-extrabold text-ink-950">Sözlük</span>
                 </button>
 
                 <button
                   type="button"
                   data-action="tafsir"
                   onClick={openTafsir}
-                  className="flex flex-col items-center gap-1.5 rounded-2xl border border-gold-400/35 bg-parchment-50 px-2 py-3 text-center transition hover:border-gold-500 hover:bg-cream"
+                  className="flex min-w-0 flex-col items-center gap-1.5 rounded-2xl border border-gold-400/35 bg-parchment-50 px-1 py-2.5 text-center transition hover:border-gold-500 hover:bg-cream"
                 >
                   <span
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-emerald-soft text-emerald-deep"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-emerald-soft text-emerald-deep sm:h-9 sm:w-9"
                     aria-hidden="true"
                   >
                     <ScrollText className="h-4 w-4" />
                   </span>
-                  <span className="text-xs font-extrabold text-ink-950">Tefsir</span>
-                  <span className="text-[0.58rem] font-semibold leading-3 text-ink-500">
-                    Türkçe Muhtasar Tefsir
-                  </span>
+                  <span className="text-[0.68rem] font-extrabold text-ink-950">Tefsir</span>
                 </button>
               </div>
 
