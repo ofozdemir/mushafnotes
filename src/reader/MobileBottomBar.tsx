@@ -19,6 +19,8 @@ interface MobileBottomBarProps {
   pageCount: number
   audioPlaying: boolean
   audioLoading: boolean
+  audioCurrentTime: number
+  audioDuration: number
   onToggleCatalog: () => void
   onToggleView: () => void
   onTogglePlay: () => void
@@ -34,6 +36,8 @@ export function MobileBottomBar({
   pageCount,
   audioPlaying,
   audioLoading,
+  audioCurrentTime,
+  audioDuration,
   onToggleCatalog,
   onToggleView,
   onTogglePlay,
@@ -42,6 +46,11 @@ export function MobileBottomBar({
 }: MobileBottomBarProps) {
   const pageControlsEnabled = mode === 'mushaf'
   const playLabel = audioLoading ? 'Yükleniyor' : audioPlaying ? 'Duraklat' : 'Oynat'
+  const progress =
+    audioDuration > 0 ? Math.min(1, Math.max(0, audioCurrentTime / audioDuration)) : 0
+  const ringRadius = 21
+  const ringCircumference = 2 * Math.PI * ringRadius
+  const ringOffset = ringCircumference * (1 - progress)
   const itemClass =
     'mobile-bar-item flex h-full min-w-0 flex-col items-center justify-center gap-0.5 text-[0.58rem] font-bold transition disabled:opacity-35'
 
@@ -80,21 +89,52 @@ export function MobileBottomBar({
           <span className="mobile-bar-label">Sonraki</span>
         </button>
 
-        <button
-          type="button"
-          onClick={onTogglePlay}
-          aria-label={playLabel}
-          title={playLabel}
-          className="mx-auto inline-flex h-10 w-10 items-center justify-center rounded-full bg-emerald-deep text-cream shadow-md transition active:scale-95"
-        >
-          {audioLoading ? (
-            <LoaderCircle className="h-4.5 w-4.5 animate-spin" aria-hidden="true" />
-          ) : audioPlaying ? (
-            <Pause className="h-4.5 w-4.5" aria-hidden="true" />
-          ) : (
-            <Play className="h-4.5 w-4.5 translate-x-0.5" aria-hidden="true" />
+        <span className="mobile-play-control relative mx-auto inline-flex h-12 w-12 items-center justify-center">
+          {audioPlaying && (
+            <svg
+              className="pointer-events-none absolute inset-0 h-12 w-12 -rotate-90"
+              viewBox="0 0 48 48"
+              aria-hidden="true"
+            >
+              <circle
+                cx="24"
+                cy="24"
+                r={ringRadius}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                className="text-gold-400/35"
+              />
+              <circle
+                cx="24"
+                cy="24"
+                r={ringRadius}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeDasharray={ringCircumference}
+                strokeDashoffset={ringOffset}
+                className="text-emerald-mid transition-[stroke-dashoffset] duration-200 ease-linear"
+              />
+            </svg>
           )}
-        </button>
+          <button
+            type="button"
+            onClick={onTogglePlay}
+            aria-label={playLabel}
+            title={playLabel}
+            className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-emerald-deep text-cream shadow-md transition active:scale-95"
+          >
+            {audioLoading ? (
+              <LoaderCircle className="h-4.5 w-4.5 animate-spin" aria-hidden="true" />
+            ) : audioPlaying ? (
+              <Pause className="h-4.5 w-4.5" aria-hidden="true" />
+            ) : (
+              <Play className="h-4.5 w-4.5 translate-x-0.5" aria-hidden="true" />
+            )}
+          </button>
+        </span>
 
         <button
           type="button"

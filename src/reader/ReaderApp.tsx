@@ -136,6 +136,10 @@ export function ReaderApp() {
     onNotice: showToast,
   })
   const resetAudio = audio.reset
+  const stopAudio = useCallback(() => {
+    resetAudio()
+    setAudioOpen(false)
+  }, [resetAudio])
   const followVerseKey = audio.isPlaying && settings.followEnabled ? audio.currentVerseKey : undefined
 
   // Meta verisini yükle.
@@ -291,7 +295,7 @@ export function ReaderApp() {
     (page: number) => {
       userNavigatedRef.current = true
       progressDirtyRef.current = true
-      resetAudio()
+      stopAudio()
       setCurrentPage(clampPage(page))
       setCurrentVerseKey(undefined)
       setMushafTarget(null)
@@ -299,7 +303,7 @@ export function ReaderApp() {
       setActionVerse(null)
       setMobileCatalogOpen(false)
     },
-    [resetAudio],
+    [stopAudio],
   )
 
   useEffect(() => {
@@ -413,7 +417,7 @@ export function ReaderApp() {
     (surah: number, verse?: string, page?: number) => {
       userNavigatedRef.current = true
       progressDirtyRef.current = true
-      resetAudio()
+      stopAudio()
       setCurrentSurah(surah)
       setCurrentVerseKey(verse)
       if (page) setCurrentPage(page)
@@ -421,7 +425,7 @@ export function ReaderApp() {
       setActionVerse(null)
       setMobileCatalogOpen(false)
     },
-    [resetAudio],
+    [stopAudio],
   )
 
   const handleOpenBookmark = useCallback(
@@ -456,7 +460,7 @@ export function ReaderApp() {
       if (nextMode === mode) return
       userNavigatedRef.current = true
       progressDirtyRef.current = true
-      resetAudio()
+      stopAudio()
       if (nextMode === 'scroll' && meta) {
         const surah = currentSurah ?? surahAtPage(meta, currentPage)?.number ?? 1
         setCurrentSurah(surah)
@@ -467,7 +471,7 @@ export function ReaderApp() {
       updateSettings({ readingMode: nextMode })
       window.scrollTo({ top: 0, behavior: 'auto' })
     },
-    [mode, meta, currentPage, currentSurah, updateSettings, resetAudio],
+    [mode, meta, currentPage, currentSurah, updateSettings, stopAudio],
   )
 
   const handleSelectSurah = useCallback(
@@ -839,7 +843,7 @@ export function ReaderApp() {
       />
 
       {audioOpen && !isDesktop && (
-        <AudioPanel variant="floating" {...audioPanelProps} />
+        <AudioPanel variant="floating" {...audioPanelProps} onClose={stopAudio} />
       )}
 
       {cloudOpen && (
@@ -899,7 +903,13 @@ export function ReaderApp() {
           </div>
         )}
 
-        <main className="flex min-h-[calc(100dvh-var(--reader-header-h))] min-w-0 flex-1 flex-col pb-[calc(var(--mobile-bar-h)+0.5rem)] lg:pb-0">
+        <main
+          className={`flex min-h-[calc(100dvh-var(--reader-header-h))] min-w-0 flex-1 flex-col lg:pb-0 ${
+            !isDesktop && audioOpen
+              ? 'pb-[calc(var(--mobile-bar-h)+env(safe-area-inset-bottom)+4.5rem)]'
+              : 'pb-[calc(var(--mobile-bar-h)+0.5rem)]'
+          }`}
+        >
           <div
             className={`${
               !isDesktop && mobileView === 'notebook' ? 'hidden' : 'flex'
@@ -1010,6 +1020,8 @@ export function ReaderApp() {
         pageCount={meta.pageCount}
         audioPlaying={audio.isPlaying}
         audioLoading={audio.isLoading}
+        audioCurrentTime={audio.currentTime}
+        audioDuration={audio.duration}
         onToggleCatalog={handleToggleCatalog}
         onToggleView={() => setMobileView((view) => (view === 'reader' ? 'notebook' : 'reader'))}
         onTogglePlay={handleBottomTogglePlay}

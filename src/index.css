@@ -910,6 +910,20 @@ html[data-theme='dark'] .surah-banner-ornament {
   width: 1.75rem;
 }
 
+.reader-shell.is-landscape-compact .mobile-play-control {
+  height: 1.75rem;
+  width: 1.75rem;
+}
+
+.reader-shell.is-landscape-compact .mobile-play-control svg {
+  display: none;
+}
+
+.reader-shell.is-landscape-compact .mobile-play-control > button {
+  height: 1.75rem;
+  width: 1.75rem;
+}
+
 .reader-shell.is-landscape-compact .mushaf-lines-grid {
   height: auto;
 }
