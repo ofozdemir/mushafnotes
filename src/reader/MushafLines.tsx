@@ -1,4 +1,4 @@
-import { Fragment, useLayoutEffect, useRef } from 'react'
+import { Fragment, useLayoutEffect, useRef, type CSSProperties } from 'react'
 import { basmalaLine } from '../lib/arabic'
 import type { MushafToken, QuranMeta, QuranPageData, SurahMeta } from '../lib/quran'
 import { useVerseTap } from '../lib/useVerseTap'
@@ -135,6 +135,7 @@ export function MushafLines({
 }: MushafLinesProps) {
   const lines = page.l ?? []
   const special = page.p === 1 || page.p === 2
+  const rowCount = special ? 8 : 15
   const gridRef = useRef<HTMLDivElement>(null)
   const surahMap = new Map(meta.surahs.map((surah) => [surah.number, surah]))
 
@@ -244,9 +245,10 @@ export function MushafLines({
     <div
       ref={gridRef}
       className={`mushaf-lines-grid relative grid w-full ${special ? 'is-special' : ''}`}
+      style={{ '--mushaf-row-count': rowCount } as CSSProperties}
       dir="rtl"
     >
-      {Array.from({ length: 15 }, (_, lineIndex) => {
+      {Array.from({ length: rowCount }, (_, lineIndex) => {
         if (coveredLines.has(lineIndex)) return null
         const banner = bannerAt.get(lineIndex)
         if (banner) {
