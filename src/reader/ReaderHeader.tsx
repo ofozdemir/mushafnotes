@@ -7,6 +7,9 @@ import {
   Volume2,
 } from 'lucide-react'
 import type { ReadingMode } from '../hooks/useReaderSettings'
+import type { QuranMeta } from '../lib/quran'
+import { HeaderQuickJump } from './HeaderQuickJump'
+import { PageJumpBadge } from './PageJumpBadge'
 
 interface ReaderHeaderProps {
   mode: ReadingMode
@@ -17,10 +20,16 @@ interface ReaderHeaderProps {
   cloudSignedIn: boolean
   title: string
   subtitle: string
+  meta: QuranMeta
+  currentSurah?: number
+  page: number
+  pageCount: number
   onModeChange: (mode: ReadingMode) => void
   onToggleCatalog: () => void
   onToggleAudio: () => void
   onToggleSettings: () => void
+  onJumpToPage: (page: number) => void
+  onGoToVerse: (surah: number, ayah: number) => void
 }
 
 export function ReaderHeader({
@@ -32,15 +41,21 @@ export function ReaderHeader({
   cloudSignedIn,
   title,
   subtitle,
+  meta,
+  currentSurah,
+  page,
+  pageCount,
   onModeChange,
   onToggleCatalog,
   onToggleAudio,
   onToggleSettings,
+  onJumpToPage,
+  onGoToVerse,
 }: ReaderHeaderProps) {
   return (
     <header className="reader-header sticky top-0 z-[60] border-b border-gold-400/25 bg-parchment-50/90 backdrop-blur-xl">
-      <div className="reader-header-inner flex h-[var(--reader-header-h)] items-center justify-between gap-2 px-2.5 sm:px-4">
-        <div className="flex min-w-0 flex-1 items-center gap-2">
+      <div className="reader-header-inner flex h-[var(--reader-header-h)] items-center justify-between gap-1.5 px-2 sm:gap-2 sm:px-4 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={onToggleCatalog}
@@ -65,16 +80,23 @@ export function ReaderHeader({
           />
 
           <div className="min-w-0 flex-1 leading-tight">
-            <h1 className="font-display text-[0.84rem] font-bold leading-tight tracking-tight text-ink-950 sm:text-[1.02rem]">
+            <h1
+              title={title}
+              className="truncate font-display text-[0.84rem] font-bold leading-tight tracking-tight text-ink-950 sm:text-[1.02rem]"
+            >
               {title}
             </h1>
-            <p className="reader-header-subtitle mt-0.5 text-[0.58rem] font-extrabold uppercase tracking-[0.12em] text-ink-500 sm:text-[0.6rem]">
+            <p className="reader-header-subtitle mt-0.5 truncate text-[0.58rem] font-extrabold uppercase tracking-[0.12em] text-ink-500 sm:text-[0.6rem]">
               {subtitle}
             </p>
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+        <div className="quick-jump-wrap hidden justify-center lg:flex">
+          <HeaderQuickJump meta={meta} currentSurah={currentSurah} onGoToVerse={onGoToVerse} />
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5 lg:justify-self-end">
           <div
             className="flex shrink-0 rounded-full border border-gold-400/35 bg-cream/80 p-0.5 sm:p-1"
             role="group"
@@ -85,7 +107,7 @@ export function ReaderHeader({
               onClick={() => onModeChange('mushaf')}
               aria-pressed={mode === 'mushaf'}
               aria-label="Mushaf modu"
-              className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[0.7rem] font-bold transition sm:px-3 sm:py-1.5 ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-1.5 py-1 text-[0.7rem] font-bold transition sm:px-3 sm:py-1.5 ${
                 mode === 'mushaf'
                   ? 'bg-emerald-deep text-cream shadow-sm'
                   : 'text-ink-700 hover:text-emerald-deep'
@@ -100,7 +122,7 @@ export function ReaderHeader({
               onClick={() => onModeChange('scroll')}
               aria-pressed={mode === 'scroll'}
               aria-label="Kesintisiz akış modu"
-              className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[0.7rem] font-bold transition sm:px-3 sm:py-1.5 ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-1.5 py-1 text-[0.7rem] font-bold transition sm:px-3 sm:py-1.5 ${
                 mode === 'scroll'
                   ? 'bg-emerald-deep text-cream shadow-sm'
                   : 'text-ink-700 hover:text-emerald-deep'
@@ -117,7 +139,7 @@ export function ReaderHeader({
             onClick={onToggleAudio}
             aria-expanded={audioOpen}
             aria-label={audioOpen ? 'Seslendirme oynatıcısını kapat' : 'Seslendirme oynatıcısını aç'}
-            className={`reader-icon-btn inline-flex h-9 items-center gap-1.5 rounded-full border px-2.5 text-[0.7rem] font-bold transition ${
+            className={`reader-icon-btn inline-flex h-9 items-center gap-1.5 rounded-full border px-2 text-[0.7rem] font-bold transition sm:px-2.5 ${
               audioOpen || audioPlaying
                 ? 'border-emerald-deep/25 bg-emerald-soft/80 text-emerald-deep'
                 : 'border-emerald-deep/12 bg-cream/80 text-ink-500 hover:text-emerald-deep'
@@ -156,6 +178,10 @@ export function ReaderHeader({
               />
             )}
           </button>
+
+          {mode === 'mushaf' && (
+            <PageJumpBadge page={page} pageCount={pageCount} onJump={onJumpToPage} />
+          )}
         </div>
       </div>
     </header>

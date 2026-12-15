@@ -70,14 +70,14 @@ export function MobileBottomBar({
 
         <button
           type="button"
-          onClick={onPreviousPage}
-          disabled={!pageControlsEnabled || page <= 1}
-          aria-label="Önceki sayfa"
-          title="Önceki sayfa"
+          onClick={onNextPage}
+          disabled={!pageControlsEnabled || page >= pageCount}
+          aria-label="Sonraki sayfa"
+          title="Sonraki sayfa"
           className={`${itemClass} text-emerald-deep`}
         >
-          <ChevronRight className="h-4.5 w-4.5" aria-hidden="true" />
-          <span className="mobile-bar-label">Önceki</span>
+          <ChevronLeft className="h-4.5 w-4.5" aria-hidden="true" />
+          <span className="mobile-bar-label">Sonraki</span>
         </button>
 
         <button
@@ -98,14 +98,14 @@ export function MobileBottomBar({
 
         <button
           type="button"
-          onClick={onNextPage}
-          disabled={!pageControlsEnabled || page >= pageCount}
-          aria-label="Sonraki sayfa"
-          title="Sonraki sayfa"
+          onClick={onPreviousPage}
+          disabled={!pageControlsEnabled || page <= 1}
+          aria-label="Önceki sayfa"
+          title="Önceki sayfa"
           className={`${itemClass} text-emerald-deep`}
         >
-          <ChevronLeft className="h-4.5 w-4.5" aria-hidden="true" />
-          <span className="mobile-bar-label">Sonraki</span>
+          <ChevronRight className="h-4.5 w-4.5" aria-hidden="true" />
+          <span className="mobile-bar-label">Önceki</span>
         </button>
 
         <button

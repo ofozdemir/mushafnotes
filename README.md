@@ -2,7 +2,7 @@
 
 Mushaf & Çalışma Defteri PWA — Kur'an-ı Kerim'i 604 sayfalık Mushaf düzeninde veya kesintisiz akışta okumak, Türkçe satır arası meali takip etmek ve ayet satırlarıyla hizalı çizgili deftere not almak için geliştirilen ücretsiz web uygulaması.
 
-> Durum: **Faz 8 tamamlandı** (Dexie şeması, Kur'an veri katmanı, 15 satırlık Mushaf ve kesintisiz okuma modları, katalog, çizgili çalışma defteri, satır içi biçimlendirme, isimlendirilebilir yer imleri, çevrimiçi tilavet takibi ve çevrimdışı ses önbelleği, isteğe bağlı Google Drive yedeği, ayet etkileşim paneli, kelime sözlüğü, Türkçe tefsir ve güçlendirilmiş PWA önbelleği). Uygulama kabuğu Vite + React + TypeScript + Tailwind CSS v4 üzerinde çalışır.
+> Durum: **Faz 10 tamamlandı** (Dexie şeması, Kur'an veri katmanı, 15 satırlık Mushaf ve kesintisiz okuma modları, katalog, çizgili çalışma defteri, satır içi biçimlendirme, isimlendirilebilir yer imleri, çevrimiçi tilavet takibi ve çevrimdışı ses önbelleği, isteğe bağlı Google Drive yedeği, ayet etkileşim paneli, kelime sözlüğü, Türkçe tefsir, güçlendirilmiş PWA önbelleği, sadeleşmiş gezinme ve hızlı sayfa/ayet atlama). Uygulama kabuğu Vite + React + TypeScript + Tailwind CSS v4 üzerinde çalışır.
 
 ## Teknoloji
 
@@ -21,7 +21,7 @@ Mushaf & Çalışma Defteri PWA — Kur'an-ı Kerim'i 604 sayfalık Mushaf düze
 - Caveat ve Architects Daughter el yazısı fontları arasında geçiş; tercih IndexedDB'de saklanır
 - Satır içi biçimlendirme: `*kalın*`, `_italik_`, `~üstü çizili~`, `` `vurgu` ``, `==fosforlu==`; aktif satırda Ctrl/Cmd+B ve Ctrl/Cmd+I kısayolları, satırdan çıkınca biçimlenmiş görünüm
 - Yazımlar debounce ile IndexedDB'ye ham metin olarak kaydedilir
-- Ayetlere ve defter satırlarına özel ad verilerek eklenen yer imleri; katalogdaki "Yer İmi" sekmesinden tıklayınca ilgili sayfa/ayet/satır kaydırılıp vurgulanır
+- Ayetlere ve defter satırlarına özel ad verilerek eklenen yer imleri; katalogdaki "Yer İmi" sekmesinden tıklayınca ilgili sayfa/ayet/satır kaydırılıp vurgulanır; silme öncesinde satır içi `Vazgeç / Sil` onayı istenir
 
 ## Ayet Etkileşimi, Kelime Sözlüğü ve Tefsir
 
@@ -48,6 +48,13 @@ Mushaf & Çalışma Defteri PWA — Kur'an-ı Kerim'i 604 sayfalık Mushaf düze
 - Başka bir cihazda veya yeniden girişte Drive'daki yedek indirilip yerel verilerle birleştirilir; açık bir sayfa/sure rotası yoksa uygulama doğrudan son kalınan sayfayı açar.
 - Google istemci kimliği `VITE_GOOGLE_CLIENT_ID` ortam değişkeni ile verilir (bkz. `.env.example`). Google Cloud Console'da OAuth 2.0 Web uygulaması oluşturup `https://defter.farukozdemir.com` ve yerel geliştirme adresini yetkili JavaScript kaynağı olarak ekleyin; yetkili yönlendirme adresi gerekmez. Değişken boşsa uygulama çalışmaya devam eder, panel yapılandırılmamış bilgisini gösterir.
 - Erişim belirteci yalnızca sekme oturumu boyunca `sessionStorage` içinde tutulur; çıkışta Google jetonu iptal edilir ve yerel veriler silinmez. Ayrıntılar için `public/auth.html` sayfasına bakın.
+
+## Okuma ve Gezinme
+
+- Masaüstünde Mushaf sayfasının sağ/sol dış kenarlarında hover’da belirginleşen yarı saydam sayfa okları (RTL: sol ok sonraki, sağ ok önceki) ve klavye ok tuşu desteği
+- Üst barda tıklanabilir `sayfa / 604` rozeti; açılan küçük popover’da sayfa numarası yazılıp `Enter` ile doğrudan o sayfaya atlanır
+- Masaüstü üst barının ortasında kompakt “Hızlı Git” seçicisi (sure + ayet); katalog içindeki eski form kaldırılmıştır
+- Mobil alt barında RTL yönü: solda `< Sonraki`, sağda `Önceki >`
 
 ## Komutlar
 
@@ -97,7 +104,7 @@ src/
   verse/                 Ayet etkileşim paneli (kopyala, kelime sözlüğü, tefsir)
   lib/                   Kur'an veri yükleyici, Arapça yardımcıları, rota ayrıştırıcı, pano/dokunma yardımcıları
   notebook/              Çizgili defter, satır düzenleyici, biçimlendirme ayrıştırıcı, yer imi penceresi
-  reader/                Mushaf sayfası, kesintisiz akış, katalog, süslemeler, sayfa kontrolleri
+  reader/                Mushaf sayfası, kesintisiz akış, katalog, süslemeler, sayfa/ayet gezinme
   data/features.ts
   components/            Splash, QuranBook, Header, Hero, HeroPreview, FeatureGrid, HowItWorks, About, Footer
   index.css              Tailwind teması, Splash, Mushaf ve okuyucu stilleri

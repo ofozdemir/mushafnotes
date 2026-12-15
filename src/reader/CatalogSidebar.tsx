@@ -3,7 +3,6 @@ import { useMemo, useState } from 'react'
 import type { BookmarkRecord } from '../db/database'
 import type { JuzMeta, QuranMeta, SurahMeta } from '../lib/quran'
 import { juzForPage, surahAtPage } from '../lib/quran'
-import { CatalogQuickJump } from './CatalogQuickJump'
 
 type CatalogTab = 'surahs' | 'juzs' | 'pages' | 'bookmarks'
 
@@ -17,7 +16,6 @@ interface CatalogSidebarProps {
   onSelectPage: (page: number) => void
   onOpenBookmark: (bookmark: BookmarkRecord) => void
   onDeleteBookmark: (id: number) => void
-  onGoToVerse: (surah: number, ayah: number) => void
 }
 
 const tabs: Array<{ id: CatalogTab; label: string; icon: typeof BookOpen }> = [
@@ -41,10 +39,10 @@ export function CatalogSidebar({
   onSelectPage,
   onOpenBookmark,
   onDeleteBookmark,
-  onGoToVerse,
 }: CatalogSidebarProps) {
   const [tab, setTab] = useState<CatalogTab>('surahs')
   const [query, setQuery] = useState('')
+  const [confirmingBookmarkId, setConfirmingBookmarkId] = useState<number | null>(null)
   const currentJuz = juzForPage(meta, currentPage).number
 
   const normalizedQuery = normalize(query)
@@ -94,12 +92,7 @@ export function CatalogSidebar({
     <div className="flex h-full min-h-0 flex-col bg-cream/95">
       <div className="border-b border-gold-400/25 px-4 py-3">
         <p className="font-display text-lg font-semibold text-ink-950">Kur'an Kataloğu</p>
-        <p className="text-[0.62rem] font-extrabold uppercase tracking-[0.15em] text-ink-500">
-          114 sure · 30 cüz · 604 sayfa
-        </p>
       </div>
-
-      <CatalogQuickJump meta={meta} currentSurah={currentSurah} onGoToVerse={onGoToVerse} />
 
       <div className="border-b border-gold-400/20 px-4 pb-3 pt-3">
         <div className="flex rounded-full border border-gold-400/30 bg-parchment-50 p-1" role="tablist" aria-label="Katalog bölümleri">
@@ -115,6 +108,7 @@ export function CatalogSidebar({
                 onClick={() => {
                   setTab(item.id)
                   setQuery('')
+                  setConfirmingBookmarkId(null)
                 }}
                 className={`inline-flex flex-1 items-center justify-center gap-1 rounded-full px-1 py-1.5 text-[0.68rem] font-bold transition ${
                   active
@@ -296,43 +290,75 @@ export function CatalogSidebar({
                   return (
                     <li key={bookmark.id}>
                       <div
-                        className={`group flex items-start gap-2 rounded-xl border px-2.5 py-2 transition ${
+                        className={`group rounded-xl border px-2.5 py-2 transition ${
                           currentPage === bookmark.page
                             ? 'border-emerald-deep/25 bg-emerald-soft/60'
                             : 'border-gold-400/20 bg-parchment-50/70 hover:border-gold-400/55 hover:bg-cream'
                         }`}
                       >
-                        <button
-                          type="button"
-                          onClick={() => onOpenBookmark(bookmark)}
-                          className="min-w-0 flex-1 text-left"
-                        >
-                          <span className="flex items-center gap-1.5">
-                            <Bookmark
-                              className="h-3.5 w-3.5 shrink-0 text-gold-500"
-                              aria-hidden="true"
-                            />
-                            <span className="truncate text-sm font-bold text-ink-950">
+                        {bookmark.id !== undefined && confirmingBookmarkId === bookmark.id ? (
+                          <div>
+                            <p className="truncate text-xs font-bold text-ink-950">
                               {bookmark.name}
-                            </span>
-                          </span>
-                          <span className="mt-0.5 block truncate text-[0.66rem] font-medium text-ink-500">
-                            {bookmark.page}. sayfa
-                            {surah ? ` · ${surah.name}` : ''}
-                            {bookmark.verseKey ? ` · Ayet ${bookmark.verseKey}` : ''}
-                            {bookmark.line !== undefined ? ` · Satır ${bookmark.line + 1}` : ''}
-                          </span>
-                        </button>
-                        {bookmark.id !== undefined && (
-                          <button
-                            type="button"
-                            onClick={() => onDeleteBookmark(bookmark.id!)}
-                            className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink-500 opacity-70 transition hover:bg-[#fdf3ef] hover:text-[#b85644] focus-visible:opacity-100"
-                            aria-label={`${bookmark.name} yer imini sil`}
-                            title="Yer imini sil"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          </button>
+                            </p>
+                            <p className="mt-1 text-[0.7rem] font-medium leading-5 text-ink-700">
+                              Bu yer imini silmek istediğinize emin misiniz?
+                            </p>
+                            <div className="mt-2 flex items-center justify-end gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setConfirmingBookmarkId(null)}
+                                className="rounded-lg border border-gold-400/35 bg-parchment-50 px-2.5 py-1 text-[0.68rem] font-bold text-ink-700 transition hover:border-gold-500 hover:text-emerald-deep"
+                              >
+                                Vazgeç
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  onDeleteBookmark(bookmark.id!)
+                                  setConfirmingBookmarkId(null)
+                                }}
+                                className="rounded-lg bg-[#ad4d3d] px-2.5 py-1 text-[0.68rem] font-bold text-cream transition hover:bg-[#933c2f]"
+                              >
+                                Sil
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex items-start gap-2">
+                            <button
+                              type="button"
+                              onClick={() => onOpenBookmark(bookmark)}
+                              className="min-w-0 flex-1 text-left"
+                            >
+                              <span className="flex items-center gap-1.5">
+                                <Bookmark
+                                  className="h-3.5 w-3.5 shrink-0 text-gold-500"
+                                  aria-hidden="true"
+                                />
+                                <span className="truncate text-sm font-bold text-ink-950">
+                                  {bookmark.name}
+                                </span>
+                              </span>
+                              <span className="mt-0.5 block truncate text-[0.66rem] font-medium text-ink-500">
+                                {bookmark.page}. sayfa
+                                {surah ? ` · ${surah.name}` : ''}
+                                {bookmark.verseKey ? ` · Ayet ${bookmark.verseKey}` : ''}
+                                {bookmark.line !== undefined ? ` · Satır ${bookmark.line + 1}` : ''}
+                              </span>
+                            </button>
+                            {bookmark.id !== undefined && (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmingBookmarkId(bookmark.id!)}
+                                className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink-500 opacity-70 transition hover:bg-[#fdf3ef] hover:text-[#b85644] focus-visible:opacity-100"
+                                aria-label={`${bookmark.name} yer imini sil`}
+                                title="Yer imini sil"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              </button>
+                            )}
+                          </div>
                         )}
                       </div>
                     </li>

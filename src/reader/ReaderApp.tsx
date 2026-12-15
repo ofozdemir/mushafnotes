@@ -37,7 +37,7 @@ import { CatalogSidebar } from './CatalogSidebar'
 import { MobileBottomBar } from './MobileBottomBar'
 import { MushafPage } from './MushafPage'
 import { ErrorBlock, LoadingBlock } from './Ornaments'
-import { PageControls } from './PageControls'
+import { MushafEdgeNav } from './MushafEdgeNav'
 import { ReaderHeader } from './ReaderHeader'
 import { ScrollReader } from './ScrollReader'
 import { SettingsPanel } from './SettingsPanel'
@@ -804,7 +804,6 @@ export function ReaderApp() {
     onSelectPage: (page: number) => void handleSelectPage(page),
     onOpenBookmark: handleOpenBookmark,
     onDeleteBookmark: handleDeleteBookmark,
-    onGoToVerse: (surah: number, ayah: number) => void handleGoToVerse(surah, ayah),
   }
 
   const notebookProps = {
@@ -836,10 +835,16 @@ export function ReaderApp() {
         cloudSignedIn={cloud.signedIn}
         title={headerTitle}
         subtitle={headerSubtitle}
+        meta={meta}
+        currentSurah={activeSurahNumber}
+        page={currentPage}
+        pageCount={meta.pageCount}
         onModeChange={handleModeChange}
         onToggleCatalog={handleToggleCatalog}
         onToggleAudio={handleToggleAudio}
         onToggleSettings={handleToggleSettings}
+        onJumpToPage={goToPage}
+        onGoToVerse={(surah: number, ayah: number) => void handleGoToVerse(surah, ayah)}
       />
 
       {audioOpen && (
@@ -935,6 +940,15 @@ export function ReaderApp() {
                 touchStartRef.current = null
               }}
             >
+              {mode === 'mushaf' && !pageError && !pageLoading && pageData && (
+                <MushafEdgeNav
+                  page={currentPage}
+                  pageCount={meta.pageCount}
+                  onNext={() => goToPage(currentPage + 1)}
+                  onPrevious={() => goToPage(currentPage - 1)}
+                />
+              )}
+
               {mode === 'mushaf' ? (
                 <div key={currentPage} className="mushaf-page-enter">
                   {pageError ? (
@@ -977,16 +991,6 @@ export function ReaderApp() {
                 )
               )}
             </div>
-
-            {mode === 'mushaf' && !pageError && !pageLoading && pageData && (
-              <PageControls
-                page={currentPage}
-                pageCount={meta.pageCount}
-                juz={currentJuz.number}
-                onNext={() => goToPage(currentPage + 1)}
-                onPrevious={() => goToPage(currentPage - 1)}
-              />
-            )}
           </div>
 
           {!isDesktop && mobileView === 'notebook' && (

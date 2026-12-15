@@ -860,8 +860,7 @@
   transform: translateY(100%);
 }
 
-.reader-shell.is-landscape-compact.chrome-hidden .audio-strip,
-.reader-shell.is-landscape-compact.chrome-hidden .page-controls {
+.reader-shell.is-landscape-compact.chrome-hidden .audio-strip {
   display: none;
 }
 
