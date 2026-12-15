@@ -65,9 +65,9 @@ export function AudioPanel({
   return (
     <section
       aria-label="Kur’an tilaveti oynatıcısı"
-      className="audio-strip sticky top-[var(--reader-header-h)] z-30 border-b border-gold-400/25 bg-cream/95 backdrop-blur-xl"
+      className="audio-strip fixed bottom-[calc(var(--mobile-bar-h)+env(safe-area-inset-bottom)+0.65rem)] left-2.5 right-2.5 z-[65] rounded-2xl border border-gold-400/35 bg-cream/97 shadow-[0_20px_46px_-22px_rgba(19,32,27,0.55)] backdrop-blur-xl lg:bottom-5 lg:left-auto lg:right-5 lg:w-[29rem]"
     >
-      <div className="mx-auto flex max-w-[82rem] items-center gap-1.5 px-2.5 py-1.5 sm:gap-2.5 sm:px-4">
+      <div className="flex items-center gap-1.5 px-2.5 py-2 sm:gap-2 sm:px-3">
         <span
           className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-deep text-cream sm:inline-flex"
           aria-hidden="true"

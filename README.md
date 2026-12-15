@@ -2,7 +2,7 @@
 
 Mushaf & Çalışma Defteri PWA — Kur'an-ı Kerim'i 604 sayfalık Mushaf düzeninde veya kesintisiz akışta okumak, Türkçe satır arası meali takip etmek ve ayet satırlarıyla hizalı çizgili deftere not almak için geliştirilen ücretsiz web uygulaması.
 
-> Durum: **Faz 10 tamamlandı** (Dexie şeması, Kur'an veri katmanı, 15 satırlık Mushaf ve kesintisiz okuma modları, katalog, çizgili çalışma defteri, satır içi biçimlendirme, isimlendirilebilir yer imleri, çevrimiçi tilavet takibi ve çevrimdışı ses önbelleği, isteğe bağlı Google Drive yedeği, ayet etkileşim paneli, kelime sözlüğü, Türkçe tefsir, güçlendirilmiş PWA önbelleği, sadeleşmiş gezinme ve hızlı sayfa/ayet atlama). Uygulama kabuğu Vite + React + TypeScript + Tailwind CSS v4 üzerinde çalışır.
+> Durum: **Faz 12 tamamlandı** (Dexie şeması, Kur'an veri katmanı, 15 satırlık Mushaf ve kesintisiz okuma modları, katalog, çizgili çalışma defteri, satır içi biçimlendirme, isimlendirilebilir yer imleri, çevrimiçi tilavet takibi ve çevrimdışı ses önbelleği, isteğe bağlı Google Drive yedeği, ayet etkileşim paneli, kelime sözlüğü, Türkçe tefsir, güçlendirilmiş PWA önbelleği, sadeleşmiş gezinme ve hızlı sayfa/ayet atlama). Uygulama kabuğu Vite + React + TypeScript + Tailwind CSS v4 üzerinde çalışır.
 
 ## Teknoloji
 
@@ -33,7 +33,7 @@ Mushaf & Çalışma Defteri PWA — Kur'an-ı Kerim'i 604 sayfalık Mushaf düze
 
 ## Tilavet ve Takip
 
-- Üst bardaki "Dinle" düğmesiyle açılan oynatıcıda 6 hafız arasından seçim (`settings.reciterId` olarak saklanır)
+- Masaüstünde sağ alt köşede yüzen kapatılabilir mini oynatıcı (sayfa içeriğini itmez), mobilde alt bardaki Play/Pause ve ince mini-bar üzerinden yönetim; 6 hafız arasından seçim (`settings.reciterId` olarak saklanır)
 - Ayet bazlı EveryAyah MP3 kaynağı; oynat/duraklat, önceki/sonraki ayet, ilerleme çubuğu, oynatma hızı ve otomatik sonraki ayete geçiş
 - Çalan ayet Mushaf sayfasında ve kesintisiz akışta vurgulanır; "Takip" açıkken Mushaf sayfası ve akış konumu okunan ayete göre otomatik kayar
 - Ayet surah sonuna gelince bir sonraki sureye geçer; çevrimdışıyken oynatılamayan ses için panelde ve bildirimde internet gerektiği nazikçe bildirilir
@@ -54,7 +54,8 @@ Mushaf & Çalışma Defteri PWA — Kur'an-ı Kerim'i 604 sayfalık Mushaf düze
 - Masaüstünde Mushaf sayfasının sağ/sol dış kenarlarında hover’da belirginleşen yarı saydam sayfa okları (RTL: sol ok sonraki, sağ ok önceki) ve klavye ok tuşu desteği
 - Üst barda tıklanabilir `sayfa / 604` rozeti; açılan küçük popover’da sayfa numarası yazılıp `Enter` ile doğrudan o sayfaya atlanır
 - Masaüstü üst barının ortasında kompakt “Hızlı Git” seçicisi (sure + ayet); katalog içindeki eski form kaldırılmıştır
-- Mobil alt barında RTL yönü: solda `< Sonraki`, sağda `Önceki >`
+- Mobil alt barında RTL yönü: solda `< Sonraki`, sağda `Önceki >`; üst barlarda mobilde katalog ve ek ses ikonu bulunmaz
+- Mobil katalog çekmecesi alt navigasyon barının üzerinde konumlanır; alt bardaki Katalog düğmesiyle veya karartılmış alana dokunarak kapatılabilir
 
 ## Komutlar
 

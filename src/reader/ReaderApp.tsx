@@ -733,6 +733,10 @@ export function ReaderApp() {
 
   const handleToggleAudio = useCallback(() => setAudioOpen((open) => !open), [])
   const handleCloseAudio = useCallback(() => setAudioOpen(false), [])
+  const handleBottomTogglePlay = useCallback(() => {
+    if (!isDesktop) setAudioOpen(true)
+    audio.togglePlay()
+  }, [audio, isDesktop])
   const handleCloseCloud = useCallback(() => setCloudOpen(false), [])
   const handleToggleSettings = useCallback(() => {
     setSettingsOpen((open) => {
@@ -913,7 +917,7 @@ export function ReaderApp() {
         </aside>
 
         {mobileCatalogOpen && (
-          <div className="fixed inset-x-0 bottom-0 top-[var(--reader-header-h)] z-50 lg:hidden">
+          <div className="fixed inset-x-0 bottom-[calc(var(--mobile-bar-h)+env(safe-area-inset-bottom)+1px)] top-[var(--reader-header-h)] z-50 lg:hidden">
             <button
               type="button"
               className="absolute inset-0 h-full w-full cursor-default bg-ink-950/45 backdrop-blur-sm"
@@ -1038,7 +1042,7 @@ export function ReaderApp() {
         audioLoading={audio.isLoading}
         onToggleCatalog={handleToggleCatalog}
         onToggleView={() => setMobileView((view) => (view === 'reader' ? 'notebook' : 'reader'))}
-        onTogglePlay={audio.togglePlay}
+        onTogglePlay={handleBottomTogglePlay}
         onPreviousPage={() => goToPage(currentPage - 1)}
         onNextPage={() => goToPage(currentPage + 1)}
       />

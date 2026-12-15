@@ -59,7 +59,7 @@ export function ReaderHeader({
           <button
             type="button"
             onClick={onToggleCatalog}
-            className="reader-icon-btn inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-emerald-deep/12 bg-cream/80 text-ink-700 transition hover:border-gold-400 hover:text-emerald-deep"
+            className="reader-icon-btn hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-emerald-deep/12 bg-cream/80 text-ink-700 transition hover:border-gold-400 hover:text-emerald-deep md:inline-flex"
             aria-label={catalogOpen ? 'Kataloğu kapat' : 'Kataloğu aç'}
             aria-expanded={catalogOpen}
             title={catalogOpen ? 'Kataloğu kapat' : 'Kataloğu aç'}
@@ -139,7 +139,7 @@ export function ReaderHeader({
             onClick={onToggleAudio}
             aria-expanded={audioOpen}
             aria-label={audioOpen ? 'Seslendirme oynatıcısını kapat' : 'Seslendirme oynatıcısını aç'}
-            className={`reader-icon-btn inline-flex h-9 items-center gap-1.5 rounded-full border px-2 text-[0.7rem] font-bold transition sm:px-2.5 ${
+            className={`reader-icon-btn hidden h-9 items-center gap-1.5 rounded-full border px-2 text-[0.7rem] font-bold transition sm:px-2.5 md:inline-flex ${
               audioOpen || audioPlaying
                 ? 'border-emerald-deep/25 bg-emerald-soft/80 text-emerald-deep'
                 : 'border-emerald-deep/12 bg-cream/80 text-ink-500 hover:text-emerald-deep'
