@@ -52,7 +52,7 @@ export function PageJumpBadge({ page, pageCount, onJump }: PageJumpBadgeProps) {
         aria-expanded={open}
         aria-label={`Sayfa ${page} / ${pageCount}. Sayfaya atlamak için tıklayın`}
         title="Sayfa numarasına git"
-        className={`reader-icon-btn inline-flex h-9 shrink-0 items-center justify-center rounded-full border px-2 text-[0.62rem] font-extrabold tabular-nums transition sm:px-2.5 sm:text-[0.68rem] ${
+        className={`reader-icon-btn reader-page-badge inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-2 text-[0.62rem] font-extrabold tabular-nums transition sm:px-2.5 sm:text-[0.68rem] ${
           open
             ? 'border-emerald-deep/25 bg-emerald-soft/80 text-emerald-deep'
             : 'border-emerald-deep/12 bg-cream/80 text-ink-700 hover:border-gold-400 hover:text-emerald-deep'

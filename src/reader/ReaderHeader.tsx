@@ -46,7 +46,7 @@ export function ReaderHeader({
           <button
             type="button"
             onClick={onToggleCatalog}
-            className="reader-icon-btn hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-emerald-deep/12 bg-cream/80 text-ink-700 transition hover:border-gold-400 hover:text-emerald-deep md:inline-flex"
+            className="reader-header-catalog reader-icon-btn hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-emerald-deep/12 bg-cream/80 text-ink-700 transition hover:border-gold-400 hover:text-emerald-deep md:inline-flex"
             aria-label={catalogOpen ? 'Kataloğu kapat' : 'Kataloğu aç'}
             aria-expanded={catalogOpen}
             title={catalogOpen ? 'Kataloğu kapat' : 'Kataloğu aç'}
@@ -102,7 +102,7 @@ export function ReaderHeader({
               title="Mushaf (sayfa sayfa) modu"
             >
               <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden md:inline">Mushaf</span>
+              <span className="reader-mode-label hidden md:inline">Mushaf</span>
             </button>
             <button
               type="button"
@@ -117,7 +117,7 @@ export function ReaderHeader({
               title="Kesintisiz akış modu"
             >
               <ScrollText className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden md:inline">Akış</span>
+              <span className="reader-mode-label hidden md:inline">Akış</span>
             </button>
           </div>
 

@@ -859,6 +859,37 @@ html[data-theme='dark'] .surah-banner-ornament {
   }
 }
 
+/* ---------- Mobile device chrome (touch / short viewport) ---------- */
+.reader-shell.is-mobile-controls .reader-header-catalog,
+.reader-shell.is-mobile-controls .reader-mode-label,
+.reader-shell.is-mobile-controls .quick-jump-wrap,
+.reader-shell.is-mobile-controls .mushaf-edge-nav {
+  display: none;
+}
+
+.reader-shell.is-mobile-controls .reader-header-inner {
+  display: flex;
+}
+
+.reader-shell.is-mobile-controls .mobile-bottom-bar,
+.reader-shell.is-mobile-controls .mobile-catalog-overlay,
+.reader-shell.is-mobile-controls .audio-strip {
+  display: block;
+}
+
+.reader-shell.is-landscape-player:not(.is-landscape-compact) {
+  --mobile-bar-h: 2.75rem;
+}
+
+.mobile-play-control .mobile-play-icon {
+  display: block;
+  flex-shrink: 0;
+}
+
+.mobile-play-control .mobile-play-ring {
+  overflow: visible;
+}
+
 /* ---------- Compact landscape chrome (static) ---------- */
 .reader-shell.is-landscape-compact {
   --reader-header-h: 2.5rem;
@@ -887,41 +918,38 @@ html[data-theme='dark'] .surah-banner-ornament {
   padding-bottom: 0;
 }
 
-.reader-shell.is-landscape-compact .reader-icon-btn {
+.reader-shell.is-landscape-compact .reader-icon-btn:not(.reader-page-badge) {
   width: 1.75rem;
   padding-left: 0;
   padding-right: 0;
 }
 
+.reader-shell.is-landscape-compact .reader-page-badge {
+  width: auto;
+  flex-shrink: 0;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+  white-space: nowrap;
+}
+
 .reader-shell.is-landscape-compact .mobile-bottom-bar-inner {
   max-width: none;
-  padding-left: 0.75rem;
-  padding-right: 0.75rem;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
 }
 
-.reader-shell.is-landscape-compact .mobile-bottom-bar-inner > button {
-  flex-direction: row;
+.reader-shell.is-landscape-compact .mobile-bottom-bar-integrated {
+  gap: 0.35rem;
+}
+
+.reader-shell.is-landscape-compact .mobile-integrated-middle {
   gap: 0.25rem;
-  font-size: 0;
 }
 
-.reader-shell.is-landscape-compact .mobile-bottom-bar-inner > button.h-10 {
-  height: 1.75rem;
-  width: 1.75rem;
-}
-
-.reader-shell.is-landscape-compact .mobile-play-control {
-  height: 1.75rem;
-  width: 1.75rem;
-}
-
-.reader-shell.is-landscape-compact .mobile-play-control svg {
-  display: none;
-}
-
-.reader-shell.is-landscape-compact .mobile-play-control > button {
-  height: 1.75rem;
-  width: 1.75rem;
+.reader-shell.is-landscape-compact .mobile-integrated-nav,
+.reader-shell.is-landscape-compact .mobile-integrated-side {
+  padding-left: 0.4rem;
+  padding-right: 0.4rem;
 }
 
 .reader-shell.is-landscape-compact .mushaf-lines-grid {

@@ -73,12 +73,21 @@ export function ReaderApp() {
   const [pageError, setPageError] = useState<string | null>(null)
   const [pageReload, setPageReload] = useState(0)
 
-  const [isDesktop, setIsDesktop] = useState(() => window.matchMedia('(min-width: 1024px)').matches)
+  const [isWide, setIsWide] = useState(() => window.matchMedia('(min-width: 1024px)').matches)
+  const [isMobileControls, setIsMobileControls] = useState(() =>
+    window.matchMedia('(max-width: 767px), (max-height: 540px), (pointer: coarse)').matches,
+  )
+  const isDesktop = isWide && !isMobileControls
   const [desktopCatalogOpen, setDesktopCatalogOpen] = useState(true)
   const [mobileCatalogOpen, setMobileCatalogOpen] = useState(false)
   const [mobileView, setMobileView] = useState<'reader' | 'notebook'>('reader')
   const [compactLandscape, setCompactLandscape] = useState(() =>
     window.matchMedia('(orientation: landscape) and (max-height: 540px)').matches,
+  )
+  const [mobileLandscape, setMobileLandscape] = useState(() =>
+    window.matchMedia(
+      '(orientation: landscape) and (max-height: 540px), (orientation: landscape) and (pointer: coarse) and (max-width: 1024px)',
+    ).matches,
   )
   const [notebookWidth, setNotebookWidth] = useState(() => {
     try {
@@ -630,15 +639,26 @@ export function ReaderApp() {
     }
   }, [mobileCatalogOpen])
 
-  // Masaüstü/mobil kırılımını izle.
+  // Masaüstü/mobil kırılımını izle: genişlik yetse bile dokunmatik veya kısa ekran mobil sayılır.
   useEffect(() => {
-    const query = window.matchMedia('(min-width: 1024px)')
-    const onChange = (event: MediaQueryListEvent) => {
-      setIsDesktop(event.matches)
+    const widthQuery = window.matchMedia('(min-width: 1024px)')
+    const mobileQuery = window.matchMedia(
+      '(max-width: 767px), (max-height: 540px), (pointer: coarse)',
+    )
+    const onWidthChange = (event: MediaQueryListEvent) => {
+      setIsWide(event.matches)
       if (event.matches) setMobileCatalogOpen(false)
     }
-    query.addEventListener('change', onChange)
-    return () => query.removeEventListener('change', onChange)
+    const onMobileChange = (event: MediaQueryListEvent) => {
+      setIsMobileControls(event.matches)
+      if (event.matches) setMobileCatalogOpen(false)
+    }
+    widthQuery.addEventListener('change', onWidthChange)
+    mobileQuery.addEventListener('change', onMobileChange)
+    return () => {
+      widthQuery.removeEventListener('change', onWidthChange)
+      mobileQuery.removeEventListener('change', onMobileChange)
+    }
   }, [])
 
   // Yatay kısa ekran (telefon landscape) algısı.
@@ -646,6 +666,18 @@ export function ReaderApp() {
     const query = window.matchMedia('(orientation: landscape) and (max-height: 540px)')
     const onChange = (event: MediaQueryListEvent) => {
       setCompactLandscape(event.matches)
+    }
+    query.addEventListener('change', onChange)
+    return () => query.removeEventListener('change', onChange)
+  }, [])
+
+  // Mobil/tablet yatay modda entegre alt bar oynatıcısını etkinleştir.
+  useEffect(() => {
+    const query = window.matchMedia(
+      '(orientation: landscape) and (max-height: 540px), (orientation: landscape) and (pointer: coarse) and (max-width: 1024px)',
+    )
+    const onChange = (event: MediaQueryListEvent) => {
+      setMobileLandscape(event.matches)
     }
     query.addEventListener('change', onChange)
     return () => query.removeEventListener('change', onChange)
@@ -822,6 +854,8 @@ export function ReaderApp() {
     <div
       className={`reader-shell min-h-screen reader-shell-bg ${
         compactLandscape ? 'is-landscape-compact' : ''
+      } ${isMobileControls ? 'is-mobile-controls' : ''} ${
+        mobileLandscape ? 'is-landscape-player' : ''
       }`}
     >
       <ReaderHeader
@@ -842,7 +876,7 @@ export function ReaderApp() {
         onGoToVerse={(surah: number, ayah: number) => void handleGoToVerse(surah, ayah)}
       />
 
-      {audioOpen && !isDesktop && (
+      {audioOpen && !isDesktop && !mobileLandscape && (
         <AudioPanel variant="floating" {...audioPanelProps} onClose={stopAudio} />
       )}
 
@@ -878,19 +912,21 @@ export function ReaderApp() {
       )}
 
       <div className="flex min-h-[calc(100dvh-var(--reader-header-h))]">
-        <aside
-          className={`hidden sticky top-[var(--reader-header-h)] h-[calc(100dvh-var(--reader-header-h))] shrink-0 self-start overflow-hidden border-r border-gold-400/25 bg-cream/75 transition-[width] duration-300 ease-out lg:block ${
-            desktopCatalogOpen ? 'w-[19.5rem]' : 'w-0 border-r-0'
-          }`}
-          aria-hidden={!desktopCatalogOpen}
-        >
-          <div className="h-full w-[19.5rem]">
-            <CatalogSidebar {...catalogProps} />
-          </div>
-        </aside>
+        {isDesktop && (
+          <aside
+            className={`sticky top-[var(--reader-header-h)] h-[calc(100dvh-var(--reader-header-h))] shrink-0 self-start overflow-hidden border-r border-gold-400/25 bg-cream/75 transition-[width] duration-300 ease-out ${
+              desktopCatalogOpen ? 'w-[19.5rem]' : 'w-0 border-r-0'
+            }`}
+            aria-hidden={!desktopCatalogOpen}
+          >
+            <div className="h-full w-[19.5rem]">
+              <CatalogSidebar {...catalogProps} />
+            </div>
+          </aside>
+        )}
 
         {mobileCatalogOpen && (
-          <div className="fixed inset-x-0 bottom-[calc(var(--mobile-bar-h)+env(safe-area-inset-bottom)+1px)] top-[var(--reader-header-h)] z-50 lg:hidden">
+          <div className="mobile-catalog-overlay fixed inset-x-0 bottom-[calc(var(--mobile-bar-h)+env(safe-area-inset-bottom)+1px)] top-[var(--reader-header-h)] z-50 lg:hidden">
             <button
               type="button"
               className="absolute inset-0 h-full w-full cursor-default bg-ink-950/45 backdrop-blur-sm"
@@ -904,10 +940,12 @@ export function ReaderApp() {
         )}
 
         <main
-          className={`flex min-h-[calc(100dvh-var(--reader-header-h))] min-w-0 flex-1 flex-col lg:pb-0 ${
-            !isDesktop && audioOpen
-              ? 'pb-[calc(var(--mobile-bar-h)+env(safe-area-inset-bottom)+4.5rem)]'
-              : 'pb-[calc(var(--mobile-bar-h)+0.5rem)]'
+          className={`flex min-h-[calc(100dvh-var(--reader-header-h))] min-w-0 flex-1 flex-col ${
+            isDesktop
+              ? 'lg:pb-0'
+              : audioOpen && !mobileLandscape
+                ? 'pb-[calc(var(--mobile-bar-h)+env(safe-area-inset-bottom)+4.5rem)]'
+                : 'pb-[calc(var(--mobile-bar-h)+0.5rem)]'
           }`}
         >
           <div
@@ -1018,13 +1056,23 @@ export function ReaderApp() {
         catalogOpen={mobileCatalogOpen}
         page={currentPage}
         pageCount={meta.pageCount}
+        integrated={mobileLandscape}
         audioPlaying={audio.isPlaying}
         audioLoading={audio.isLoading}
         audioCurrentTime={audio.currentTime}
         audioDuration={audio.duration}
+        audioVerseLabel={audioVerseLabel}
+        audioPlaybackRate={audio.playbackRate}
+        audioCanPrevious={audio.canPrevious}
+        audioCanNext={audio.canNext}
+        audioError={audio.error}
         onToggleCatalog={handleToggleCatalog}
         onToggleView={() => setMobileView((view) => (view === 'reader' ? 'notebook' : 'reader'))}
         onTogglePlay={handleBottomTogglePlay}
+        onPreviousAudio={audio.previous}
+        onNextAudio={audio.next}
+        onPlaybackRateChange={audio.setPlaybackRate}
+        onStopAudio={stopAudio}
         onPreviousPage={() => goToPage(currentPage - 1)}
         onNextPage={() => goToPage(currentPage + 1)}
       />
