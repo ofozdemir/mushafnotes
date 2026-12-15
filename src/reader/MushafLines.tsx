@@ -21,8 +21,8 @@ function MushafSurahHeading({ surah, span }: { surah: SurahMeta; span: number })
   const showBasmala = surah.number !== 1 && surah.number !== 9
   if (span <= 1) {
     return (
-      <div className="mushaf-surah-heading flex h-full items-center justify-center gap-2 overflow-hidden rounded-lg border border-gold-400/55 bg-gradient-to-b from-[#fbf3e2] to-[#f1dfbe] px-2 text-center shadow-[inset_0_0_0_2px_#fffdf8]">
-        <p lang="ar" dir="rtl" className="font-arabic shrink-0 text-[clamp(0.78rem,2cqw,1.18rem)] leading-none text-emerald-deep">
+      <div className="mushaf-surah-heading relative flex min-h-full items-center justify-center gap-2.5 rounded-lg border border-gold-400/55 bg-gradient-to-b from-[#fbf3e2] to-[#f1dfbe] px-3 py-1 text-center shadow-[inset_0_0_0_2px_#fffdf8]">
+        <p lang="ar" dir="rtl" className="font-arabic shrink-0 text-[clamp(0.95rem,2.8cqw,1.35rem)] leading-[1.7] text-emerald-deep">
           سُورَةُ {surah.arabicName}
         </p>
         <p className="shrink-0 text-[0.6rem] font-extrabold uppercase tracking-[0.12em] text-ink-500">
@@ -32,7 +32,7 @@ function MushafSurahHeading({ surah, span }: { surah: SurahMeta; span: number })
           <p
             lang="ar"
             dir="rtl"
-            className="font-arabic min-w-0 truncate border-r border-gold-400/40 pr-2 text-[clamp(0.6rem,1.6cqw,0.95rem)] leading-none text-ink-900"
+            className="font-arabic min-w-0 truncate border-r border-gold-400/40 pr-2 text-[clamp(0.78rem,2.1cqw,1.15rem)] leading-[1.7] text-ink-900"
           >
             {basmalaLine()}
           </p>
@@ -42,22 +42,40 @@ function MushafSurahHeading({ surah, span }: { surah: SurahMeta; span: number })
   }
 
   return (
-    <div className="mushaf-surah-heading flex h-full flex-col items-center justify-center gap-0.5 overflow-hidden rounded-xl border border-gold-400/60 bg-gradient-to-b from-[#fbf3e2] via-[#f5e8cf] to-[#f1dfbe] px-3 text-center shadow-[inset_0_0_0_2px_#fffdf8]">
+    <div className="mushaf-surah-heading relative flex min-h-full flex-col items-center justify-center gap-1 rounded-xl border border-gold-400/60 bg-gradient-to-b from-[#fbf3e2] via-[#f5e8cf] to-[#f1dfbe] px-8 py-1 text-center shadow-[inset_0_0_0_2px_#fffdf8]">
+      <span className="mushaf-surah-ornament left-2" aria-hidden="true">
+        <svg viewBox="0 0 24 40" className="h-full w-auto" fill="none">
+          <path d="M12 2l4 8-4 8-4-8z" stroke="currentColor" strokeWidth="1.1" />
+          <path d="M12 18l5 9-5 11-5-11z" stroke="currentColor" strokeWidth="1.1" />
+          <circle cx="12" cy="9" r="1.8" fill="currentColor" fillOpacity=".6" />
+        </svg>
+      </span>
+      <span className="mushaf-surah-ornament right-2" aria-hidden="true">
+        <svg viewBox="0 0 24 40" className="h-full w-auto" fill="none">
+          <path d="M12 2l4 8-4 8-4-8z" stroke="currentColor" strokeWidth="1.1" />
+          <path d="M12 18l5 9-5 11-5-11z" stroke="currentColor" strokeWidth="1.1" />
+          <circle cx="12" cy="9" r="1.8" fill="currentColor" fillOpacity=".6" />
+        </svg>
+      </span>
       <div className="flex items-center gap-2">
-        <span className="h-px w-8 bg-gold-400/70" aria-hidden="true" />
-        <p lang="ar" dir="rtl" className="font-arabic text-[clamp(0.95rem,2.4cqw,1.5rem)] leading-tight text-emerald-deep">
+        <span className="h-px w-6 bg-gold-400/70 sm:w-8" aria-hidden="true" />
+        <p
+          lang="ar"
+          dir="rtl"
+          className="font-arabic text-[clamp(1.45rem,4.2cqw,2rem)] leading-[1.55] text-emerald-deep"
+        >
           سُورَةُ {surah.arabicName}
         </p>
-        <span className="h-px w-8 bg-gold-400/70" aria-hidden="true" />
+        <span className="h-px w-6 bg-gold-400/70 sm:w-8" aria-hidden="true" />
       </div>
-      <p className="text-[0.6rem] font-extrabold uppercase tracking-[0.14em] text-ink-500">
-        {surah.number}. {surah.name} Sûresi
+      <p className="text-[0.58rem] font-extrabold uppercase leading-none tracking-[0.14em] text-ink-500 sm:text-[0.64rem]">
+        {surah.name} Sûresi · {surah.number}
       </p>
       {showBasmala && (
         <p
           lang="ar"
           dir="rtl"
-          className="font-arabic text-[clamp(0.78rem,1.9cqw,1.18rem)] leading-tight text-ink-900"
+          className="font-arabic text-[clamp(1.35rem,3.9cqw,1.9rem)] leading-[1.6] text-ink-900"
         >
           {basmalaLine()}
         </p>

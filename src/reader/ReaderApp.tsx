@@ -783,7 +783,7 @@ export function ReaderApp() {
       : `${activeSurah?.name ?? 'Kur’an'} Sûresi`
   const headerSubtitle =
     mode === 'mushaf'
-      ? `${currentJuz.number}. Cüz · 604 sayfa`
+      ? `${currentJuz.number}. Cüz`
       : `${activeSurah?.revelationPlace ?? 'Kur’an'} · ${activeSurah?.versesCount ?? ''} ayet · Akış`
 
   const audioVerse = audio.currentVerseKey

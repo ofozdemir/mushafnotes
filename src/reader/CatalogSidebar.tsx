@@ -90,10 +90,6 @@ export function CatalogSidebar({
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-cream/95">
-      <div className="border-b border-gold-400/25 px-4 py-3">
-        <p className="font-display text-lg font-semibold text-ink-950">Kur'an Kataloğu</p>
-      </div>
-
       <div className="border-b border-gold-400/20 px-4 pb-3 pt-3">
         <div className="flex rounded-full border border-gold-400/30 bg-parchment-50 p-1" role="tablist" aria-label="Katalog bölümleri">
           {tabs.map((item) => {
