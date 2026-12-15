@@ -943,7 +943,8 @@ html[data-theme='dark'] .surah-banner-ornament {
 }
 
 .reader-shell.is-landscape-compact .mobile-integrated-middle {
-  gap: 0.25rem;
+  padding-top: 0;
+  padding-bottom: 0;
 }
 
 .reader-shell.is-landscape-compact .mobile-integrated-nav,

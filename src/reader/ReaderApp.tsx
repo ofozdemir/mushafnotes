@@ -1059,6 +1059,7 @@ export function ReaderApp() {
         integrated={mobileLandscape}
         audioPlaying={audio.isPlaying}
         audioLoading={audio.isLoading}
+        audioActive={audioOpen || audio.isPlaying || audio.isLoading}
         audioCurrentTime={audio.currentTime}
         audioDuration={audio.duration}
         audioVerseLabel={audioVerseLabel}
