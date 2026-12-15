@@ -22,6 +22,7 @@
 | Faz 13 | Ayarlar menüsünde akıllı PWA kurulum önerisi kontrolü | Tamamlandı |
 | Faz 14 | Görsel cila: Cüz rozeti, sure başlığı boşluğu ve 15. satır alt boşluğu | Tamamlandı |
 | Faz 15 | Fâtiha ve Bakara sayfalarında 8 satırlı Mushaf düzeni ve tezhipli çerçeve | Tamamlandı |
+| Faz 16 | 1. ve 2. sayfalarda Mushaf altı `SATIR ARASI MEAL` bloğu | Tamamlandı |
 
 ## Mimari Kararlar
 
@@ -73,6 +74,7 @@
 - **Masaüstü yüzen oynatıcı ve mobil katalog düzeltmeleri (Faz 12):** `AudioPanel` başlık altındaki akış içi şeritten çıkarılıp `fixed` konumlu, kapatılabilir kompakt karta dönüştürüldü; masaüstünde ekranın sağ alt köşesinde (`right/bottom: 20px`, 464px genişlik) durur ve Mushaf/Defter içeriğini aşağı itmez, mobilde alt barın üzerinde konumlanır. Mobilde (`<768px`) üst bardaki katalog düğmesi ve ses düğmesi gizlendi; ses kontrolü alt bardaki merkezi Play/Pause ile açılan ince mini-bar üzerinden yürür. Mobil katalog çekmecesi `bottom: calc(var(--mobile-bar-h) + env(safe-area-inset-bottom) + 1px)` ile alt navigasyon barının tam üzerinde açılır; alt bardaki Katalog düğmesi, karartılmış alan ve sure/seçim sonrası otomatik kapatma çalışır.
 - **Görsel cila (Faz 14):** Juz başlangıçlarında gösterilen `JuzRose` rozeti sayfa dışındaki negatif konumdan çıkarılıp `mushaf-page-meta` başlık satırının soluna, tezhip çerçevesi içine alındı (mobilde kompakt `Cüz` etiketi korunur); sol kenar gezinme okuyla çakışma giderildi. `SurahBanner` içindeki Arapça sure adı ile Türkçe alt başlık arasına ek `6px` boşluk eklendi (`surah-banner-arabic` alt marjı ve `MushafSurahHeading` alt başlık üst boşluğu). Mushaf sayfasının alt dolgusu mobilde `36px`, masaüstünde `44px` olacak şekilde `12px` artırıldı.
 - **Fâtiha ve Bakara özel Mushaf görünümü (Faz 15):** `page === 1 || page === 2` koşulu `specialPage` olarak tanımlandı; bu sayfalarda Mushaf modunda Türkçe meal bölümü (`Sayfa meali` / `article` kartları) render edilmez, meal yalnızca Akış modunda görünür. `MushafLines` özel sayfalarda 15 yerine 8 satırlı ızgara kullanır (`--mushaf-row-count`), böylece Fâtiha (1 sure başlığı + 7 satır) ve Bakara başı (2 satırlık başlık + 6 satır) klasik 7-8 satır mizanpajına oturur. Metin süslü çift/kesikli çizgili tezhipli iç çerçeve (`mushaf-special-frame`) içinde ortalı ve dolgun (`clamp(1.95rem, 2.4vw, 2.3rem)`, mobil `1.95rem` üst sınır) puntoyla, ayetler yan yana akar ve altın ayet gülleri korunur; koyu tema çerçeve gölgesi güncellendi.
+- **1. ve 2. sayfa alt meal bloğu (Faz 16):** `MushafPage` içindeki `SATIR ARASI MEAL` bölümünün koşulundan `!specialPage` kısıtı kaldırıldı; `hasLines && showMeal` koşuluyla 1. ve 2. sayfalarda da süslü `mushaf-special-frame` çerçevesinin hemen altında 3–604. sayfalarla aynı meal listesi (ayraç, başlık, `s:n` rozetleri, yer imi düğmeleri ve tıklama etkileşimi) gösterilir. Ayarlardan meal kapatıldığında tüm sayfalarda gizlenir; 8 satırlı özel Mushaf çerçevesi değişmeden korunur.
 - **Sadeleşen gezinme ve hızlı erişim (Faz 10):** Katalog başlığı altındaki `114 sure · 30 cüz · 604 sayfa` alt başlığı kaldırıldı; katalog içindeki `AYETE HIZLI GİT` formu kaldırılıp masaüstü üst barının ortasına kompakt `HeaderQuickJump` (sure seçimi + ayet no + Git, `Enter` desteği) yerleştirildi. Üst barda aktif sayfayı gösteren tıklanabilir `PageJumpBadge` (`77 / 604`) eklendi; açılan küçük popover’da sayfa numarası yazılıp `Enter` ile doğrudan o sayfaya atlanır, dışarı tıklama/Esc ile kapanır. Masaüstü altındaki büyük `PageControls` barı (`77 / 604` ve `4. CÜZ · ← SONRAKİ · ÖNCEKİ →` statik alanı) tamamen kaldırıldı; yerine Mushaf sayfası kenarlarında yapışkan konumlanan, hover/odakta belirginleşen yarı saydam `MushafEdgeNav` okları getirildi (RTL: sol `<` sonraki sayfa, sağ `>` önceki sayfa) ve klavye ok tuşları korundu. Üst barda sol katalog düğmesi ile hızlı git seçicisi grid kolonlarına ayrılarak açık/kapalı katalog durumunda kayma/örtüşme engellendi. Mobil alt bardaki yön hatası düzeltildi: solda `< Sonraki`, sağda `Önceki >`. Katalogdaki yer imi silme işlemi artık doğrudan silmek yerine satır içi “Bu yer imini silmek istediğinize emin misiniz?” onayı ve `Sil / Vazgeç` düğmeleri gösterir; onaylanınca IndexedDB ve bulut senkronizasyonundan silinir. `PageControls.tsx` ve `CatalogQuickJump.tsx` kaldırıldı, README güncellendi.
 
 ## Tamamlanan Modüller
@@ -124,6 +126,16 @@
 - [x] Faz 13: Android/Chromium için `beforeinstallprompt` tabanlı yükleme butonu, iOS Safari için Paylaş > Ana Ekrana Ekle yönergesi ve kalıcı kapatma
 - [x] Faz 14: 1. sayfadaki Juz rozetinin tezhip çerçevesi içine hizalanması, sure banner'ında Arapça ad–Türkçe alt başlık arası 6px boşluk ve Mushaf sayfası alt dolgusunun 12px artırılması
 - [x] Faz 15: Fâtiha ve Bakara sayfalarında Mushaf modunda meal kartlarının kaldırılması, 8 satırlı ortalı dolgun Mushaf mizanpajı ve tezhipli iç çerçeve; sağlamlaştırılmış koyu tema çerçevesi
+- [x] Faz 16: 1. ve 2. sayfalarda Mushaf çerçevesi altında 3–604. sayfalarla tutarlı `SATIR ARASI MEAL` bloğu ve meal kapatma davranışı
+
+## Doğrulama (Faz 16)
+
+- `npm run check` (oxlint + `tsc -b` + `vite build`): başarılı; 32 PWA ön-önbellek girdisi. Mevcut 9 `react(set-state-in-effect)` uyarısı bilinçli veri yükleme/başlatma noktalarından gelir; yeni uyarı/hata yoktur.
+- Playwright + Chrome (1440×900):
+  - Mushaf 1. sayfada `Satır Arası Meal` başlığı ve 7 meal kartı (`1:1–1:7`), 2. sayfada aynı başlık ve 5 meal kartı (`2:1–2:5`) göründü; 3. sayfada 11 meal kartı korunuyor.
+  - 1. ve 2. sayfalarda 8 satırlı `mushaf-special-frame` çerçevesi (7 ve 6 metin satırı + başlık yuvaları) değişmeden kaldı; yatay taşma yok.
+  - Ayarlardan `Türkçe meal` kapatılınca 1. ve 3. sayfalarda meal bölümü/kartları `0` oldu.
+  - Konsol ve sayfa hatası yok.
 
 ## Doğrulama (Faz 14 & 15)
 

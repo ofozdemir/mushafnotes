@@ -30,7 +30,6 @@ export function MushafPage({
   const hizbStartsHere = meta.hizbs.some((item) => item.firstPage === page.p)
   const surahMap = new Map(meta.surahs.map((surah) => [surah.number, surah]))
   const hasLines = Array.isArray(page.l) && page.l.length === 15
-  const specialPage = page.p === 1 || page.p === 2
 
   return (
     <div className="mushaf-sheet relative mx-auto w-full max-w-[54rem] px-2 sm:px-4">
@@ -109,7 +108,7 @@ export function MushafPage({
           </div>
         )}
 
-        {hasLines && showMeal && !specialPage && (
+        {hasLines && showMeal && (
           <section className="mt-5 border-t border-gold-400/25 pt-4" aria-label="Sayfa meali">
             <p className="mb-2 text-center text-[0.62rem] font-extrabold uppercase tracking-[0.16em] text-gold-600">
               Satır Arası Meal
