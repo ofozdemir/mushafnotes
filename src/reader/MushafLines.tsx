@@ -68,7 +68,7 @@ function MushafSurahHeading({ surah, span }: { surah: SurahMeta; span: number })
         </p>
         <span className="h-px w-6 bg-gold-400/70 sm:w-8" aria-hidden="true" />
       </div>
-      <p className="text-[0.58rem] font-extrabold uppercase leading-none tracking-[0.14em] text-ink-500 sm:text-[0.64rem]">
+      <p className="mt-[6px] text-[0.58rem] font-extrabold uppercase leading-none tracking-[0.14em] text-ink-500 sm:text-[0.64rem]">
         {surah.name} Sûresi · {surah.number}
       </p>
       {showBasmala && (

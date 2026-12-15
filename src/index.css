@@ -706,7 +706,7 @@
 }
 
 .surah-banner-arabic {
-  margin: 0.2rem 0 0;
+  margin: 0.2rem 0 6px;
   padding-block: 0.1em;
 }
 
@@ -816,6 +816,11 @@ html[data-theme='dark'] .surah-banner-ornament {
   align-items: center;
   justify-content: center;
   filter: drop-shadow(0 8px 14px rgba(19, 32, 27, 0.2));
+}
+
+.mushaf-page-meta .juz-rose {
+  width: 2.75rem;
+  height: 2.75rem;
 }
 
 .catalog-drawer {
