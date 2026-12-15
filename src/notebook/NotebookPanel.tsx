@@ -1,5 +1,5 @@
 import { NotebookPen, Plus } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { usePageNotes } from '../hooks/usePageNotes'
 import type { NotebookFont } from '../hooks/useReaderSettings'
 import { NotebookLine } from './NotebookLine'
@@ -16,6 +16,7 @@ interface NotebookPanelProps {
   font: NotebookFont
   target: NotebookTarget | null
   onBookmarkLine: (page: number, line: number) => void
+  player?: ReactNode
 }
 
 const MIN_LINES = 26
@@ -26,6 +27,7 @@ export function NotebookPanel({
   font,
   target,
   onBookmarkLine,
+  player,
 }: NotebookPanelProps) {
   const { notes, loaded, setLine, flushLine, replaceNotes } = usePageNotes(page)
   const [editingLine, setEditingLine] = useState<number | null>(null)
@@ -158,17 +160,7 @@ export function NotebookPanel({
         )}
       </div>
 
-      <div className="shrink-0 border-t border-gold-400/25 bg-parchment-50/70 px-4 py-2 text-[0.62rem] leading-[1.15rem] text-ink-500">
-        <p>
-          Biçimlendirme:{' '}
-          <code className="rounded bg-cream px-1 font-semibold text-emerald-deep">*kalın*</code>{' '}
-          <code className="rounded bg-cream px-1 font-semibold text-emerald-deep">_italik_</code>{' '}
-          <code className="rounded bg-cream px-1 font-semibold text-emerald-deep">~çizili~</code>{' '}
-          <code className="rounded bg-cream px-1 font-semibold text-emerald-deep">`vurgu`</code>{' '}
-          <code className="rounded bg-cream px-1 font-semibold text-emerald-deep">==fosforlu==</code>
-        </p>
-        <p className="mt-0.5">Aktif satırda Ctrl/Cmd + B kalın, Ctrl/Cmd + I italik yapar.</p>
-      </div>
+      {player}
     </div>
   )
 }

@@ -1,11 +1,4 @@
-import {
-  BookOpen,
-  Menu,
-  PanelLeft,
-  ScrollText,
-  Settings,
-  Volume2,
-} from 'lucide-react'
+import { BookOpen, Menu, PanelLeft, ScrollText, Settings } from 'lucide-react'
 import type { ReadingMode } from '../hooks/useReaderSettings'
 import type { QuranMeta } from '../lib/quran'
 import { HeaderQuickJump } from './HeaderQuickJump'
@@ -14,8 +7,6 @@ import { PageJumpBadge } from './PageJumpBadge'
 interface ReaderHeaderProps {
   mode: ReadingMode
   catalogOpen: boolean
-  audioOpen: boolean
-  audioPlaying: boolean
   settingsOpen: boolean
   cloudSignedIn: boolean
   title: string
@@ -26,7 +17,6 @@ interface ReaderHeaderProps {
   pageCount: number
   onModeChange: (mode: ReadingMode) => void
   onToggleCatalog: () => void
-  onToggleAudio: () => void
   onToggleSettings: () => void
   onJumpToPage: (page: number) => void
   onGoToVerse: (surah: number, ayah: number) => void
@@ -35,8 +25,6 @@ interface ReaderHeaderProps {
 export function ReaderHeader({
   mode,
   catalogOpen,
-  audioOpen,
-  audioPlaying,
   settingsOpen,
   cloudSignedIn,
   title,
@@ -47,7 +35,6 @@ export function ReaderHeader({
   pageCount,
   onModeChange,
   onToggleCatalog,
-  onToggleAudio,
   onToggleSettings,
   onJumpToPage,
   onGoToVerse,
@@ -133,30 +120,6 @@ export function ReaderHeader({
               <span className="hidden md:inline">Akış</span>
             </button>
           </div>
-
-          <button
-            type="button"
-            onClick={onToggleAudio}
-            aria-expanded={audioOpen}
-            aria-label={audioOpen ? 'Seslendirme oynatıcısını kapat' : 'Seslendirme oynatıcısını aç'}
-            className={`reader-icon-btn hidden h-9 items-center gap-1.5 rounded-full border px-2 text-[0.7rem] font-bold transition sm:px-2.5 md:inline-flex ${
-              audioOpen || audioPlaying
-                ? 'border-emerald-deep/25 bg-emerald-soft/80 text-emerald-deep'
-                : 'border-emerald-deep/12 bg-cream/80 text-ink-500 hover:text-emerald-deep'
-            }`}
-            title="Kur’an tilaveti (seslendirme)"
-          >
-            <span className="relative inline-flex">
-              <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-              {audioPlaying && (
-                <span
-                  className="absolute -right-1 -top-1 h-1.5 w-1.5 animate-pulse rounded-full bg-gold-500"
-                  aria-hidden="true"
-                />
-              )}
-            </span>
-            <span className="hidden md:inline">Dinle</span>
-          </button>
 
           <button
             type="button"

@@ -731,8 +731,6 @@ export function ReaderApp() {
     [clampNotebookWidth],
   )
 
-  const handleToggleAudio = useCallback(() => setAudioOpen((open) => !open), [])
-  const handleCloseAudio = useCallback(() => setAudioOpen(false), [])
   const handleBottomTogglePlay = useCallback(() => {
     if (!isDesktop) setAudioOpen(true)
     audio.togglePlay()
@@ -790,13 +788,28 @@ export function ReaderApp() {
       ? `${currentJuz.number}. Cüz`
       : `${activeSurah?.revelationPlace ?? 'Kur’an'} · ${activeSurah?.versesCount ?? ''} ayet · Akış`
 
-  const audioVerse = audio.currentVerseKey
-    ? findSurahForVerse(meta, audio.currentVerseKey)
-    : undefined
+  const audioVerseKey = audio.currentVerseKey ?? audioStartVerseKey
+  const audioVerse = audioVerseKey ? findSurahForVerse(meta, audioVerseKey) : undefined
   const audioVerseLabel =
     audioVerse?.info && Number.isFinite(audioVerse.ayah)
-      ? `${audioVerse.info.name} · ${audioVerse.surah}:${audioVerse.ayah}`
+      ? `${audio.currentVerseKey ? audioVerse.info.name : 'Hazır'} · ${audioVerse.surah}:${audioVerse.ayah}`
       : undefined
+  const audioPanelProps = {
+    isOnline: audio.isOnline,
+    isPlaying: audio.isPlaying,
+    isLoading: audio.isLoading,
+    currentVerseLabel: audioVerseLabel,
+    currentTime: audio.currentTime,
+    duration: audio.duration,
+    playbackRate: audio.playbackRate,
+    canPrevious: audio.canPrevious,
+    canNext: audio.canNext,
+    error: audio.error,
+    onTogglePlay: audio.togglePlay,
+    onPrevious: audio.previous,
+    onNext: audio.next,
+    onPlaybackRateChange: audio.setPlaybackRate,
+  }
 
   const catalogProps = {
     meta,
@@ -833,8 +846,6 @@ export function ReaderApp() {
       <ReaderHeader
         mode={mode}
         catalogOpen={isDesktop ? desktopCatalogOpen : mobileCatalogOpen}
-        audioOpen={audioOpen}
-        audioPlaying={audio.isPlaying}
         settingsOpen={settingsOpen}
         cloudSignedIn={cloud.signedIn}
         title={headerTitle}
@@ -845,32 +856,13 @@ export function ReaderApp() {
         pageCount={meta.pageCount}
         onModeChange={handleModeChange}
         onToggleCatalog={handleToggleCatalog}
-        onToggleAudio={handleToggleAudio}
         onToggleSettings={handleToggleSettings}
         onJumpToPage={goToPage}
         onGoToVerse={(surah: number, ayah: number) => void handleGoToVerse(surah, ayah)}
       />
 
-      {audioOpen && (
-        <AudioPanel
-          reciterId={settings.reciterId}
-          isOnline={audio.isOnline}
-          isPlaying={audio.isPlaying}
-          isLoading={audio.isLoading}
-          currentVerseLabel={audioVerseLabel}
-          currentTime={audio.currentTime}
-          duration={audio.duration}
-          playbackRate={audio.playbackRate}
-          canPrevious={audio.canPrevious}
-          canNext={audio.canNext}
-          error={audio.error}
-          onClose={handleCloseAudio}
-          onTogglePlay={audio.togglePlay}
-          onPrevious={audio.previous}
-          onNext={audio.next}
-          onPlaybackRateChange={audio.setPlaybackRate}
-          onSeek={audio.seek}
-        />
+      {audioOpen && !isDesktop && (
+        <AudioPanel variant="floating" {...audioPanelProps} />
       )}
 
       {cloudOpen && (
@@ -1027,7 +1019,10 @@ export function ReaderApp() {
             >
               <span className="h-16 w-1 rounded-full bg-gold-400/35 transition group-hover:bg-gold-500 group-focus-visible:bg-gold-500" />
             </div>
-            <NotebookPanel {...notebookProps} />
+            <NotebookPanel
+              {...notebookProps}
+              player={<AudioPanel variant="docked" {...audioPanelProps} />}
+            />
           </aside>
         )}
       </div>

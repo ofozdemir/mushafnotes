@@ -2,6 +2,7 @@ import {
   Check,
   Cloud,
   CloudOff,
+  HelpCircle,
   Languages,
   LoaderCircle,
   Monitor,
@@ -241,10 +242,44 @@ export function SettingsPanel({
           </div>
 
           <div>
-            <p className="mb-1 flex items-center gap-1.5 text-[0.62rem] font-extrabold uppercase tracking-[0.14em] text-ink-500">
-              <NotebookPen className="h-3.5 w-3.5" aria-hidden="true" />
-              Defter yazı tipi
-            </p>
+            <div className="mb-1 flex items-center justify-between gap-2">
+              <p className="flex items-center gap-1.5 text-[0.62rem] font-extrabold uppercase tracking-[0.14em] text-ink-500">
+                <NotebookPen className="h-3.5 w-3.5" aria-hidden="true" />
+                Defter yazı tipi
+              </p>
+              <details className="group relative">
+                <summary
+                  className="inline-flex h-5 w-5 cursor-pointer list-none items-center justify-center rounded-full border border-gold-400/40 bg-parchment-50 text-ink-500 transition hover:border-gold-500 hover:text-emerald-deep [&::-webkit-details-marker]:hidden"
+                  aria-label="Defter biçimlendirme ipucu"
+                  title="Biçimlendirme ipucu"
+                >
+                  <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                </summary>
+                <div className="absolute right-0 top-7 z-10 w-64 rounded-xl border border-gold-400/40 bg-cream p-3 text-[0.62rem] leading-[1.15rem] text-ink-500 shadow-xl">
+                  <p>
+                    Biçimlendirme:{' '}
+                    <code className="rounded bg-parchment-50 px-1 font-semibold text-emerald-deep">
+                      *kalın*
+                    </code>{' '}
+                    <code className="rounded bg-parchment-50 px-1 font-semibold text-emerald-deep">
+                      _italik_
+                    </code>{' '}
+                    <code className="rounded bg-parchment-50 px-1 font-semibold text-emerald-deep">
+                      ~çizili~
+                    </code>{' '}
+                    <code className="rounded bg-parchment-50 px-1 font-semibold text-emerald-deep">
+                      `vurgu`
+                    </code>{' '}
+                    <code className="rounded bg-parchment-50 px-1 font-semibold text-emerald-deep">
+                      ==fosforlu==
+                    </code>
+                  </p>
+                  <p className="mt-1">
+                    Aktif satırda Ctrl/Cmd + B kalın, Ctrl/Cmd + I italik yapar.
+                  </p>
+                </div>
+              </details>
+            </div>
             <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="Defter yazı tipi">
               {fontOptions.map((option) => {
                 const active = settings.notebookFont === option.id
