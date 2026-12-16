@@ -39,6 +39,7 @@
 | Faz 31 | Sure başlık kutusu ve Besmele hizalama düzeltmesi | Tamamlandı |
 | Faz 32 | Koyu temada ayet ve kelime vurgu kontrastı düzeltmesi | Tamamlandı |
 | Faz 33 | Standart Türk alfabesiyle sure adları ve akıllı arama normalizasyonu | Tamamlandı |
+| Faz 34 | Mushaf ayet vurgusu kelime kutularında üst üste binme düzeltmesi | Tamamlandı |
 
 ## Mimari Kararlar
 
@@ -189,6 +190,15 @@
 - [x] Faz 31: Sayfa ortasında başlayan surelerin `MushafSurahHeading` çerçevesine `pb-6`, Besmele satırına `line-height: 2.1`, alt pay ve görünür taşma verilmesi; yatay banner'da `truncate` kaldırılıp sarmalı düzene geçilmesi ve `SurahBanner` alt dolgusunun artırılmasıyla Besmele harekelerinin çerçeve alt çizgisi içinde kalması
 - [x] Faz 32: Koyu temada Mushaf kelime kutucukları ile Akış/Mushaf ayet vurgularında açık renkli yarı saydam zemin yerine `data-theme="dark"` bağlı koyu zümrüt/altın yarı saydam zemin, amber halka ve opak `#f5f0e6` metin rengi
 - [x] Faz 33: 114 surenin Türkçe adlarındaki `â`, `î`, `û`, `Â`, `Î`, `Û` karakterlerinin standart Türk harflerine dönüştürülmesi; Fihrist aramanın `normalizeTurkishSearch(text)` ile Türkçe küçük harf, şapka ve kesme/tire duyarsız hale getirilmesi; "Okumaya Devam Et" bildiriminde eski kayıtlardaki şapkalı adların da normalize edilmesi
+- [x] Faz 34: Mushaf görünümünde seçili/dinlenen ayetin vurgulanan kelime kutularının `inline-block`, `py-[1px]`, `leading-normal` ile satır yüksekliği içinde kalması; tekil `border`/`ring`/`box-shadow` çerçevelerinin kaldırılıp yumuşak `bg-emerald-600/12` (açık tema) ve `bg-emerald-800/35` (koyu tema) zemin ile `rounded-sm` kullanılarak kesintisiz görünüm sağlanması
+
+## Doğrulama (Faz 34)
+
+- `npm run check` (oxlint + `tsc -b` + `vite build`): başarılı; 32 PWA ön-önbellek girdisi. Mevcut 8 `react(set-state-in-effect)` uyarısı korunuyor; yeni uyarı/hata yoktur.
+- Playwright + Chrome (1280×900 masaüstü, 390×844 mobil, `/oku/sayfa/2`):
+  - Masaüstü açık tema: vurgulu kelime `display: inline-block`, dikey dolgu `1px`, `line-height: 46.8px`, `border-radius: 2px`, arka plan `bg-emerald-600/12` (`oklab(... / 0.12)`), `border: 0`, `box-shadow: none`. Kutu yükseklikleri `44.6px` / `47.85px`; satır kutusu `59.88px` içinde kalıyor ve alt satıra kalan boşluk `7.05px` / `3.79px`.
+  - Masaüstü koyu tema: arka plan `bg-emerald-800/35` (`oklab(... / 0.35)`), metin `rgb(245, 240, 230)`, opaklık `1`; taşma veya gölge/halka yok.
+  - Mobil açık tema: kutu yükseklikleri `30.34px` / `32.75px`, satır kutusu `60.66px` içinde; alt satıra boşluk `6.41px` / `4.01px`. Konsol ve sayfa hatası yok.
 
 ## Doğrulama (Faz 33)
 
@@ -880,4 +890,18 @@ cd6b5d9 fix: allow self geolocation and sensors in permissions policy
 ### 2026-12-16 — Fihrist arama girdisinde tarayıcı otomatik tamamlama kapatıldı
 
 - Fihrist/katalog arama `<input>` öğesine `name="fihrist-filter-q"`, `autoComplete="new-password"`, `autoCorrect="off"`, `autoCapitalize="off"`, `spellCheck={false}` ve `aria-autocomplete="none"` nitelikleri eklendi; tarayıcının kişi rehberi ve form geçmişi öneri listesi tamamen kapatıldı (`src/reader/CatalogSidebar.tsx`).
+- Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
+
+### 2026-12-16 — Faz 34 tamamlandı
+
+`git log --oneline` (Faz 34 özellik commit'i sonrası):
+
+```text
+f27a5ce fix: prevent mushaf highlight boxes from overlapping lines
+6b874b6 docs: record fihrist search autocomplete fix
+cb8349e fix: disable browser autofill suggestions on search input
+7fa5fb6 docs: record phase 33 progress and verification
+```
+
+- **f27a5ce** — Mushaf kelime vurgusu `MushafLines` içinde `inline-block` + `py-[1px]` + `leading-normal` + `rounded-sm` ile satır yüksekliği içine alındı; tekil `border`/`ring`/`box-shadow` çerçeveleri kaldırılıp açık temada `bg-emerald-600/12`, koyu temada `bg-emerald-800/35` yumuşak zemin kullanıldı. Eski CSS vurgu zemin/gölge kuralları temizlendi, koyu temada metin rengi ve opaklığı korundu; `npm run check` (oxlint + tsc + vite build) başarılı.
 - Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
