@@ -41,6 +41,7 @@
 | Faz 33 | Standart Türk alfabesiyle sure adları ve akıllı arama normalizasyonu | Tamamlandı |
 | Faz 34 | Mushaf ayet vurgusu kelime kutularında üst üste binme düzeltmesi | Tamamlandı |
 | Faz 36 | Lafzatullah ve durak işaretleri renklendirmesi (Arapça shaping korunarak) | Tamamlandı |
+| Faz 37 | Fihrist sadeleştirme ve namaz vakti cami kubbesi/minare ikonu | Tamamlandı |
 
 ## Mimari Kararlar
 
@@ -932,4 +933,18 @@ de92cb9 docs: record phase 35 rollback
 ```
 
 - **b19dd86** — `src/lib/arabic.ts` içine `arabicWordKey`, `isLafzatullahWord` ve `splitArabicText` eklendi; `src/reader/ArabicText.tsx` yalnızca tam kelime (Lafzatullah/Rabb) ve boşlukla ayrılmış bağımsız durak işaretlerini `text-red-700 dark:text-red-400` ile boyar. `MushafLines` ve `VerseView` bileşenleri bu güvenli bileşene geçirildi; `ReaderSettings.colorLafzatullah` (varsayılan `true`) ve Ayarlar menüsündeki **“Lafzatullah ve Durakları Renklendir”** anahtarı eklendi.
+- Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
+
+### 2026-12-17 — Faz 37 tamamlandı
+
+`git log --oneline` (Faz 37 özellik commit'i sonrası):
+
+```text
+74efdcf feat: remove sidebar prayer links and add mosque icon
+063b431 docs: record phase 36 progress and verification
+b19dd86 feat: color Lafzatullah words and waqf marks safely
+de92cb9 docs: record phase 35 rollback
+```
+
+- **74efdcf** — `CatalogSidebar` içindeki arama kutusunun altında yer alan **Namaz Vakitleri** ve **Kıble Pusulası** düğmeleri kaldırıldı; kullanılmayan `onOpenQibla`/`onOpenPrayerTimes` prop'ları ve `ReaderApp` içindeki ilgili bağlantı temizlendi (Kıble Pusulası'na Namaz Vakitleri modalının altındaki bağlantıdan erişilmeye devam edilir). `MoonStar` ikonu sağ üst namaz vakti rozetinden (mobil dikey ikon ve yatay/masaüstü metinli hal) ve Namaz Vakitleri modal başlığından kaldırılıp yeni özel `MosqueDomeMinaretIcon` SVG bileşeniyle değiştirildi. `npm run check` (oxlint + tsc + vite build) başarılı.
 - Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
