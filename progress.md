@@ -876,3 +876,8 @@ cd6b5d9 fix: allow self geolocation and sensors in permissions policy
 
 - **90a0dae** — Defter satır numarasından yer imi ekleme tek dokunuşta ve isim penceresi açmadan sürer; `createLineBookmarkName` (`src/notebook/formatting.ts`) satır metnindeki satır içi markdown işaretlerini ve baş/son boşlukları temizleyip en fazla 60 karakterlik otomatik ad üretir, boş satırda `Sayfa {page} · Satır {line}` varsayılanına düşer. Fihrist'teki **Yer İmi** sekmesinde tüm ayet ve defter satırı yer imlerine kalem ikonlu düzenleme düğmesi eklendi; tıklanınca mevcut ad seçili satır içi metin kutusu açılır, `Enter` veya onay ikonu `updateBookmark` ile adı IndexedDB'ye kaydedip Google Drive senkronizasyonuna yansıtır, `Escape` veya iptal ikonu değişikliği geri alır. README güncellendi; `npm run check` (oxlint + tsc + vite build) başarılı.
 - Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
+
+### 2026-12-16 — Fihrist arama girdisinde tarayıcı otomatik tamamlama kapatıldı
+
+- Fihrist/katalog arama `<input>` öğesine `name="fihrist-filter-q"`, `autoComplete="new-password"`, `autoCorrect="off"`, `autoCapitalize="off"`, `spellCheck={false}` ve `aria-autocomplete="none"` nitelikleri eklendi; tarayıcının kişi rehberi ve form geçmişi öneri listesi tamamen kapatıldı (`src/reader/CatalogSidebar.tsx`).
+- Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
