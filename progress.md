@@ -905,3 +905,8 @@ cb8349e fix: disable browser autofill suggestions on search input
 
 - **f27a5ce** — Mushaf kelime vurgusu `MushafLines` içinde `inline-block` + `py-[1px]` + `leading-normal` + `rounded-sm` ile satır yüksekliği içine alındı; tekil `border`/`ring`/`box-shadow` çerçeveleri kaldırılıp açık temada `bg-emerald-600/12`, koyu temada `bg-emerald-800/35` yumuşak zemin kullanıldı. Eski CSS vurgu zemin/gölge kuralları temizlendi, koyu temada metin rengi ve opaklığı korundu; `npm run check` (oxlint + tsc + vite build) başarılı.
 - Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
+
+### 2026-12-17 — Faz 35 satır yaslama değişikliği geri alındı
+
+- Faz 35 kapsamındaki **ec53069** (`feat: justify Mushaf lines edge to edge`) ve buna ait **dffeb60** (`docs: record phase 35 progress and verification`) commit'leri `git revert` ile geri alındı; `src/index.css`, `src/reader/MushafLines.tsx` ve `src/reader/MushafPage.tsx` Faz 34'teki haline döndü.
+- Bu geri alma notu ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
