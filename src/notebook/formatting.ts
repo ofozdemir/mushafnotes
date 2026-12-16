@@ -37,6 +37,25 @@ export function parseInline(text: string): InlineToken[] {
   return tokens
 }
 
+const NOTE_BOOKMARK_TITLE_MAX = 60
+
+/**
+ * Defter satırındaki not metninden otomatik yer imi adı üretir.
+ * Baş/son boşluklar ve satır içi markdown işaretleri temizlenir, metin
+ * en fazla 60 karaktere kısaltılır; satır boşsa sayfa/satır varsayılanı döner.
+ * `line` sıfır tabanlı satır indeksidir; gösterimde 1 tabanlı kullanılır.
+ */
+export function createLineBookmarkName(text: string, page: number, line: number): string {
+  const clean = parseInline(text)
+    .map((token) => token.value)
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim()
+  if (!clean) return `Sayfa ${page} · Satır ${line + 1}`
+  if (clean.length <= NOTE_BOOKMARK_TITLE_MAX) return clean
+  return `${clean.slice(0, NOTE_BOOKMARK_TITLE_MAX).trimEnd()}…`
+}
+
 export interface WrapResult {
   text: string
   start: number

@@ -21,7 +21,7 @@ Mushaf & Çalışma Defteri PWA — Kur'an-ı Kerim'i 604 sayfalık Mushaf düze
 - Caveat ve Architects Daughter el yazısı fontları arasında geçiş; tercih IndexedDB'de saklanır
 - Satır içi biçimlendirme: `*kalın*`, `_italik_`, `~üstü çizili~`, `` `vurgu` ``, `==fosforlu==`; aktif satırda Ctrl/Cmd+B ve Ctrl/Cmd+I kısayolları, satırdan çıkınca biçimlenmiş görünüm
 - Yazımlar debounce ile IndexedDB'ye ham metin olarak kaydedilir
-- Ayetlere ve defter satırlarına özel ad verilerek eklenen yer imleri; katalogdaki "Yer İmi" sekmesinden tıklayınca ilgili sayfa/ayet/satır kaydırılıp vurgulanır; silme öncesinde satır içi `Vazgeç / Sil` onayı istenir
+- Ayetlere özel adla eklenen, defter satırlarına ise not metninden otomatik adlandırılan (boş satırlarda `Sayfa N · Satır M`) yer imleri; katalogdaki "Yer İmi" sekmesinden tıklayınca ilgili sayfa/ayet/satır kaydırılıp vurgulanır, her yer imi satır içi kalem ikonuyla yeniden adlandırılabilir (Enter/onay ile kaydet, Esc ile iptal), silme öncesinde satır içi `Vazgeç / Sil` onayı istenir
 
 ## Ayet Etkileşimi, Kelime Sözlüğü ve Tefsir
 

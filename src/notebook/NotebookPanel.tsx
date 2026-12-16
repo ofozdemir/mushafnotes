@@ -16,7 +16,7 @@ interface NotebookPanelProps {
   font: NotebookFont
   target: NotebookTarget | null
   bookmarkedLines: ReadonlySet<number>
-  onToggleBookmarkLine: (page: number, line: number) => void
+  onToggleBookmarkLine: (page: number, line: number, text: string) => void
   player?: ReactNode
 }
 
@@ -139,7 +139,9 @@ export function NotebookPanel({
                     setEditingLine((current) => (current === targetLine ? null : current))
                   }
                   onMove={moveTo}
-                  onBookmark={(targetLine) => onToggleBookmarkLine(page, targetLine)}
+                  onBookmark={(targetLine) =>
+                    onToggleBookmarkLine(page, targetLine, notes[targetLine] ?? '')
+                  }
                 />
               ))}
             </div>

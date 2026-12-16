@@ -1,14 +1,17 @@
 import {
   BookOpen,
   Bookmark,
+  Check,
   Compass,
   FileText,
   Layers,
   MoonStar,
+  Pencil,
   Search,
   Trash2,
+  X,
 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { BookmarkRecord } from '../db/database'
 import type { JuzMeta, QuranMeta, SurahMeta } from '../lib/quran'
 import { juzForPage, surahAtPage } from '../lib/quran'
@@ -24,6 +27,7 @@ interface CatalogSidebarProps {
   onSelectJuz: (juz: JuzMeta) => void
   onSelectPage: (page: number) => void
   onOpenBookmark: (bookmark: BookmarkRecord) => void
+  onRenameBookmark: (id: number, name: string) => void
   onDeleteBookmark: (id: number) => void
   onOpenQibla: () => void
   onOpenPrayerTimes: () => void
@@ -49,6 +53,7 @@ export function CatalogSidebar({
   onSelectJuz,
   onSelectPage,
   onOpenBookmark,
+  onRenameBookmark,
   onDeleteBookmark,
   onOpenQibla,
   onOpenPrayerTimes,
@@ -56,7 +61,37 @@ export function CatalogSidebar({
   const [tab, setTab] = useState<CatalogTab>('surahs')
   const [query, setQuery] = useState('')
   const [confirmingBookmarkId, setConfirmingBookmarkId] = useState<number | null>(null)
+  const [editingBookmarkId, setEditingBookmarkId] = useState<number | null>(null)
+  const [editBookmarkName, setEditBookmarkName] = useState('')
+  const editInputRef = useRef<HTMLInputElement | null>(null)
   const currentJuz = juzForPage(meta, currentPage).number
+
+  useEffect(() => {
+    if (editingBookmarkId === null) return
+    const input = editInputRef.current
+    if (!input) return
+    input.focus()
+    input.select()
+  }, [editingBookmarkId])
+
+  const startEditingBookmark = (bookmark: BookmarkRecord) => {
+    if (bookmark.id === undefined) return
+    setConfirmingBookmarkId(null)
+    setEditingBookmarkId(bookmark.id)
+    setEditBookmarkName(bookmark.name)
+  }
+
+  const cancelEditingBookmark = () => {
+    setEditingBookmarkId(null)
+    setEditBookmarkName('')
+  }
+
+  const commitEditingBookmark = (bookmark: BookmarkRecord) => {
+    if (bookmark.id === undefined) return
+    const nextName = editBookmarkName.trim()
+    if (nextName && nextName !== bookmark.name) onRenameBookmark(bookmark.id, nextName)
+    cancelEditingBookmark()
+  }
 
   const normalizedQuery = normalize(query)
 
@@ -118,6 +153,7 @@ export function CatalogSidebar({
                   setTab(item.id)
                   setQuery('')
                   setConfirmingBookmarkId(null)
+                  cancelEditingBookmark()
                 }}
                 className={`inline-flex flex-1 items-center justify-center gap-1 rounded-full px-1 py-1.5 text-[0.68rem] font-bold transition ${
                   active
@@ -307,8 +343,8 @@ export function CatalogSidebar({
                 </p>
                 {bookmarks.length === 0 && (
                   <p className="mt-1 text-xs leading-5 text-ink-500">
-                    Ayetlerin yanındaki veya defter satırlarındaki yer imi simgesiyle özel adlı
-                    yer imleri ekleyebilirsiniz.
+                    Ayetlerdeki işlem panelinden veya defter satır numaralarından yer imi
+                    ekleyebilirsiniz.
                   </p>
                 )}
               </div>
@@ -354,6 +390,60 @@ export function CatalogSidebar({
                               </button>
                             </div>
                           </div>
+                        ) : bookmark.id !== undefined && editingBookmarkId === bookmark.id ? (
+                          <div className="flex items-start gap-2">
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1">
+                                <Bookmark
+                                  className="h-3.5 w-3.5 shrink-0 text-gold-500"
+                                  aria-hidden="true"
+                                />
+                                <input
+                                  ref={editInputRef}
+                                  type="text"
+                                  value={editBookmarkName}
+                                  onChange={(event) => setEditBookmarkName(event.target.value)}
+                                  onKeyDown={(event) => {
+                                    if (event.key === 'Enter') {
+                                      event.preventDefault()
+                                      commitEditingBookmark(bookmark)
+                                    } else if (event.key === 'Escape') {
+                                      event.preventDefault()
+                                      cancelEditingBookmark()
+                                    }
+                                  }}
+                                  maxLength={80}
+                                  placeholder="Yer imi adı"
+                                  aria-label="Yer imi adını düzenle"
+                                  className="min-w-0 flex-1 rounded-lg border border-gold-400/45 bg-parchment-50 px-2 py-0.5 text-sm font-bold text-ink-950 outline-none transition focus:border-gold-500"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => commitEditingBookmark(bookmark)}
+                                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-emerald-deep transition hover:bg-emerald-soft/70"
+                                  aria-label={`${bookmark.name} yer imi adını kaydet`}
+                                  title="Kaydet"
+                                >
+                                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={cancelEditingBookmark}
+                                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink-500 transition hover:bg-parchment-100 hover:text-ink-700"
+                                  aria-label="Yeniden adlandırmayı iptal et"
+                                  title="İptal"
+                                >
+                                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                                </button>
+                              </div>
+                              <span className="mt-0.5 block truncate pl-5 text-[0.66rem] font-medium text-ink-500">
+                                {bookmark.page}. sayfa
+                                {surah ? ` · ${surah.name}` : ''}
+                                {bookmark.verseKey ? ` · Ayet ${bookmark.verseKey}` : ''}
+                                {bookmark.line !== undefined ? ` · Satır ${bookmark.line + 1}` : ''}
+                              </span>
+                            </div>
+                          </div>
                         ) : (
                           <div className="flex items-start gap-2">
                             <button
@@ -378,15 +468,26 @@ export function CatalogSidebar({
                               </span>
                             </button>
                             {bookmark.id !== undefined && (
-                              <button
-                                type="button"
-                                onClick={() => setConfirmingBookmarkId(bookmark.id!)}
-                                className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink-500 opacity-70 transition hover:bg-[#fdf3ef] hover:text-[#b85644] focus-visible:opacity-100"
-                                aria-label={`${bookmark.name} yer imini sil`}
-                                title="Yer imini sil"
-                              >
-                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                              </button>
+                              <div className="mt-0.5 flex shrink-0 items-center gap-0.5">
+                                <button
+                                  type="button"
+                                  onClick={() => startEditingBookmark(bookmark)}
+                                  className="inline-flex h-7 w-7 items-center justify-center rounded-full text-ink-500 opacity-70 transition hover:bg-emerald-soft/60 hover:text-emerald-deep focus-visible:opacity-100"
+                                  aria-label={`${bookmark.name} yer imini yeniden adlandır`}
+                                  title="Yer imini düzenle"
+                                >
+                                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmingBookmarkId(bookmark.id!)}
+                                  className="inline-flex h-7 w-7 items-center justify-center rounded-full text-ink-500 opacity-70 transition hover:bg-[#fdf3ef] hover:text-[#b85644] focus-visible:opacity-100"
+                                  aria-label={`${bookmark.name} yer imini sil`}
+                                  title="Yer imini sil"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                </button>
+                              </div>
                             )}
                           </div>
                         )}

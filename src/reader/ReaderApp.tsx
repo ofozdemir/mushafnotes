@@ -47,6 +47,7 @@ import {
 import { parseReaderRoute } from '../lib/readerRoute'
 import { PrayerTimesModal } from '../prayer/PrayerTimesModal'
 import { BookmarkDialog, type BookmarkDraft } from '../notebook/BookmarkDialog'
+import { createLineBookmarkName } from '../notebook/formatting'
 import { NotebookPanel, type NotebookTarget } from '../notebook/NotebookPanel'
 import { CatalogSidebar } from './CatalogSidebar'
 import { ContinueReadingBanner } from './ContinueReadingBanner'
@@ -535,7 +536,7 @@ export function ReaderApp() {
   )
 
   const handleToggleBookmarkLine = useCallback(
-    async (page: number, line: number) => {
+    async (page: number, line: number, text: string) => {
       const existing = bookmarks.find(
         (bookmark) =>
           bookmark.page === page &&
@@ -548,7 +549,7 @@ export function ReaderApp() {
         return
       }
       await addBookmark({
-        name: `${page}. sayfa · Defter satırı ${line + 1}`,
+        name: createLineBookmarkName(text, page, line),
         page,
         line,
       })
@@ -585,6 +586,14 @@ export function ReaderApp() {
       showToast('Yer imi silindi')
     },
     [deleteBookmark, showToast],
+  )
+
+  const handleRenameBookmark = useCallback(
+    (id: number, name: string) => {
+      void updateBookmark(id, name)
+      showToast('Yer imi güncellendi')
+    },
+    [updateBookmark, showToast],
   )
 
   const goToSurah = useCallback(
@@ -1055,6 +1064,7 @@ export function ReaderApp() {
     onSelectJuz: handleSelectJuz,
     onSelectPage: (page: number) => void handleSelectPage(page),
     onOpenBookmark: handleOpenBookmark,
+    onRenameBookmark: handleRenameBookmark,
     onDeleteBookmark: handleDeleteBookmark,
     onOpenQibla: handleOpenQibla,
     onOpenPrayerTimes: handleOpenPrayerTimes,
@@ -1081,7 +1091,8 @@ export function ReaderApp() {
     font: settings.notebookFont,
     target: notebookTarget,
     bookmarkedLines: bookmarkedNotebookLines,
-    onToggleBookmarkLine: (page: number, line: number) => void handleToggleBookmarkLine(page, line),
+    onToggleBookmarkLine: (page: number, line: number, text: string) =>
+      void handleToggleBookmarkLine(page, line, text),
   }
 
   return (
