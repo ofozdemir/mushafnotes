@@ -172,6 +172,12 @@ export function CatalogSidebar({
           <span className="sr-only">Katalogda ara</span>
           <input
             type="search"
+            name="fihrist-filter-q"
+            autoComplete="new-password"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            aria-autocomplete="none"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={
