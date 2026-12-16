@@ -110,9 +110,9 @@ function TokenSpan({
   const verseNo = Number(token.k.split(':')[1])
   const tapHandlers = useVerseTap(onSelect)
   const highlight = playing
-    ? 'mushaf-token-playing'
+    ? 'mushaf-token-playing inline-block rounded-sm bg-emerald-600/12 py-[1px] leading-normal dark:bg-emerald-800/35 dark:text-[#f5f0e6]'
     : active
-      ? 'mushaf-token-active'
+      ? 'mushaf-token-active inline-block rounded-sm bg-emerald-600/12 py-[1px] leading-normal dark:bg-emerald-800/35 dark:text-[#f5f0e6]'
       : ''
   return (
     <span

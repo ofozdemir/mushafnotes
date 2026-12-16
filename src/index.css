@@ -682,7 +682,7 @@
 }
 
 .mushaf-token {
-  border-radius: 0.2rem;
+  border-radius: 0.125rem;
   cursor: pointer;
   -webkit-touch-callout: none;
   transition: background-color 160ms ease;
@@ -711,14 +711,9 @@
   }
 }
 
-.mushaf-token-playing {
-  background-color: rgba(220, 236, 228, 0.7);
-  box-shadow: 0 0 0 1px rgba(15, 76, 58, 0.14);
-}
-
-.mushaf-token-active {
-  background-color: rgba(236, 217, 168, 0.5);
-}
+/* Highlight colors and containment are applied by Tailwind utilities on the
+   token element in MushafLines.tsx so highlighted words stay within the line
+   box and flow as a single soft band without per-word borders/rings. */
 
 .mushaf-surah-heading-stacked {
   padding-bottom: 1.5rem;
@@ -1161,18 +1156,8 @@ html[data-theme='dark'] .mushaf-token:hover {
   background-color: rgba(220, 189, 120, 0.16);
 }
 
-html[data-theme='dark'] .mushaf-token.mushaf-token-playing {
-  background-color: rgba(6, 95, 70, 0.45);
-  box-shadow:
-    0 0 0 1px rgba(252, 211, 77, 0.3),
-    inset -2px 0 0 rgba(252, 211, 77, 0.75);
-  color: #f5f0e6;
-  opacity: 1;
-}
-
+html[data-theme='dark'] .mushaf-token.mushaf-token-playing,
 html[data-theme='dark'] .mushaf-token.mushaf-token-active {
-  background-color: rgba(251, 191, 36, 0.15);
-  box-shadow: 0 0 0 1px rgba(252, 211, 77, 0.3);
   color: #f5f0e6;
   opacity: 1;
 }
