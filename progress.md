@@ -905,18 +905,3 @@ cb8349e fix: disable browser autofill suggestions on search input
 
 - **f27a5ce** — Mushaf kelime vurgusu `MushafLines` içinde `inline-block` + `py-[1px]` + `leading-normal` + `rounded-sm` ile satır yüksekliği içine alındı; tekil `border`/`ring`/`box-shadow` çerçeveleri kaldırılıp açık temada `bg-emerald-600/12`, koyu temada `bg-emerald-800/35` yumuşak zemin kullanıldı. Eski CSS vurgu zemin/gölge kuralları temizlendi, koyu temada metin rengi ve opaklığı korundu; `npm run check` (oxlint + tsc + vite build) başarılı.
 - Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
-
-### 2026-12-16 — Faz 35 tamamlandı
-
-`git log --oneline` (Faz 35 özellik commit'i sonrası):
-
-```text
-ec53069 feat: justify Mushaf lines edge to edge
-5ed186d docs: record phase 34 progress and verification
-f27a5ce fix: prevent mushaf highlight boxes from overlapping lines
-6b874b6 docs: record fihrist search autocomplete fix
-cb8349e fix: disable browser autofill suggestions on search input
-```
-
-- **ec53069** — Mushaf satırları `dir="rtl"` + `flex items-center justify-between w-full` yapısıyla sağdan sola tam blok hizalandı; ilk kelime sağ kenara, son kelime sol kenara oturdu. Sure sonu ayetini bitiren ve satır genişliğinin %65'inden az yer kaplayan kısa son satırlar (`data-surah-end` + fit ölçümü ile) ile özel Fatiha 1 ve Bakara 2 sayfaları `justify-center` olarak ortalandı. İç çerçeve yatay boşluğu `px-3 sm:px-6` yapıldı, `.mushaf-lines-grid` 40rem sınırı kaldırılıp `cqw` tabanlı `clamp()` font ölçeği ve `--mushaf-fit` font ölçeklemesi eklendi; kelimeler arası `gap`, ayah işaretleri ve Faz 34 highlight sınıfları flex yapısı içinde doğrulandı. `npm run check` (oxlint + tsc + vite build) ve tarayıcıda sayfa 1/2/3/49/604 hizalama, taşma ve vurgu kapsama testleri başarılı.
-- Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
