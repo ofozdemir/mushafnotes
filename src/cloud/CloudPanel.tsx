@@ -208,7 +208,7 @@ export function CloudPanel({
                 ) : (
                   <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
-                Şimdi yedekle
+                Şimdi Eşitle
               </button>
               <button
                 type="button"

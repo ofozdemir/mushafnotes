@@ -40,6 +40,7 @@ export function ScrollReader({
   const loadingNextRef = useRef(false)
   const initialScrollDoneRef = useRef(false)
   const lastFollowKeyRef = useRef<string | null>(null)
+  const userScrollIntentRef = useRef(0)
   const [highlightKey, setHighlightKey] = useState<string | null>(null)
 
   // Başlangıç suresi değişince akışı sıfırla.
@@ -47,6 +48,7 @@ export function ScrollReader({
     let active = true
     initialScrollDoneRef.current = false
     loadingNextRef.current = false
+    userScrollIntentRef.current = 0
     setLoaded([])
     setLoading(true)
     setError(null)
@@ -186,14 +188,58 @@ export function ScrollReader({
       )
     }
 
+    const markUserScrollIntent = () => {
+      userScrollIntentRef.current = Date.now()
+    }
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as HTMLElement | null
+      if (
+        target?.closest('button, a, input, textarea, select, [contenteditable="true"]')
+      ) {
+        return
+      }
+      markUserScrollIntent()
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return
+      }
+      if (
+        event.key === 'ArrowDown' ||
+        event.key === 'ArrowUp' ||
+        event.key === 'PageDown' ||
+        event.key === 'PageUp' ||
+        event.key === 'Home' ||
+        event.key === 'End' ||
+        event.key === ' '
+      ) {
+        markUserScrollIntent()
+      }
+    }
     const onScroll = () => {
       if (frame) return
-      frame = window.requestAnimationFrame(() => update(true))
+      const userInitiated = Date.now() - userScrollIntentRef.current < 1500
+      frame = window.requestAnimationFrame(() => update(userInitiated))
     }
 
     update(false)
+    window.addEventListener('wheel', markUserScrollIntent, { passive: true })
+    window.addEventListener('touchmove', markUserScrollIntent, { passive: true })
+    window.addEventListener('pointerdown', onPointerDown)
+    window.addEventListener('keydown', onKeyDown)
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
+      window.removeEventListener('wheel', markUserScrollIntent)
+      window.removeEventListener('touchmove', markUserScrollIntent)
+      window.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('scroll', onScroll)
       if (frame) window.cancelAnimationFrame(frame)
     }

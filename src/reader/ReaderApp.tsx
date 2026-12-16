@@ -10,7 +10,7 @@ import {
 import { AudioPanel } from '../audio/AudioPanel'
 import { useQuranAudio } from '../audio/useQuranAudio'
 import { CloudPanel } from '../cloud/CloudPanel'
-import { checkRemoteLastRead } from '../cloud/syncEngine'
+import { checkRemoteLastRead, syncNow } from '../cloud/syncEngine'
 import { subscribeSyncChanges } from '../cloud/syncBus'
 import { useCloudSync } from '../cloud/useCloudSync'
 import {
@@ -143,7 +143,9 @@ export function ReaderApp() {
   const progressDirtyRef = useRef(false)
   const initializedRef = useRef(false)
   const currentPageRef = useRef(1)
+  const currentSurahRef = useRef<number | undefined>(undefined)
   const currentVerseKeyRef = useRef<string | undefined>(undefined)
+  const currentAyahRef = useRef(1)
   const deviceIdentityRef = useRef(getDeviceIdentity())
 
   const showToast = useCallback((message: string) => {
@@ -199,16 +201,28 @@ export function ReaderApp() {
 
     const init = async () => {
       progressDirtyRef.current = false
+      userNavigatedRef.current = false
       const route = initialRouteRef.current ?? {}
       if (route.mode === 'mushaf') {
+        const page = clampPage(route.page ?? 1)
         setMode('mushaf')
-        setCurrentPage(clampPage(route.page ?? 1))
+        setCurrentPage(page)
+        currentPageRef.current = page
+        currentSurahRef.current = undefined
+        currentVerseKeyRef.current = undefined
+        currentAyahRef.current = 1
       } else if (route.mode === 'scroll') {
         const surah = route.surah ?? 1
+        const page = meta.surahs[surah - 1]?.pageStart ?? 1
         setMode('scroll')
         setCurrentSurah(surah)
-        setCurrentPage(meta.surahs[surah - 1]?.pageStart ?? 1)
+        setCurrentPage(page)
         setCurrentVerseKey(route.targetVerse)
+        currentSurahRef.current = surah
+        currentPageRef.current = page
+        currentVerseKeyRef.current = route.targetVerse
+        const parsed = route.targetVerse ? verseSurah(route.targetVerse) : null
+        currentAyahRef.current = parsed && Number.isFinite(parsed.ayah) ? parsed.ayah : 1
         setScrollStart({ surah, verse: route.targetVerse, session: nextSessionRef.current++ })
       } else {
         const lastRead = await getLocalLastRead()
@@ -230,6 +244,11 @@ export function ReaderApp() {
         setCurrentPage(page)
         setCurrentSurah(surah)
         setCurrentVerseKey(verseKey)
+        currentPageRef.current = page
+        currentSurahRef.current = surah
+        currentVerseKeyRef.current = verseKey
+        const parsed = verseKey ? verseSurah(verseKey) : null
+        currentAyahRef.current = parsed && Number.isFinite(parsed.ayah) ? parsed.ayah : 1
         if (initialMode === 'scroll') {
           setScrollStart({ surah, verse: verseKey, session: nextSessionRef.current++ })
         }
@@ -262,13 +281,29 @@ export function ReaderApp() {
   }, [currentPage])
 
   useEffect(() => {
+    currentSurahRef.current = currentSurah
+  }, [currentSurah])
+
+  useEffect(() => {
     currentVerseKeyRef.current = highlightVerseKey ?? currentVerseKey
+    const parsed = currentVerseKeyRef.current ? verseSurah(currentVerseKeyRef.current) : null
+    currentAyahRef.current = parsed && Number.isFinite(parsed.ayah) ? parsed.ayah : 1
   }, [currentVerseKey, highlightVerseKey])
 
   // Kullanıcı kaynaklı sayfa/ayet değişimlerini cihaz bilgisiyle debounce ederek kaydet.
+  // İlk açılışta veya kullanıcı konumu değiştirmeden updatedAt asla yenilenmez.
   useEffect(() => {
-    if (!initialized || !meta || !progressDirtyRef.current) return
+    if (
+      !initialized ||
+      !meta ||
+      !progressDirtyRef.current ||
+      !userNavigatedRef.current
+    ) {
+      return
+    }
+    if (mode === 'mushaf' && pageData?.p !== currentPage) return
     const timer = window.setTimeout(() => {
+      if (!progressDirtyRef.current || !userNavigatedRef.current) return
       progressDirtyRef.current = false
       const effectiveVerseKey = currentVerseKeyRef.current
       let surahId = currentSurah ?? surahAtPage(meta, currentPage)?.number ?? 1
@@ -287,45 +322,49 @@ export function ReaderApp() {
   }, [
     initialized,
     meta,
+    mode,
+    pageData,
     currentPage,
     currentSurah,
     currentVerseKey,
     highlightVerseKey,
   ])
 
-  // Drive'dan gelen lastRead farklı cihaza ait ve daha yeniyse otomatik zıplamak yerine bildirim öner.
-  const evaluateRemoteLastRead = useCallback(async (remote: LastRead | null | undefined) => {
+  // Drive'dan gelen lastRead farklı cihaza ait ve farklı konumdaysa bildirim öner.
+  const evaluateRemoteLastRead = useCallback((remote: LastRead | null | undefined) => {
     if (!remote || !initializedRef.current) return
     if (remote.deviceId === deviceIdentityRef.current.deviceId) return
-
-    const local = await getLocalLastRead()
-    const legacy = local ? undefined : await getLastProgress()
-    const localUpdatedAt = local?.updatedAt ?? legacy?.updatedAt ?? 0
-    if (remote.updatedAt <= localUpdatedAt) return
     if (remote.updatedAt <= getDismissedLastReadUpdatedAt()) return
-
-    const remoteVerseKey = `${remote.surahId}:${remote.ayahNumber}`
     if (
       remote.page === currentPageRef.current &&
-      currentVerseKeyRef.current === remoteVerseKey
+      remote.ayahNumber === currentAyahRef.current
     ) {
       return
     }
-    if (getDismissedLastReadUpdatedAt() >= remote.updatedAt) return
     setContinueBanner(remote)
   }, [])
 
   useEffect(() => {
     return subscribeSyncChanges((source, detail) => {
-      if (source === 'remote') void evaluateRemoteLastRead(detail?.lastRead)
+      if (source === 'remote') evaluateRemoteLastRead(detail?.lastRead)
     })
   }, [evaluateRemoteLastRead])
 
-  // Uygulama açıldığında veya hesap bağlandığında Drive'daki lastRead kaydını sessizce kontrol et.
+  // Uygulama açıldığında, hesap bağlandığında ve her 30 saniyede Drive'daki lastRead kaydını kontrol et.
   useEffect(() => {
     if (!initialized || !meta || !cloud.signedIn) return
     void checkRemoteLastRead()
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void checkRemoteLastRead()
+    }, 30_000)
+    return () => window.clearInterval(timer)
   }, [initialized, meta, cloud.signedIn])
+
+  const handleManualSyncNow = useCallback(async () => {
+    const ok = await syncNow()
+    await checkRemoteLastRead()
+    return ok
+  }, [])
 
   const handleContinueReading = useCallback(() => {
     const suggestion = continueBanner
@@ -410,10 +449,13 @@ export function ReaderApp() {
 
   const goToPage = useCallback(
     (page: number) => {
-      userNavigatedRef.current = true
-      progressDirtyRef.current = true
+      const target = clampPage(page)
+      if (target !== currentPageRef.current) {
+        userNavigatedRef.current = true
+        progressDirtyRef.current = true
+      }
       stopAudio()
-      setCurrentPage(clampPage(page))
+      setCurrentPage(target)
       setCurrentVerseKey(undefined)
       setMushafTarget(null)
       setHighlightVerseKey(undefined)
@@ -532,8 +574,15 @@ export function ReaderApp() {
 
   const goToSurah = useCallback(
     (surah: number, verse?: string, page?: number) => {
-      userNavigatedRef.current = true
-      progressDirtyRef.current = true
+      const targetPage = page ?? meta?.surahs[surah - 1]?.pageStart ?? currentPageRef.current
+      const changed =
+        currentSurahRef.current !== surah ||
+        (verse !== undefined && verse !== currentVerseKeyRef.current) ||
+        targetPage !== currentPageRef.current
+      if (changed) {
+        userNavigatedRef.current = true
+        progressDirtyRef.current = true
+      }
       stopAudio()
       setCurrentSurah(surah)
       setCurrentVerseKey(verse)
@@ -542,7 +591,7 @@ export function ReaderApp() {
       setActionVerse(null)
       setMobileCatalogOpen(false)
     },
-    [stopAudio],
+    [meta, stopAudio],
   )
 
   const handleOpenBookmark = useCallback(
@@ -553,6 +602,14 @@ export function ReaderApp() {
       }
       if (mode === 'mushaf') {
         setMobileView(bookmark.line !== undefined && !bookmark.verseKey ? 'notebook' : 'reader')
+        if (
+          bookmark.page !== currentPageRef.current ||
+          (bookmark.verseKey !== undefined &&
+            bookmark.verseKey !== currentVerseKeyRef.current)
+        ) {
+          userNavigatedRef.current = true
+          progressDirtyRef.current = true
+        }
         goToPage(bookmark.page)
         if (bookmark.verseKey) {
           setMushafTarget({ page: bookmark.page, verseKey: bookmark.verseKey })
@@ -575,8 +632,6 @@ export function ReaderApp() {
   const handleModeChange = useCallback(
     (nextMode: ReadingMode) => {
       if (nextMode === mode) return
-      userNavigatedRef.current = true
-      progressDirtyRef.current = true
       stopAudio()
       if (nextMode === 'scroll' && meta) {
         const surah = currentSurah ?? surahAtPage(meta, currentPage)?.number ?? 1
@@ -643,6 +698,10 @@ export function ReaderApp() {
             showToast('Ayet sayfası bulunamadı')
             return
           }
+          if (page !== currentPageRef.current || verseKey !== currentVerseKeyRef.current) {
+            userNavigatedRef.current = true
+            progressDirtyRef.current = true
+          }
           goToPage(page)
           setMushafTarget({ page, verseKey })
           setHighlightVerseKey(verseKey)
@@ -659,10 +718,19 @@ export function ReaderApp() {
 
   const handlePositionChange = useCallback(
     (surah: number, page: number, verseKey: string, userInitiated: boolean) => {
-      if (userInitiated) {
+      const changed =
+        currentSurahRef.current !== surah ||
+        currentPageRef.current !== page ||
+        currentVerseKeyRef.current !== verseKey
+      if (userInitiated && changed) {
         userNavigatedRef.current = true
         progressDirtyRef.current = true
       }
+      currentSurahRef.current = surah
+      currentPageRef.current = page
+      currentVerseKeyRef.current = verseKey
+      const parsed = verseSurah(verseKey)
+      currentAyahRef.current = parsed && Number.isFinite(parsed.ayah) ? parsed.ayah : 1
       setCurrentSurah((previous) => (previous === surah ? previous : surah))
       setCurrentPage((previous) => (previous === page ? previous : page))
       setCurrentVerseKey((previous) => (previous === verseKey ? previous : verseKey))
@@ -1028,7 +1096,7 @@ export function ReaderApp() {
           onClose={handleCloseCloud}
           onSignIn={cloud.signIn}
           onSignOut={cloud.signOut}
-          onSyncNow={cloud.syncNow}
+          onSyncNow={handleManualSyncNow}
         />
       )}
 
