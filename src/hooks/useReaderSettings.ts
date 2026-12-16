@@ -13,6 +13,7 @@ export interface ReaderSettings {
   reciterId: string
   theme: ThemePreference
   followEnabled: boolean
+  wakeLockEnabled: boolean
 }
 
 const DEFAULT_SETTINGS: ReaderSettings = {
@@ -22,6 +23,7 @@ const DEFAULT_SETTINGS: ReaderSettings = {
   reciterId: DEFAULT_RECITER_ID,
   theme: 'light',
   followEnabled: true,
+  wakeLockEnabled: true,
 }
 
 const SETTINGS_KEY = 'reader'
@@ -38,6 +40,7 @@ function normalize(value: unknown): ReaderSettings {
     reciterId: isReciterId(candidate.reciterId) ? candidate.reciterId : DEFAULT_RECITER_ID,
     theme,
     followEnabled: candidate.followEnabled !== false,
+    wakeLockEnabled: candidate.wakeLockEnabled !== false,
   }
 }
 

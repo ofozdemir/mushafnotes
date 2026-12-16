@@ -1,4 +1,4 @@
-import { BookOpen, Bookmark, FileText, Layers, Search, Trash2 } from 'lucide-react'
+import { BookOpen, Bookmark, Compass, FileText, Layers, Search, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import type { BookmarkRecord } from '../db/database'
 import type { JuzMeta, QuranMeta, SurahMeta } from '../lib/quran'
@@ -16,6 +16,7 @@ interface CatalogSidebarProps {
   onSelectPage: (page: number) => void
   onOpenBookmark: (bookmark: BookmarkRecord) => void
   onDeleteBookmark: (id: number) => void
+  onOpenQibla: () => void
 }
 
 const tabs: Array<{ id: CatalogTab; label: string; icon: typeof BookOpen }> = [
@@ -39,6 +40,7 @@ export function CatalogSidebar({
   onSelectPage,
   onOpenBookmark,
   onDeleteBookmark,
+  onOpenQibla,
 }: CatalogSidebarProps) {
   const [tab, setTab] = useState<CatalogTab>('surahs')
   const [query, setQuery] = useState('')
@@ -138,6 +140,18 @@ export function CatalogSidebar({
             className="w-full bg-transparent text-sm text-ink-900 outline-none placeholder:text-ink-500/70"
           />
         </label>
+
+        <button
+          type="button"
+          onClick={onOpenQibla}
+          className="mt-2 flex w-full items-center justify-between gap-2 rounded-xl border border-gold-400/30 bg-parchment-50 px-3 py-2 text-left text-xs font-bold text-ink-900 transition hover:border-gold-400 hover:text-emerald-deep"
+        >
+          <span className="flex items-center gap-2">
+            <Compass className="h-3.5 w-3.5 text-gold-600" aria-hidden="true" />
+            Kıble Pusulası
+          </span>
+          <span className="text-[0.62rem] font-semibold text-ink-500">Kâbe yönü</span>
+        </button>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-2.5 py-3" role="tabpanel">

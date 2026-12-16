@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { QuranMeta } from '../lib/quran'
+import { verseSurah, type QuranMeta } from '../lib/quran'
 import { cacheAudioClip, getCachedAudioClip } from './audioCache'
-import { adjacentVerseKey, DEFAULT_RECITER_ID, isReciterId, verseAudioUrl } from './reciters'
+import {
+  adjacentVerseKey,
+  DEFAULT_RECITER_ID,
+  getReciter,
+  isReciterId,
+  verseAudioUrl,
+} from './reciters'
 
 interface UseQuranAudioOptions {
   meta: QuranMeta | null
@@ -14,6 +20,34 @@ interface UseQuranAudioOptions {
 
 function safeOnline(): boolean {
   return typeof navigator === 'undefined' ? true : navigator.onLine
+}
+
+const MEDIA_ARTWORK: MediaImage[] = [
+  { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+  { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+]
+
+function buildMediaMetadata(
+  meta: QuranMeta | null,
+  verseKey: string | undefined,
+  reciterId: string,
+): MediaMetadata | null {
+  if (!verseKey || typeof MediaMetadata === 'undefined') return null
+  const { surah, ayah } = verseSurah(verseKey)
+  const surahName = meta?.surahs.find((item) => item.number === surah)?.name ?? `Sure ${surah}`
+  const reciter = getReciter(reciterId)
+  return new MediaMetadata({
+    title: `${surahName} · ${surah}:${ayah}`,
+    artist: reciter.name,
+    album: "Kur'an Defteri",
+    artwork: MEDIA_ARTWORK,
+  })
+}
+
+interface MediaSessionActions {
+  togglePlay: () => void
+  previous: () => void
+  next: () => void
 }
 
 export function useQuranAudio({
@@ -44,6 +78,11 @@ export function useQuranAudio({
   const isPlayingRef = useRef(false)
   const blobUrlRef = useRef<string | null>(null)
   const requestRef = useRef(0)
+  const mediaActionsRef = useRef<MediaSessionActions>({
+    togglePlay: () => undefined,
+    previous: () => undefined,
+    next: () => undefined,
+  })
 
   useEffect(() => {
     reciterRef.current = reciterId
@@ -372,6 +411,66 @@ export function useQuranAudio({
     setDuration(0)
     setError(null)
   }, [releaseBlobUrl])
+
+  // Media Session: kilit ekranı kontrollerini mevcut player aksiyonlarına bağla.
+  useEffect(() => {
+    mediaActionsRef.current = { togglePlay, previous, next }
+  }, [togglePlay, previous, next])
+
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return
+    const session = navigator.mediaSession
+    const setHandler = (
+      action: MediaSessionAction,
+      handler: MediaSessionActionHandler | null,
+    ) => {
+      try {
+        session.setActionHandler(action, handler)
+      } catch {
+        // Tarayıcı bu aksiyonu desteklemiyorsa sessizce atla.
+      }
+    }
+
+    setHandler('play', () => {
+      if (!isPlayingRef.current) mediaActionsRef.current.togglePlay()
+    })
+    setHandler('pause', () => {
+      if (isPlayingRef.current) mediaActionsRef.current.togglePlay()
+    })
+    setHandler('previoustrack', () => {
+      mediaActionsRef.current.previous()
+    })
+    setHandler('nexttrack', () => {
+      mediaActionsRef.current.next()
+    })
+
+    return () => {
+      setHandler('play', null)
+      setHandler('pause', null)
+      setHandler('previoustrack', null)
+      setHandler('nexttrack', null)
+      session.metadata = null
+      session.playbackState = 'none'
+    }
+  }, [])
+
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return
+    const session = navigator.mediaSession
+    const metadata = buildMediaMetadata(meta, currentVerseKey, reciterId)
+    session.metadata = metadata
+    if (!metadata) session.playbackState = 'none'
+  }, [meta, currentVerseKey, reciterId])
+
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return
+    const session = navigator.mediaSession
+    if (!currentVerseKey) {
+      session.playbackState = 'none'
+      return
+    }
+    session.playbackState = isPlaying ? 'playing' : 'paused'
+  }, [currentVerseKey, isPlaying])
 
   const effectiveKey = currentVerseKey ?? startVerseKey
   const canPrevious = Boolean(effectiveKey && adjacentVerseKey(meta, effectiveKey, -1))

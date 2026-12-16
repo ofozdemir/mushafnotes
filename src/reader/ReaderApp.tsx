@@ -16,6 +16,7 @@ import { getLastProgress, saveProgress, type BookmarkRecord } from '../db/databa
 import { useBookmarks } from '../hooks/useBookmarks'
 import { useReaderSettings, type ReadingMode } from '../hooks/useReaderSettings'
 import { useTheme } from '../hooks/useTheme'
+import { useWakeLock } from '../hooks/useWakeLock'
 import {
   findSurahForVerse,
   juzForPage,
@@ -38,6 +39,7 @@ import { MobileBottomBar } from './MobileBottomBar'
 import { MushafPage } from './MushafPage'
 import { ErrorBlock, LoadingBlock } from './Ornaments'
 import { MushafEdgeNav } from './MushafEdgeNav'
+import { QiblaCompass } from './QiblaCompass'
 import { ReaderHeader } from './ReaderHeader'
 import { ScrollReader } from './ScrollReader'
 import { SettingsPanel } from './SettingsPanel'
@@ -54,9 +56,11 @@ const clampPage = (value: number) => Math.min(PAGE_COUNT, Math.max(1, Math.round
 export function ReaderApp() {
   const { settings, updateSettings, loaded: settingsLoaded } = useReaderSettings()
   useTheme(settings.theme)
+  useWakeLock(settingsLoaded && settings.wakeLockEnabled)
   const cloud = useCloudSync()
   const [cloudOpen, setCloudOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [qiblaOpen, setQiblaOpen] = useState(false)
   const [meta, setMeta] = useState<QuranMeta | null>(null)
   const [metaError, setMetaError] = useState<string | null>(null)
   const [metaReload, setMetaReload] = useState(0)
@@ -757,7 +761,10 @@ export function ReaderApp() {
   const handleCloseCloud = useCallback(() => setCloudOpen(false), [])
   const handleToggleSettings = useCallback(() => {
     setSettingsOpen((open) => {
-      if (!open) setCloudOpen(false)
+      if (!open) {
+        setCloudOpen(false)
+        setQiblaOpen(false)
+      }
       return !open
     })
   }, [])
@@ -766,6 +773,13 @@ export function ReaderApp() {
     setSettingsOpen(false)
     setCloudOpen(true)
   }, [])
+  const handleOpenQibla = useCallback(() => {
+    setSettingsOpen(false)
+    setCloudOpen(false)
+    setMobileCatalogOpen(false)
+    setQiblaOpen(true)
+  }, [])
+  const handleCloseQibla = useCallback(() => setQiblaOpen(false), [])
   const handleReciterChange = useCallback(
     (reciterId: string) => {
       updateSettings({ reciterId })
@@ -840,6 +854,7 @@ export function ReaderApp() {
     onSelectPage: (page: number) => void handleSelectPage(page),
     onOpenBookmark: handleOpenBookmark,
     onDeleteBookmark: handleDeleteBookmark,
+    onOpenQibla: handleOpenQibla,
   }
 
   const notebookProps = {
@@ -907,9 +922,12 @@ export function ReaderApp() {
           cloudUser={cloud.user}
           cloudLastSyncedAt={cloud.lastSyncedAt}
           onOpenCloud={handleOpenCloud}
+          onOpenQibla={handleOpenQibla}
           onClose={handleCloseSettings}
         />
       )}
+
+      {qiblaOpen && <QiblaCompass onClose={handleCloseQibla} />}
 
       <div className="flex min-h-[calc(100dvh-var(--reader-header-h))]">
         {isDesktop && (

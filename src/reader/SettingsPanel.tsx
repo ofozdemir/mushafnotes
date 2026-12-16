@@ -2,8 +2,10 @@ import {
   Check,
   Cloud,
   CloudOff,
+  Compass,
   HelpCircle,
   Languages,
+  Lightbulb,
   LoaderCircle,
   Monitor,
   Moon,
@@ -34,6 +36,7 @@ interface SettingsPanelProps {
   cloudUser: CloudUser | null
   cloudLastSyncedAt: number | null
   onOpenCloud: () => void
+  onOpenQibla: () => void
   onClose: () => void
 }
 
@@ -82,6 +85,7 @@ export function SettingsPanel({
   cloudUser,
   cloudLastSyncedAt,
   onOpenCloud,
+  onOpenQibla,
   onClose,
 }: SettingsPanelProps) {
   useEffect(() => {
@@ -217,6 +221,54 @@ export function SettingsPanel({
                   }`}
                 />
               </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onUpdateSettings({ wakeLockEnabled: !settings.wakeLockEnabled })}
+              aria-pressed={settings.wakeLockEnabled}
+              className="flex w-full items-center justify-between gap-3 rounded-xl border border-gold-400/30 bg-parchment-50 px-3 py-2.5 text-left transition hover:border-gold-400"
+            >
+              <span className="flex items-center gap-2.5">
+                <Lightbulb className="h-4 w-4 text-gold-600" aria-hidden="true" />
+                <span>
+                  <span className="block text-sm font-bold text-ink-950">
+                    Okurken Ekranı Açık Tut
+                  </span>
+                  <span className="block text-[0.64rem] font-semibold text-ink-500">
+                    Okuma sırasında ekranın kararmasını engelle
+                  </span>
+                </span>
+              </span>
+              <span
+                className={`relative h-5 w-9 shrink-0 rounded-full transition ${
+                  settings.wakeLockEnabled ? 'bg-emerald-deep' : 'bg-ink-500/30'
+                }`}
+                aria-hidden="true"
+              >
+                <span
+                  className={`absolute top-0.5 h-4 w-4 rounded-full bg-[#fffdf8] shadow transition ${
+                    settings.wakeLockEnabled ? 'left-[1.15rem]' : 'left-0.5'
+                  }`}
+                />
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenQibla}
+              className="flex w-full items-center justify-between gap-3 rounded-xl border border-gold-400/30 bg-parchment-50 px-3 py-2.5 text-left transition hover:border-gold-400"
+            >
+              <span className="flex items-center gap-2.5">
+                <Compass className="h-4 w-4 text-gold-600" aria-hidden="true" />
+                <span>
+                  <span className="block text-sm font-bold text-ink-950">Kıble Pusulası</span>
+                  <span className="block text-[0.64rem] font-semibold text-ink-500">
+                    Konumunuza göre Kâbe yönünü bulun
+                  </span>
+                </span>
+              </span>
+              <Compass className="h-4 w-4 shrink-0 text-ink-500" aria-hidden="true" />
             </button>
           </div>
 
