@@ -36,6 +36,7 @@
 | Faz 28 | Arayüz sadeleştirme, yer imi işaretleri ve namaz vakti düzenlemeleri | Tamamlandı |
 | Faz 29 | Yer imi otomatik isimlendirme ve Fihrist'te satır içi yeniden adlandırma | Tamamlandı |
 | Faz 30 | Besmele çerçeve taşması ve iOS PWA üst durum çubuğu uyumu | Tamamlandı |
+| Faz 31 | Sure başlık kutusu ve Besmele hizalama düzeltmesi | Tamamlandı |
 
 ## Mimari Kararlar
 
@@ -106,6 +107,7 @@
 - **Kıble Pusulası izin akışı (Faz 27):** `QiblaCompass` açılışta `navigator.geolocation` isteğini otomatik çağırmaz; konum izni henüz verilmediyse ortada belirgin **“Konum ve Pusula İzni Ver”** düğmesi gösterir. Tek tıklamada (`onClick` senkron çağrı zinciri) önce `getCurrentPosition({ enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 })`, ardından `DeviceOrientationEvent.requestPermission` mevcutsa iOS yön sensörü izin isteği çağrılır. Konum izni kalıcı engellendiğinde (`err.code === 1`) modalın altında Türkiye (81 il) / Dünya şehirlerini içeren **Türkiye / Dünya Şehir Seçici** açılır; seçilen şehrin koordinatlarıyla Kıble açısı, yön tarifi ve mesafe hesaplanır.
 - **Cihazlar arası “Okumaya Devam Et” sağlamlaştırması (Faz 27):** `lastRead.updatedAt` yalnızca kullanıcı oturumda aktif olarak sayfa/ayet değiştirdiğinde yazılır; ilk açılışta `userNavigatedRef`/`progressDirtyRef` ve Mushaf sayfa verisi eşleşmesi korunarak mevcut açık sayfanın `Date.now()` ile ezilmesi engellenir. `ScrollReader` programatik ilk kaydırma/smooth scroll olaylarını kullanıcı niyeti algısıyla ayırarak başlangıç `updatedAt` değerini korur. Drive `lastRead` kontrolü uygulama açılışı, `visibilitychange` ve 30 saniyelik hafif zamanlayıcıyla sürer; farklı `deviceId`, farklı sayfa veya ayet ve `×` ile reddedilmemiş `updatedAt` koşulunda `ContinueReadingBanner` gösterilir. Bulut panelindeki **“Şimdi Eşitle”** düğmesi eşitleme sonrası Drive’daki diğer cihaz konumunu da kontrol edip farklıysa bildirimi tetikler.
 - **Arayüz sadeleştirme, yer imi işaretleri ve namaz vakti düzenlemeleri (Faz 28):** `ReaderApp` yer imli ayet anahtarlarını (`bookmarkedVerseKeys`) ve defter satırlarını türetip `MushafPage`, `MushafLines`, `ScrollReader` ve `NotebookPanel` bileşenlerine geçirir. Yer imli ayetlerin Mushaf satırlarında `AyahRose` yanında, sayfa altı meal listesinde ve `VerseView` akış/meal görünümünde `Bookmark` ikonu `text-red-600 fill-red-600` sınıflarıyla gösterilir; yer imi kaldırılınca kaybolur. `PrayerTimesModal` aktif vakit satırındaki `Aktif` rozeti kaldırıldı, vurgulu arka plan/çerçeve korundu. `SettingsPanel` yalnızca uygulama ayarlarına indirildi; Namaz Vakitleri ve Kıble Pusulası kısayolları yalnızca Fihrist/katalogda kalır. Defter satırlarındaki sağdaki sabit `BookmarkPlus` düğmeleri kaldırıldı; satır numarası bir düğmeye dönüştürülüp dokunulunca satır yer imi eklenip kaldırılıyor ve yer imli satır numarası yanında kırmızı `Bookmark` ikonu ile kırmızı vurgu gösteriliyor. Üst bardaki `PrayerTimeIndicator` etiketi mobil dikeyde gizli kalırken yatay (`landscape`) ve `sm+` genişliklerde vakit adı + ikon birlikte gösteriliyor; kompakt yatay CSS'teki gizleme ve daraltma kuralları kaldırıldı.
+- **Sure başlık kutusu ve Besmele hizalama düzeltmesi (Faz 31):** Sayfa ortasında başlayan surelerin 15 satırlı Mushaf içindeki `MushafSurahHeading` banner'ı `mushaf-surah-heading-stacked` / `mushaf-surah-heading-inline` sınıflarına ayrıldı. Dikey (iki satır kaplayan) banner'a `pb-6` (`1.5rem`), yatay banner'a `pb-3` alt dolgu verildi; Besmele satırına ortak `mushaf-surah-basmala` sınıfıyla `line-height: 2.1`, `padding-bottom: 0.35em` ve `overflow: visible` uygulandı, yatay banner'daki `truncate` kaldırılıp `flex-wrap` ile dar ekranlarda alt satıra sarkması sağlandı. `SurahBanner` çerçevesi `overflow: visible` ve daha geniş alt dolgularla (`clamp(2rem, 3.4vw, 2.75rem)`, mobil `2.25rem`) güçlendirildi; Besmele satırı `line-height: 2.25` + `padding-bottom: 0.5em` ile alt harekeler ve *Mim* kuyruğu için en az 12px'lik ek pay sağlandı.
 - **Besmele taşması ve iOS PWA üst bar uyumu (Faz 30):** `SurahBanner` çerçevesi `h-auto pb-5` ile esnek yüksekliğe alındı; alt iç boşluk masaüstünde `clamp(1.75rem, 3vw, 2.25rem)`, mobilde `1.85rem` olacak şekilde artırıldı ve Besmele satırına `leading-relaxed` / `line-height: 2.2` + `padding-bottom: 0.35em` verilerek alt harekeler ile *Mim* uzantısının çerçeve dışına taşması engellendi. `index.html`'e `viewport-fit=cover`, `apple-mobile-web-app-capable` ve `apple-mobile-web-app-status-bar-style=black-translucent` eklendi; `theme-color` başlangıçta açık krem `#f6f2e6` olarak tanımlandı ve `useTheme` tema değişiminde açık `#f6f2e6` / koyu `#111a16` değerlerini günceller. `ReaderHeader` ve `SiteHeader` üst barlarına `pt-[env(safe-area-inset-top)]` eklendi; okuyucu üst bar yüksekliği `--reader-header-content-h` + güvenli alan toplamı (`--reader-header-h`) olarak hesaplanarak sabit panellerin ve yan çubukların konumuyla uyumlu tutuldu.
 
 ## Tamamlanan Modüller
@@ -181,6 +183,16 @@
 - [x] Faz 28: Üst bardaki sıradaki namaz vakti göstergesinin mobil dikeyde ikon olarak kalması, mobil yatayda vakit adı + sembol birlikte gösterilmesi
 - [x] Faz 30: `SurahBanner` Besmele satırının alt harekeler ve Mim uzantısıyla çerçeveden taşmasının esnek yükseklik, artırılmış alt dolgu ve satır yüksekliğiyle engellenmesi
 - [x] Faz 30: iOS PWA `black-translucent` durum çubuğu, `viewport-fit=cover`, temaya göre dinamik `theme-color` (`#f6f2e6` / `#111a16`) ve üst barlarda `safe-area-inset-top` dolgusuyla çentik alanının kesintisiz bütünleşmesi
+- [x] Faz 31: Sayfa ortasında başlayan surelerin `MushafSurahHeading` çerçevesine `pb-6`, Besmele satırına `line-height: 2.1`, alt pay ve görünür taşma verilmesi; yatay banner'da `truncate` kaldırılıp sarmalı düzene geçilmesi ve `SurahBanner` alt dolgusunun artırılmasıyla Besmele harekelerinin çerçeve alt çizgisi içinde kalması
+
+## Doğrulama (Faz 31)
+
+- `npm run check` (oxlint + `tsc -b` + `vite build`): başarılı; 32 PWA ön-önbellek girdisi. Mevcut 8 `react(set-state-in-effect)` uyarısı korunuyor; yeni uyarı/hata yoktur.
+- Uygulama içi tarayıcı (846px genişlik):
+  - Mâide sayfası `/oku/sayfa/106`: başlık çerçevesi 182,3px yüksekliğinde; Besmele satırı altı ile çerçeve alt kenarı arasında `24px` iç dolgu (`gap: 24px`), `overflow: visible`, satır yüksekliği `2.1` ve `padding-bottom: 0.35em`; yatay taşma yok.
+  - Âl-i İmrân sayfası `/oku/sayfa/50`: aynı dikey banner ölçüleriyle çerçeve alt kenarı Besmele satırının `25px` altında; `scrollWidth = clientWidth = 846`, Besmele harekeleri çerçeve içinde ferahça görünüyor.
+  - Akış modu `/sure/5`: `SurahBanner` çerçevesi `33,5px` alt dolgu payıyla Besmele satırını sarıyor; `overflow: visible`, yatay taşma yok.
+  - Tek satırlık yatay banner (`/oku/sayfa/208`): çerçeve alt payı `13px`, Besmele `overflow: visible` ve `scrollWidth = clientWidth = 846`; taşma veya kırpma yok. Konsol ve sayfa hatası yok.
 
 ## Doğrulama (Faz 28)
 
@@ -489,6 +501,19 @@
 - Üretim bağımlılıkları `npm audit --omit=dev`: 0 güvenlik açığı. (Geliştirme bağımlılığı `vite-plugin-pwa > workbox-build > glob/minimatch` zincirinde 4 orta seviye uyarı; üretim çıktısını etkilemez, zorlayıcı sürüm düşürmesi yapılmadı.)
 
 ## Commit Geçmişi
+
+### 2026-12-16 — Faz 31 tamamlandı
+
+`git log --oneline` (Faz 31 özellik commit'i sonrası):
+
+```text
+53a745b fix: align basmala inside mid-page surah heading frames
+c4f0ed5 docs: record phase 30 progress and verification
+8656de9 fix: contain basmala in surah banner and align iOS PWA safe area
+```
+
+- **53a745b** — `MushafSurahHeading` dikey/yatay banner alt dolgularının artırılması, Besmele satırına `line-height: 2.1` + alt pay + `overflow: visible` verilmesi, yatay banner'da `truncate` yerine sarmalı düzen ve `SurahBanner` çerçeve/Besmele alt boşluklarının genişletilmesi; `npm run check` (oxlint + tsc + vite build) başarılı.
+- Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
 
 ### 2026-12-16 — Faz 30 tamamlandı
 
