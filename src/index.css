@@ -922,8 +922,17 @@ html[data-theme='dark'] .surah-banner-ornament {
 
 .reader-shell.is-landscape-compact .reader-header-subtitle,
 .reader-shell.is-landscape-compact .reader-logo,
+.reader-shell.is-landscape-compact .reader-prayer-label,
 .reader-shell.is-landscape-compact .mobile-bar-label {
   display: none;
+}
+
+.reader-shell.is-landscape-compact .reader-prayer-chip {
+  width: 1.75rem;
+  justify-content: center;
+  gap: 0;
+  padding-left: 0;
+  padding-right: 0;
 }
 
 .reader-shell.is-landscape-compact .reader-header button {

@@ -1,6 +1,7 @@
 import { BookOpen, Menu, PanelLeft, ScrollText, Settings } from 'lucide-react'
 import type { ReadingMode } from '../hooks/useReaderSettings'
 import type { QuranMeta } from '../lib/quran'
+import { PrayerTimeIndicator } from '../prayer/PrayerTimeIndicator'
 import { HeaderQuickJump } from './HeaderQuickJump'
 import { PageJumpBadge } from './PageJumpBadge'
 
@@ -8,7 +9,9 @@ interface ReaderHeaderProps {
   mode: ReadingMode
   catalogOpen: boolean
   settingsOpen: boolean
+  prayerOpen: boolean
   cloudSignedIn: boolean
+  onOpenPrayerTimes: () => void
   title: string
   subtitle: string
   meta: QuranMeta
@@ -26,7 +29,9 @@ export function ReaderHeader({
   mode,
   catalogOpen,
   settingsOpen,
+  prayerOpen,
   cloudSignedIn,
+  onOpenPrayerTimes,
   title,
   subtitle,
   meta,
@@ -120,6 +125,8 @@ export function ReaderHeader({
               <span className="reader-mode-label hidden md:inline">Akış</span>
             </button>
           </div>
+
+          <PrayerTimeIndicator open={prayerOpen} onOpen={onOpenPrayerTimes} />
 
           <button
             type="button"

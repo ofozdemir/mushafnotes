@@ -9,6 +9,7 @@ import {
   LoaderCircle,
   Monitor,
   Moon,
+  MoonStar,
   NotebookPen,
   Sun,
   Volume2,
@@ -37,6 +38,7 @@ interface SettingsPanelProps {
   cloudLastSyncedAt: number | null
   onOpenCloud: () => void
   onOpenQibla: () => void
+  onOpenPrayerTimes: () => void
   onClose: () => void
 }
 
@@ -86,6 +88,7 @@ export function SettingsPanel({
   cloudLastSyncedAt,
   onOpenCloud,
   onOpenQibla,
+  onOpenPrayerTimes,
   onClose,
 }: SettingsPanelProps) {
   useEffect(() => {
@@ -252,6 +255,23 @@ export function SettingsPanel({
                   }`}
                 />
               </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenPrayerTimes}
+              className="flex w-full items-center justify-between gap-3 rounded-xl border border-gold-400/30 bg-parchment-50 px-3 py-2.5 text-left transition hover:border-gold-400"
+            >
+              <span className="flex items-center gap-2.5">
+                <MoonStar className="h-4 w-4 text-gold-600" aria-hidden="true" />
+                <span>
+                  <span className="block text-sm font-bold text-ink-950">Namaz Vakitleri</span>
+                  <span className="block text-[0.64rem] font-semibold text-ink-500">
+                    Diyanet usulü günün vakitleri ve kalan süre
+                  </span>
+                </span>
+              </span>
+              <MoonStar className="h-4 w-4 shrink-0 text-ink-500" aria-hidden="true" />
             </button>
 
             <button

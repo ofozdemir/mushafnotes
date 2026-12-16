@@ -8,6 +8,7 @@ import { SiteHeader } from './components/SiteHeader'
 import { SplashScreen } from './components/SplashScreen'
 import { useAppReady } from './hooks/useAppReady'
 import { isReaderPath } from './lib/readerRoute'
+import { PrayerTimesProvider } from './prayer/PrayerTimesProvider'
 import { ReaderApp } from './reader/ReaderApp'
 
 export function App() {
@@ -33,7 +34,9 @@ export function App() {
   if (isReader) {
     return (
       <>
-        <ReaderApp />
+        <PrayerTimesProvider>
+          <ReaderApp />
+        </PrayerTimesProvider>
         {showSplash && <SplashScreen leaving={phase === 'leaving'} />}
       </>
     )

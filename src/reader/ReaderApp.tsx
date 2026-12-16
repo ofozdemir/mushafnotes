@@ -45,6 +45,7 @@ import {
   type Verse,
 } from '../lib/quran'
 import { parseReaderRoute } from '../lib/readerRoute'
+import { PrayerTimesModal } from '../prayer/PrayerTimesModal'
 import { BookmarkDialog, type BookmarkDraft } from '../notebook/BookmarkDialog'
 import { NotebookPanel, type NotebookTarget } from '../notebook/NotebookPanel'
 import { CatalogSidebar } from './CatalogSidebar'
@@ -75,6 +76,7 @@ export function ReaderApp() {
   const [cloudOpen, setCloudOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [qiblaOpen, setQiblaOpen] = useState(false)
+  const [prayerOpen, setPrayerOpen] = useState(false)
   const [meta, setMeta] = useState<QuranMeta | null>(null)
   const [metaError, setMetaError] = useState<string | null>(null)
   const [metaReload, setMetaReload] = useState(0)
@@ -866,6 +868,7 @@ export function ReaderApp() {
       if (!open) {
         setCloudOpen(false)
         setQiblaOpen(false)
+        setPrayerOpen(false)
       }
       return !open
     })
@@ -873,15 +876,29 @@ export function ReaderApp() {
   const handleCloseSettings = useCallback(() => setSettingsOpen(false), [])
   const handleOpenCloud = useCallback(() => {
     setSettingsOpen(false)
+    setPrayerOpen(false)
     setCloudOpen(true)
   }, [])
   const handleOpenQibla = useCallback(() => {
     setSettingsOpen(false)
     setCloudOpen(false)
+    setPrayerOpen(false)
     setMobileCatalogOpen(false)
     setQiblaOpen(true)
   }, [])
   const handleCloseQibla = useCallback(() => setQiblaOpen(false), [])
+  const handleOpenPrayerTimes = useCallback(() => {
+    setSettingsOpen(false)
+    setCloudOpen(false)
+    setQiblaOpen(false)
+    setMobileCatalogOpen(false)
+    setPrayerOpen(true)
+  }, [])
+  const handleClosePrayerTimes = useCallback(() => setPrayerOpen(false), [])
+  const handleOpenQiblaFromPrayer = useCallback(() => {
+    setPrayerOpen(false)
+    setQiblaOpen(true)
+  }, [])
   const handleReciterChange = useCallback(
     (reciterId: string) => {
       updateSettings({ reciterId })
@@ -957,6 +974,7 @@ export function ReaderApp() {
     onOpenBookmark: handleOpenBookmark,
     onDeleteBookmark: handleDeleteBookmark,
     onOpenQibla: handleOpenQibla,
+    onOpenPrayerTimes: handleOpenPrayerTimes,
   }
 
   const notebookProps = {
@@ -979,6 +997,7 @@ export function ReaderApp() {
         mode={mode}
         catalogOpen={isDesktop ? desktopCatalogOpen : mobileCatalogOpen}
         settingsOpen={settingsOpen}
+        prayerOpen={prayerOpen}
         cloudSignedIn={cloud.signedIn}
         title={headerTitle}
         subtitle={headerSubtitle}
@@ -989,6 +1008,7 @@ export function ReaderApp() {
         onModeChange={handleModeChange}
         onToggleCatalog={handleToggleCatalog}
         onToggleSettings={handleToggleSettings}
+        onOpenPrayerTimes={handleOpenPrayerTimes}
         onJumpToPage={goToPage}
         onGoToVerse={(surah: number, ayah: number) => void handleGoToVerse(surah, ayah)}
       />
@@ -1025,11 +1045,19 @@ export function ReaderApp() {
           cloudLastSyncedAt={cloud.lastSyncedAt}
           onOpenCloud={handleOpenCloud}
           onOpenQibla={handleOpenQibla}
+          onOpenPrayerTimes={handleOpenPrayerTimes}
           onClose={handleCloseSettings}
         />
       )}
 
       {qiblaOpen && <QiblaCompass onClose={handleCloseQibla} />}
+
+      {prayerOpen && (
+        <PrayerTimesModal
+          onClose={handleClosePrayerTimes}
+          onOpenQibla={handleOpenQiblaFromPrayer}
+        />
+      )}
 
       <div className="flex min-h-[calc(100dvh-var(--reader-header-h))]">
         {isDesktop && (

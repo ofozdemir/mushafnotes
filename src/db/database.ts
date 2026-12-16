@@ -88,6 +88,29 @@ export interface AudioClipRecord {
   updatedAt: number
 }
 
+export type PrayerTimeKey = 'imsak' | 'gunes' | 'ogle' | 'ikindi' | 'aksam' | 'yatsi'
+
+export interface PrayerDayRecord {
+  date: string
+  times: Record<PrayerTimeKey, string>
+  hijri: {
+    day: number
+    month: number
+    year: number
+  }
+}
+
+export interface PrayerCalendarRecord {
+  key: string
+  latitude: number
+  longitude: number
+  year: number
+  month: number
+  timezone: string
+  days: PrayerDayRecord[]
+  updatedAt: number
+}
+
 export function createUid(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
@@ -106,6 +129,7 @@ class MushafNotesDatabase extends Dexie {
   verseWords!: Table<VerseWordsRecord, string>
   tafsirs!: Table<TafsirRecord, string>
   audioClips!: Table<AudioClipRecord, string>
+  prayerTimes!: Table<PrayerCalendarRecord, string>
 
   constructor() {
     super('mushafnotes')
@@ -142,6 +166,18 @@ class MushafNotesDatabase extends Dexie {
       verseWords: '&key, updatedAt',
       tafsirs: '&key, updatedAt',
       audioClips: '&key, updatedAt',
+    })
+    this.version(5).stores({
+      notes: '++id, &[page+line], page, updatedAt',
+      bookmarks: '++id, page, createdAt',
+      readingProgress: 'key, page, updatedAt',
+      lastRead: 'key, updatedAt',
+      settings: 'key',
+      tombstones: '&key',
+      verseWords: '&key, updatedAt',
+      tafsirs: '&key, updatedAt',
+      audioClips: '&key, updatedAt',
+      prayerTimes: '&key, updatedAt',
     })
   }
 }
