@@ -33,7 +33,7 @@ export function MushafPage({
 
   return (
     <div className="mushaf-sheet relative mx-auto w-full max-w-[54rem] px-2 sm:px-4">
-      <div className="mushaf-page tezhip-frame relative rounded-[1.55rem] px-3 pb-[calc(1.5rem+12px)] pt-5 sm:px-5 sm:pb-[calc(2rem+12px)] sm:pt-7">
+      <div className="mushaf-page tezhip-frame relative rounded-[1.55rem] px-3 pb-[calc(1.5rem+12px)] pt-5 sm:px-6 sm:pb-[calc(2rem+12px)] sm:pt-7">
         <span className="mushaf-page-corner mushaf-page-corner-tl" aria-hidden="true" />
         <span className="mushaf-page-corner mushaf-page-corner-tr" aria-hidden="true" />
         <span className="mushaf-page-corner mushaf-page-corner-bl" aria-hidden="true" />

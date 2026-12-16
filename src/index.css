@@ -559,7 +559,7 @@
 }
 
 .mushaf-lines-grid {
-  --mushaf-font-size: clamp(1.65rem, 2.2vw, 2.15rem);
+  --mushaf-font-size: clamp(1.65rem, 4.25cqw, 2.4rem);
   --mushaf-line-height: 2.1;
   --mushaf-row-count: 15;
   display: grid;
@@ -568,13 +568,15 @@
     minmax(calc(var(--mushaf-font-size) * var(--mushaf-line-height) * var(--mushaf-fit, 1)), auto)
   );
   height: auto;
-  max-width: 40rem;
-  margin-inline: auto;
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
 }
 
 .mushaf-lines-grid.is-special {
-  --mushaf-font-size: clamp(1.95rem, 2.4vw, 2.3rem);
+  --mushaf-font-size: clamp(1.95rem, 4.8cqw, 2.35rem);
   max-width: 36rem;
+  margin-inline: auto;
 }
 
 .mushaf-line {
@@ -582,19 +584,15 @@
 }
 
 .mushaf-line-text {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   min-width: 0;
   margin: 0;
   height: calc(var(--mushaf-font-size) * var(--mushaf-line-height) * var(--mushaf-fit, 1));
   font-family: var(--font-arabic);
-  font-size: var(--mushaf-font-size);
+  font-size: calc(var(--mushaf-font-size) * var(--mushaf-fit, 1));
   line-height: var(--mushaf-line-height);
   font-weight: 400;
   word-spacing: normal;
   letter-spacing: 0;
-  text-align: center;
   white-space: nowrap;
 }
 
@@ -603,14 +601,14 @@
 }
 
 .mushaf-line-inner {
-  display: inline-block;
-  flex: none;
-  width: max-content;
+  min-width: 100%;
   max-width: none;
   line-height: var(--mushaf-line-height);
   white-space: nowrap;
-  transform: scale(var(--mushaf-fit, 1));
-  transform-origin: center center;
+}
+
+.mushaf-line-inner > .mushaf-token {
+  flex: none;
 }
 
 .mushaf-line-text .ayah-rose {
@@ -1170,7 +1168,7 @@ html[data-theme='dark'] .verse-playing {
 
 @media (max-width: 640px) {
   .mushaf-lines-grid {
-    --mushaf-font-size: clamp(1.45rem, 5.2vw, 1.85rem);
+    --mushaf-font-size: clamp(1.35rem, 5.2cqw, 1.9rem);
     --mushaf-line-height: 2.25;
     max-width: none;
   }
@@ -1193,7 +1191,7 @@ html[data-theme='dark'] .verse-playing {
   }
 
   .mushaf-lines-grid.is-special {
-    --mushaf-font-size: clamp(1.65rem, 5.4vw, 1.95rem);
+    --mushaf-font-size: clamp(1.65rem, 5.4cqw, 1.95rem);
   }
 
   .mushaf-special-frame {
