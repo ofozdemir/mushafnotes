@@ -40,6 +40,7 @@
 | Faz 32 | Koyu temada ayet ve kelime vurgu kontrastı düzeltmesi | Tamamlandı |
 | Faz 33 | Standart Türk alfabesiyle sure adları ve akıllı arama normalizasyonu | Tamamlandı |
 | Faz 34 | Mushaf ayet vurgusu kelime kutularında üst üste binme düzeltmesi | Tamamlandı |
+| Faz 36 | Lafzatullah ve durak işaretleri renklendirmesi (Arapça shaping korunarak) | Tamamlandı |
 
 ## Mimari Kararlar
 
@@ -113,6 +114,7 @@
 - **Koyu temada ayet ve kelime vurgu kontrastı (Faz 32):** `src/index.css` içine Tailwind v4 `@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *))` eklenerek `dark:` yardımcı sınıfları sistem tercihi yerine uygulamanın `data-theme="dark"` kök özniteliğine bağlandı. `VerseView` ve `MushafPage` meal satırlarında açık tema vurguları (`verse-playing bg-emerald-soft/55 ring-1 ring-emerald-deep/20` ve `bg-gold-200/35`) korunurken koyu tema için çalan/seçili ayet `dark:bg-emerald-800/45 dark:ring-amber-300/30`, aktif ayet `dark:bg-amber-400/15 dark:ring-1 dark:ring-amber-300/30` aldı. Arapça metin `text-ink-950 dark:text-[#f5f0e6]` ile her iki temada opak kaldı. `MushafLines` kelime kutucukları için koyu tema kuralları `.mushaf-token-playing` zeminini `rgba(6, 95, 70, 0.45)` ve amber-300/30 halkayla, `.mushaf-token-active` zeminini `rgba(251, 191, 36, 0.15)` ve amber-300/30 halkayla değiştirip metin rengini `#f5f0e6`, opaklığı `1` yaptı; koyu `verse-playing` gölgesi de altın tonlu iç çizgiye güncellendi. Böylece koyu temada kelime/ayet kutucukları açık/beyazımsı zeminden koyu zümrüt-altın tonlu yarı saydam zemine geçti.
 - **Sure başlık kutusu ve Besmele hizalama düzeltmesi (Faz 31):** Sayfa ortasında başlayan surelerin 15 satırlı Mushaf içindeki `MushafSurahHeading` banner'ı `mushaf-surah-heading-stacked` / `mushaf-surah-heading-inline` sınıflarına ayrıldı. Dikey (iki satır kaplayan) banner'a `pb-6` (`1.5rem`), yatay banner'a `pb-3` alt dolgu verildi; Besmele satırına ortak `mushaf-surah-basmala` sınıfıyla `line-height: 2.1`, `padding-bottom: 0.35em` ve `overflow: visible` uygulandı, yatay banner'daki `truncate` kaldırılıp `flex-wrap` ile dar ekranlarda alt satıra sarkması sağlandı. `SurahBanner` çerçevesi `overflow: visible` ve daha geniş alt dolgularla (`clamp(2rem, 3.4vw, 2.75rem)`, mobil `2.25rem`) güçlendirildi; Besmele satırı `line-height: 2.25` + `padding-bottom: 0.5em` ile alt harekeler ve *Mim* kuyruğu için en az 12px'lik ek pay sağlandı.
 - **Besmele taşması ve iOS PWA üst bar uyumu (Faz 30):** `SurahBanner` çerçevesi `h-auto pb-5` ile esnek yüksekliğe alındı; alt iç boşluk masaüstünde `clamp(1.75rem, 3vw, 2.25rem)`, mobilde `1.85rem` olacak şekilde artırıldı ve Besmele satırına `leading-relaxed` / `line-height: 2.2` + `padding-bottom: 0.35em` verilerek alt harekeler ile *Mim* uzantısının çerçeve dışına taşması engellendi. `index.html`'e `viewport-fit=cover`, `apple-mobile-web-app-capable` ve `apple-mobile-web-app-status-bar-style=black-translucent` eklendi; `theme-color` başlangıçta açık krem `#f6f2e6` olarak tanımlandı ve `useTheme` tema değişiminde açık `#f6f2e6` / koyu `#111a16` değerlerini günceller. `ReaderHeader` ve `SiteHeader` üst barlarına `pt-[env(safe-area-inset-top)]` eklendi; okuyucu üst bar yüksekliği `--reader-header-content-h` + güvenli alan toplamı (`--reader-header-h`) olarak hesaplanarak sabit panellerin ve yan çubukların konumuyla uyumlu tutuldu.
+- **Lafzatullah ve durak renklendirmesi (Faz 36):** `src/lib/arabic.ts` içine `arabicWordKey` (hareke, hamzat wasla, üstün elif, tatweel ve Kur'anî işaretleri atıp yalnızca harfleri bırakır; `\u0671/\u0622/\u0623/\u0625` → `ا`, `\u0649` → `ي`), `isLafzatullahWord` (`الله`, `لله`, `بالله`, `تالله`, `والله`, `فالله`, `اللهم`, `رب`, `ربي`, `ربك`, `ربكم`, `ربه`, `ربهم`, `ربنا`) ve `splitArabicText` eklendi. `splitArabicText` metni **yalnızca boşluktan** böler: boşlukla ayrılmış bağımsız durak kümeleri (`\u06D6–\u06DC`, `\u06DE` ۞, `\u06E9` ۩) `waqf`, diğerleri `word` segmenti olur; kelime içine yapışık işaretler (ör. `عِوَجَاۜ`, `وَيَبْصُۜطُ`) asla bölünmez, böylece Arapça harf birleşimi (shaping) bozulmaz. Yeni `src/reader/ArabicText.tsx` bileşeni yalnızca tam kelime ve bağımsız durak segmentlerini `text-red-700 dark:text-red-400` sınıflı `<span>` içine alır; `MushafLines` (token metni) ve `VerseView` (ayet metni) bu bileşeni kullanır. `ReaderSettings.colorLafzatullah` (varsayılan `true`) Ayarlar menüsündeki **“Lafzatullah ve Durakları Renklendir”** anahtarıyla yönetilir ve `ReaderApp` → `MushafPage` / `ScrollReader` → `MushafLines` / `VerseView` zinciriyle aktarılır.
 
 ## Tamamlanan Modüller
 
@@ -191,6 +193,13 @@
 - [x] Faz 32: Koyu temada Mushaf kelime kutucukları ile Akış/Mushaf ayet vurgularında açık renkli yarı saydam zemin yerine `data-theme="dark"` bağlı koyu zümrüt/altın yarı saydam zemin, amber halka ve opak `#f5f0e6` metin rengi
 - [x] Faz 33: 114 surenin Türkçe adlarındaki `â`, `î`, `û`, `Â`, `Î`, `Û` karakterlerinin standart Türk harflerine dönüştürülmesi; Fihrist aramanın `normalizeTurkishSearch(text)` ile Türkçe küçük harf, şapka ve kesme/tire duyarsız hale getirilmesi; "Okumaya Devam Et" bildiriminde eski kayıtlardaki şapkalı adların da normalize edilmesi
 - [x] Faz 34: Mushaf görünümünde seçili/dinlenen ayetin vurgulanan kelime kutularının `inline-block`, `py-[1px]`, `leading-normal` ile satır yüksekliği içinde kalması; tekil `border`/`ring`/`box-shadow` çerçevelerinin kaldırılıp yumuşak `bg-emerald-600/12` (açık tema) ve `bg-emerald-800/35` (koyu tema) zemin ile `rounded-sm` kullanılarak kesintisiz görünüm sağlanması
+- [x] Faz 36: `arabicWordKey` + `isLafzatullahWord` + `splitArabicText` ile yalnızca tam kelime (`الله`, `لله`, `بالله`, `تالله`, `والله`, `فالله`, `اللهم`, `رب` ve türevleri) ve boşlukla ayrılmış bağımsız durak işaretlerinin (`\u06D6–\u06DC`, `۞`, `۩`) `text-red-700 dark:text-red-400` ile renklendirilmesi; `ArabicText` bileşeninin `MushafLines` ve `VerseView`'a bağlanması, Ayarlar'da varsayılan açık “Lafzatullah ve Durakları Renklendir” anahtarı
+
+## Doğrulama (Faz 36)
+
+- `npm run lint` (oxlint) ve `npm run build` (`tsc -b` + `vite build`): başarılı; 32 PWA ön-önbellek girdisi. Mevcut 8 `react(set-state-in-effect)` uyarısı korunuyor; yeni uyarı/hata yoktur.
+- Playwright kullanılmadı. Veri doğrulaması (Node 22 doğrudan TS import): 604 Mushaf sayfasında 3501 Lafzatullah/Rabb kelimesi ve 4577 bağımsız durak işareti eşleşti; `ٱللَّهِ ۗ` → `[word, space, waqf]`, `۞ إِنَّ` → `[waqf, space, word]`, `ٱلْعَظِيمِ ۩‏` → `[word, space, waqf]`; kelime içine yapışık `عِوَجَاۜ` tek parça kaldı ve bölünmedi.
+- Çalışma ağacı başlangıçta yalnızca izlenmeyen `PROMPT.md` dışında temizdi; geri alınacak kelime içi `<span>` parçalayan kod yoktu.
 
 ## Doğrulama (Faz 34)
 
@@ -910,3 +919,17 @@ cb8349e fix: disable browser autofill suggestions on search input
 
 - Faz 35 kapsamındaki **ec53069** (`feat: justify Mushaf lines edge to edge`) ve buna ait **dffeb60** (`docs: record phase 35 progress and verification`) commit'leri `git revert` ile geri alındı; `src/index.css`, `src/reader/MushafLines.tsx` ve `src/reader/MushafPage.tsx` Faz 34'teki haline döndü.
 - Bu geri alma notu ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
+
+### 2026-12-17 — Faz 36 tamamlandı
+
+`git log --oneline` (Faz 36 özellik commit'i sonrası):
+
+```text
+b19dd86 feat: color Lafzatullah words and waqf marks safely
+de92cb9 docs: record phase 35 rollback
+823e997 Revert "feat: justify Mushaf lines edge to edge"
+19ddb5f Revert "docs: record phase 35 progress and verification"
+```
+
+- **b19dd86** — `src/lib/arabic.ts` içine `arabicWordKey`, `isLafzatullahWord` ve `splitArabicText` eklendi; `src/reader/ArabicText.tsx` yalnızca tam kelime (Lafzatullah/Rabb) ve boşlukla ayrılmış bağımsız durak işaretlerini `text-red-700 dark:text-red-400` ile boyar. `MushafLines` ve `VerseView` bileşenleri bu güvenli bileşene geçirildi; `ReaderSettings.colorLafzatullah` (varsayılan `true`) ve Ayarlar menüsündeki **“Lafzatullah ve Durakları Renklendir”** anahtarı eklendi.
+- Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
