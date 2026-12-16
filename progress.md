@@ -38,6 +38,7 @@
 | Faz 30 | Besmele çerçeve taşması ve iOS PWA üst durum çubuğu uyumu | Tamamlandı |
 | Faz 31 | Sure başlık kutusu ve Besmele hizalama düzeltmesi | Tamamlandı |
 | Faz 32 | Koyu temada ayet ve kelime vurgu kontrastı düzeltmesi | Tamamlandı |
+| Faz 33 | Standart Türk alfabesiyle sure adları ve akıllı arama normalizasyonu | Tamamlandı |
 
 ## Mimari Kararlar
 
@@ -187,6 +188,13 @@
 - [x] Faz 30: iOS PWA `black-translucent` durum çubuğu, `viewport-fit=cover`, temaya göre dinamik `theme-color` (`#f6f2e6` / `#111a16`) ve üst barlarda `safe-area-inset-top` dolgusuyla çentik alanının kesintisiz bütünleşmesi
 - [x] Faz 31: Sayfa ortasında başlayan surelerin `MushafSurahHeading` çerçevesine `pb-6`, Besmele satırına `line-height: 2.1`, alt pay ve görünür taşma verilmesi; yatay banner'da `truncate` kaldırılıp sarmalı düzene geçilmesi ve `SurahBanner` alt dolgusunun artırılmasıyla Besmele harekelerinin çerçeve alt çizgisi içinde kalması
 - [x] Faz 32: Koyu temada Mushaf kelime kutucukları ile Akış/Mushaf ayet vurgularında açık renkli yarı saydam zemin yerine `data-theme="dark"` bağlı koyu zümrüt/altın yarı saydam zemin, amber halka ve opak `#f5f0e6` metin rengi
+- [x] Faz 33: 114 surenin Türkçe adlarındaki `â`, `î`, `û`, `Â`, `Î`, `Û` karakterlerinin standart Türk harflerine dönüştürülmesi; Fihrist aramanın `normalizeTurkishSearch(text)` ile Türkçe küçük harf, şapka ve kesme/tire duyarsız hale getirilmesi; "Okumaya Devam Et" bildiriminde eski kayıtlardaki şapkalı adların da normalize edilmesi
+
+## Doğrulama (Faz 33)
+
+- `npm run check` (oxlint + `tsc -b` + `vite build`): başarılı; 32 PWA ön-önbellek girdisi. Mevcut 8 `react(set-state-in-effect)` uyarısı korunuyor; yeni uyarı/hata yoktur.
+- `normalizeTurkishSearch` doğrulaması (Node 22 `--experimental-strip-types`): `enam` ve `En’âm` → `En'am`, `ali imran` ve `Âl-i İmrân` → `Al-i İmran`, `nisa` → `Nisa`, `yunus` → `Yunus`, `fatiha`/`Fâtiha` → `Fatiha`, `ibrahim` → `İbrahim`, `Şuarâ` → `Şuara`, `NAS` → `Nasr` sorguları eşleşti.
+- Veri doğrulaması: `public/quran/meta.json` ve 114 sure parçasının tamamında şapkalı sure adı kalmadı; meta ve parça adları birebir tutarlı. Eski kayıtlar için `normalizeSurahName('Âl-i İmrân')` → `Al-i İmran`.
 
 ## Doğrulama (Faz 32)
 
@@ -512,6 +520,20 @@
 - Üretim bağımlılıkları `npm audit --omit=dev`: 0 güvenlik açığı. (Geliştirme bağımlılığı `vite-plugin-pwa > workbox-build > glob/minimatch` zincirinde 4 orta seviye uyarı; üretim çıktısını etkilemez, zorlayıcı sürüm düşürmesi yapılmadı.)
 
 ## Commit Geçmişi
+
+### 2026-12-16 — Faz 33 tamamlandı
+
+`git log --oneline` (Faz 33 özellik commit'i sonrası):
+
+```text
+f64c596 feat: standardize Turkish surah names and smart search normalization
+4aab803 fix: improve dark mode verse highlight contrast
+7226871 docs: record phase 31 progress and verification
+53a745b fix: align basmala inside mid-page surah heading frames
+```
+
+- **f64c596** — `public/quran/meta.json` ve `surahs/*.json` içindeki 114 surenin Türkçe adlarından `â/î/û/Â/Î/Û` karakterleri standart Türk alfabesine dönüştürüldü (`Fatiha`, `Al-i İmran`, `Nisa`, `Maide`, `En'am`, `A'raf`, `Enfal`, `Yunus` vb.); `scripts/generate-quran-data.mjs` aynı dönüşümü üretim sırasında uygulayacak şekilde güncellendi. Ortak `src/lib/search.ts` modülüne `normalizeTurkishSearch` (`toLocaleLowerCase('tr-TR')`, şapka ve `'`, `’`, `-` temizliği) eklendi ve Fihrist filtrelerinde kullanıldı; `formatLastReadLocation` eski kayıtlardaki şapkalı sure adlarını `normalizeSurahName` ile dönüştürdü; ana sayfa önizlemesindeki `Fâtiha` → `Fatiha` yapıldı.
+- Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
 
 ### 2026-12-16 — Faz 32 tamamlandı
 
