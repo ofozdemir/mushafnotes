@@ -35,6 +35,7 @@
 | Faz 27 | Kıble Pusulası izin akışı ve cihazlar arası "Devam Et" bildirimi düzeltmesi | Tamamlandı |
 | Faz 28 | Arayüz sadeleştirme, yer imi işaretleri ve namaz vakti düzenlemeleri | Tamamlandı |
 | Faz 29 | Yer imi otomatik isimlendirme ve Fihrist'te satır içi yeniden adlandırma | Tamamlandı |
+| Faz 30 | Besmele çerçeve taşması ve iOS PWA üst durum çubuğu uyumu | Tamamlandı |
 
 ## Mimari Kararlar
 
@@ -105,6 +106,7 @@
 - **Kıble Pusulası izin akışı (Faz 27):** `QiblaCompass` açılışta `navigator.geolocation` isteğini otomatik çağırmaz; konum izni henüz verilmediyse ortada belirgin **“Konum ve Pusula İzni Ver”** düğmesi gösterir. Tek tıklamada (`onClick` senkron çağrı zinciri) önce `getCurrentPosition({ enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 })`, ardından `DeviceOrientationEvent.requestPermission` mevcutsa iOS yön sensörü izin isteği çağrılır. Konum izni kalıcı engellendiğinde (`err.code === 1`) modalın altında Türkiye (81 il) / Dünya şehirlerini içeren **Türkiye / Dünya Şehir Seçici** açılır; seçilen şehrin koordinatlarıyla Kıble açısı, yön tarifi ve mesafe hesaplanır.
 - **Cihazlar arası “Okumaya Devam Et” sağlamlaştırması (Faz 27):** `lastRead.updatedAt` yalnızca kullanıcı oturumda aktif olarak sayfa/ayet değiştirdiğinde yazılır; ilk açılışta `userNavigatedRef`/`progressDirtyRef` ve Mushaf sayfa verisi eşleşmesi korunarak mevcut açık sayfanın `Date.now()` ile ezilmesi engellenir. `ScrollReader` programatik ilk kaydırma/smooth scroll olaylarını kullanıcı niyeti algısıyla ayırarak başlangıç `updatedAt` değerini korur. Drive `lastRead` kontrolü uygulama açılışı, `visibilitychange` ve 30 saniyelik hafif zamanlayıcıyla sürer; farklı `deviceId`, farklı sayfa veya ayet ve `×` ile reddedilmemiş `updatedAt` koşulunda `ContinueReadingBanner` gösterilir. Bulut panelindeki **“Şimdi Eşitle”** düğmesi eşitleme sonrası Drive’daki diğer cihaz konumunu da kontrol edip farklıysa bildirimi tetikler.
 - **Arayüz sadeleştirme, yer imi işaretleri ve namaz vakti düzenlemeleri (Faz 28):** `ReaderApp` yer imli ayet anahtarlarını (`bookmarkedVerseKeys`) ve defter satırlarını türetip `MushafPage`, `MushafLines`, `ScrollReader` ve `NotebookPanel` bileşenlerine geçirir. Yer imli ayetlerin Mushaf satırlarında `AyahRose` yanında, sayfa altı meal listesinde ve `VerseView` akış/meal görünümünde `Bookmark` ikonu `text-red-600 fill-red-600` sınıflarıyla gösterilir; yer imi kaldırılınca kaybolur. `PrayerTimesModal` aktif vakit satırındaki `Aktif` rozeti kaldırıldı, vurgulu arka plan/çerçeve korundu. `SettingsPanel` yalnızca uygulama ayarlarına indirildi; Namaz Vakitleri ve Kıble Pusulası kısayolları yalnızca Fihrist/katalogda kalır. Defter satırlarındaki sağdaki sabit `BookmarkPlus` düğmeleri kaldırıldı; satır numarası bir düğmeye dönüştürülüp dokunulunca satır yer imi eklenip kaldırılıyor ve yer imli satır numarası yanında kırmızı `Bookmark` ikonu ile kırmızı vurgu gösteriliyor. Üst bardaki `PrayerTimeIndicator` etiketi mobil dikeyde gizli kalırken yatay (`landscape`) ve `sm+` genişliklerde vakit adı + ikon birlikte gösteriliyor; kompakt yatay CSS'teki gizleme ve daraltma kuralları kaldırıldı.
+- **Besmele taşması ve iOS PWA üst bar uyumu (Faz 30):** `SurahBanner` çerçevesi `h-auto pb-5` ile esnek yüksekliğe alındı; alt iç boşluk masaüstünde `clamp(1.75rem, 3vw, 2.25rem)`, mobilde `1.85rem` olacak şekilde artırıldı ve Besmele satırına `leading-relaxed` / `line-height: 2.2` + `padding-bottom: 0.35em` verilerek alt harekeler ile *Mim* uzantısının çerçeve dışına taşması engellendi. `index.html`'e `viewport-fit=cover`, `apple-mobile-web-app-capable` ve `apple-mobile-web-app-status-bar-style=black-translucent` eklendi; `theme-color` başlangıçta açık krem `#f6f2e6` olarak tanımlandı ve `useTheme` tema değişiminde açık `#f6f2e6` / koyu `#111a16` değerlerini günceller. `ReaderHeader` ve `SiteHeader` üst barlarına `pt-[env(safe-area-inset-top)]` eklendi; okuyucu üst bar yüksekliği `--reader-header-content-h` + güvenli alan toplamı (`--reader-header-h`) olarak hesaplanarak sabit panellerin ve yan çubukların konumuyla uyumlu tutuldu.
 
 ## Tamamlanan Modüller
 
@@ -177,6 +179,8 @@
 - [x] Faz 28: Namaz Vakitleri modalında aktif vakit satırındaki `Aktif` rozetinin kaldırılması (vurgulu satır korunarak) ve Ayarlar menüsünden Namaz Vakitleri/Kıble Pusulası kartlarının çıkarılıp yalnızca Fihrist'te bırakılması
 - [x] Faz 28: Mobil Çalışma Defteri'nde sağdaki sabit yer imi düğmelerinin kaldırılıp satır numarasına dokunarak yer imi ekleme/kaldırma ve satır numarası yanında kırmızı yer imi işareti gösterilmesi
 - [x] Faz 28: Üst bardaki sıradaki namaz vakti göstergesinin mobil dikeyde ikon olarak kalması, mobil yatayda vakit adı + sembol birlikte gösterilmesi
+- [x] Faz 30: `SurahBanner` Besmele satırının alt harekeler ve Mim uzantısıyla çerçeveden taşmasının esnek yükseklik, artırılmış alt dolgu ve satır yüksekliğiyle engellenmesi
+- [x] Faz 30: iOS PWA `black-translucent` durum çubuğu, `viewport-fit=cover`, temaya göre dinamik `theme-color` (`#f6f2e6` / `#111a16`) ve üst barlarda `safe-area-inset-top` dolgusuyla çentik alanının kesintisiz bütünleşmesi
 
 ## Doğrulama (Faz 28)
 
@@ -485,6 +489,19 @@
 - Üretim bağımlılıkları `npm audit --omit=dev`: 0 güvenlik açığı. (Geliştirme bağımlılığı `vite-plugin-pwa > workbox-build > glob/minimatch` zincirinde 4 orta seviye uyarı; üretim çıktısını etkilemez, zorlayıcı sürüm düşürmesi yapılmadı.)
 
 ## Commit Geçmişi
+
+### 2026-12-16 — Faz 30 tamamlandı
+
+`git log --oneline` (Faz 30 özellik commit'i sonrası):
+
+```text
+8656de9 fix: contain basmala in surah banner and align iOS PWA safe area
+6e26b6b docs: record phase 29 progress and verification
+90a0dae feat: auto-name note bookmarks and allow inline bookmark rename
+```
+
+- **8656de9** — `SurahBanner` çerçevesinin esnek yüksekliğe alınması, alt dolgu ve Besmele satır yüksekliğinin artırılmasıyla Besmele taşmasının giderilmesi; iOS PWA durum çubuğu meta etiketleri, temaya göre dinamik `theme-color` renkleri (`#f6f2e6` / `#111a16`), `viewport-fit=cover` ve üst barlarda `pt-[env(safe-area-inset-top)]` güvenli alan uyumu; `npm run check` (oxlint + tsc + vite build) başarılı.
+- Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
 
 ### 2026-12-16 — Faz 28 tamamlandı
 
