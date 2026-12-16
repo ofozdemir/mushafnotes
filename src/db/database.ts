@@ -1,5 +1,6 @@
 import Dexie, { type Table } from 'dexie'
 import { notifyLocalChange } from '../cloud/syncBus'
+import { getDeviceIdentity, type LastRead } from '../lib/lastRead'
 
 export interface NoteRecord {
   id?: number
@@ -36,6 +37,10 @@ export interface ReadingProgressRecord {
   surah?: number
   verseKey?: string
   updatedAt: number
+}
+
+export interface LastReadRecord extends LastRead {
+  key: string
 }
 
 export interface SettingRecord {
@@ -95,6 +100,7 @@ class MushafNotesDatabase extends Dexie {
   notes!: Table<NoteRecord, number>
   bookmarks!: Table<BookmarkRecord, number>
   readingProgress!: Table<ReadingProgressRecord, string>
+  lastRead!: Table<LastReadRecord, string>
   settings!: Table<SettingRecord, string>
   tombstones!: Table<TombstoneRecord, string>
   verseWords!: Table<VerseWordsRecord, string>
@@ -126,23 +132,66 @@ class MushafNotesDatabase extends Dexie {
       tafsirs: '&key, updatedAt',
       audioClips: '&key, updatedAt',
     })
+    this.version(4).stores({
+      notes: '++id, &[page+line], page, updatedAt',
+      bookmarks: '++id, page, createdAt',
+      readingProgress: 'key, page, updatedAt',
+      lastRead: 'key, updatedAt',
+      settings: 'key',
+      tombstones: '&key',
+      verseWords: '&key, updatedAt',
+      tafsirs: '&key, updatedAt',
+      audioClips: '&key, updatedAt',
+    })
   }
 }
 
 export const db = new MushafNotesDatabase()
 
-export async function saveProgress(page: number, surah?: number, verseKey?: string) {
+export interface SaveLastReadInput {
+  page: number
+  surahId: number
+  surahName: string
+  ayahNumber: number
+  updatedAt?: number
+}
+
+export async function saveLastRead(input: SaveLastReadInput): Promise<LastRead | undefined> {
+  const identity = getDeviceIdentity()
+  const updatedAt = input.updatedAt ?? Date.now()
+  const lastRead: LastRead = {
+    page: Math.min(604, Math.max(1, Math.round(input.page))),
+    surahId: Math.min(114, Math.max(1, Math.round(input.surahId))),
+    surahName: input.surahName,
+    ayahNumber: Math.max(1, Math.round(input.ayahNumber)),
+    updatedAt,
+    deviceId: identity.deviceId,
+    deviceLabel: identity.deviceLabel,
+  }
   try {
+    await db.lastRead.put({ key: 'last', ...lastRead })
     await db.readingProgress.put({
       key: 'last',
-      page,
-      surah,
-      verseKey,
-      updatedAt: Date.now(),
+      page: lastRead.page,
+      surah: lastRead.surahId,
+      verseKey: `${lastRead.surahId}:${lastRead.ayahNumber}`,
+      updatedAt,
     })
     notifyLocalChange()
   } catch {
     // IndexedDB kullanılamıyorsa okuma deneyimi kesilmez.
+  }
+  return lastRead
+}
+
+export async function getLocalLastRead(): Promise<LastRead | undefined> {
+  try {
+    const record = await db.lastRead.get('last')
+    if (!record) return undefined
+    const { key: _key, ...lastRead } = record
+    return lastRead
+  } catch {
+    return undefined
   }
 }
 

@@ -511,6 +511,21 @@
   animation: page-enter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.continue-reading-banner {
+  animation: continue-banner-enter 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes continue-banner-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @keyframes page-enter {
   from {
     opacity: 0.35;
@@ -1032,6 +1047,11 @@ html[data-theme='dark'] .reader-shell-bg {
     radial-gradient(circle at 12% 0%, rgba(220, 189, 120, 0.1), transparent 38%),
     radial-gradient(circle at 88% 10%, rgba(42, 138, 109, 0.1), transparent 34%),
     linear-gradient(180deg, #111815 0%, #0d1310 100%);
+}
+
+html[data-theme='dark'] .continue-reading-banner {
+  background-color: rgba(24, 34, 30, 0.97);
+  box-shadow: 0 22px 55px -24px rgba(0, 0, 0, 0.8);
 }
 
 html[data-theme='dark'] .splash-screen {

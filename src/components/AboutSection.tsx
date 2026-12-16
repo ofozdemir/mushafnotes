@@ -67,7 +67,7 @@ export function AboutSection() {
               Kur'an Defteri hesap açmanızı zorunlu tutmaz. Notlarınız, yer imleriniz ve okuma geçmişiniz önce
               kullandığınız cihazda saklanır; internet olmasa bile Mushaf'ı okuyabilir ve defterinize yazabilirsiniz.
               Dilerseniz Google hesabınızla giriş yaparak bu bilgileri kendi Google Drive alanınıza yedekler, başka
-              bir cihazda kaldığınız sayfadan devam edersiniz.
+              bir cihazda kaldığınız yerden devam etmek için zarif bir bildirim alırsınız.
             </p>
             <p>
               Uygulama bağımsız bir çalışmadır; resmî bir kurum yayını değildir. Amacı, Kur'an okumayı ve üzerine

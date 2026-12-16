@@ -23,7 +23,8 @@ import {
   type CloudUser,
   type StoredSession,
 } from './googleAuth'
-import { subscribeSyncChanges } from './syncBus'
+import type { LastRead } from '../lib/lastRead'
+import { notifyRemoteSync, subscribeSyncChanges } from './syncBus'
 
 export type CloudStatus =
   | 'unconfigured'
@@ -57,9 +58,14 @@ let state: CloudSyncState = {
 let session: StoredSession | null = null
 let initialized = false
 let activeSync: Promise<boolean> | null = null
+let activeRemoteCheck: Promise<void> | null = null
 let rerunRequested = false
 let syncTimer: number | null = null
 const listeners = new Set<(next: CloudSyncState) => void>()
+
+function publishRemoteLastRead(lastRead: LastRead | null | undefined) {
+  notifyRemoteSync({ lastRead: lastRead ?? null })
+}
 
 function readLastSyncedAt(): number | null {
   try {
@@ -156,6 +162,7 @@ async function performSync(): Promise<boolean> {
     const fileId = file?.id ?? (await createBackupFile(accessToken))
     await uploadBackup(accessToken, fileId, merged)
     await applyMergedBackup(merged)
+    publishRemoteLastRead(remote?.lastRead)
 
     const lastSyncedAt = Date.now()
     writeLastSyncedAt(lastSyncedAt)
@@ -190,6 +197,31 @@ export function syncNow(): Promise<boolean> {
   })
 
   return activeSync
+}
+
+// Sekme odağa geldiğinde Drive'daki lastRead kaydını sessizce okur; hata durumunu arayüze taşımaz.
+export function checkRemoteLastRead(): Promise<void> {
+  if (!session || !state.configured) return Promise.resolve()
+  if (session.expiresAt <= Date.now() + 5_000) return Promise.resolve()
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.resolve()
+  if (activeRemoteCheck) return activeRemoteCheck
+
+  const accessToken = session.accessToken
+  activeRemoteCheck = (async () => {
+    try {
+      const file = await findBackupFile(accessToken)
+      if (!file) return
+      const remoteRaw = await downloadBackup(accessToken, file.id)
+      const remote = remoteRaw ? parseCloudBackup(remoteRaw) : null
+      publishRemoteLastRead(remote?.lastRead)
+    } catch {
+      // Arka plan kontrolü sessizce yutulur; durum yalnızca normal eşitlemede güncellenir.
+    } finally {
+      activeRemoteCheck = null
+    }
+  })()
+
+  return activeRemoteCheck
 }
 
 export async function signInToGoogle(): Promise<boolean> {
@@ -263,7 +295,11 @@ export function initCloudSync() {
   })
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible' || !session) return
+    void checkRemoteLastRead()
     const last = state.lastSyncedAt ?? 0
     if (Date.now() - last > 60_000) scheduleSync(200)
+  })
+  window.addEventListener('focus', () => {
+    if (session) void checkRemoteLastRead()
   })
 }

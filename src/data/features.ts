@@ -48,7 +48,7 @@ export const features: Feature[] = [
     icon: Cloud,
     title: 'Kendi Drive’ınızda yedek',
     description:
-      'İsterseniz notlarınızı, yer imlerinizi ve kaldığınız yeri kendi Google Drive’ınıza yedekleyin. Yeni cihazda kaldığınız sayfa açılır.',
+      'İsterseniz notlarınızı, yer imlerinizi ve kaldığınız yeri kendi Google Drive’ınıza yedekleyin. Başka cihazda kaldığınız yerden devam etmek için “Okumaya Devam Et” bildirimi alırsınız.',
     meta: 'İsteğe bağlı · appDataFolder',
   },
 ]

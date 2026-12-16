@@ -235,7 +235,8 @@ export function CloudPanel({
             <p className="text-[0.74rem] font-medium leading-5 text-ink-700">
               İsterseniz notlarınızı, yer imlerinizi ve son kaldığınız sayfayı Google hesabınızın
               özel uygulama klasörüne yedekleyin. Başka bir cihazda giriş yaptığınızda yedek
-              otomatik olarak birleştirilir ve son kaldığınız sayfa açılır. Yerel kullanım her
+              otomatik olarak birleştirilir; diğer cihazda daha yeni bir okuma konumu varsa ekranı
+              zorla değiştirmeden “Okumaya Devam Et” bildirimi gösterilir. Yerel kullanım her
               zaman açıktır.
             </p>
 

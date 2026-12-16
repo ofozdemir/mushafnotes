@@ -6,7 +6,7 @@ import {
   type BookmarkRecord,
   type NoteRecord,
 } from '../db/database'
-import { notifyRemoteSync } from './syncBus'
+import type { LastRead } from '../lib/lastRead'
 
 export interface CloudNote {
   page: number
@@ -33,6 +33,8 @@ export interface CloudProgress {
   updatedAt: number
 }
 
+export type CloudLastRead = LastRead
+
 export interface CloudTombstones {
   notes: Record<string, number>
   bookmarks: Record<string, number>
@@ -45,6 +47,7 @@ export interface CloudBackup {
   notes: CloudNote[]
   bookmarks: CloudBookmark[]
   readingProgress?: CloudProgress
+  lastRead?: CloudLastRead
   tombstones: CloudTombstones
 }
 
@@ -143,6 +146,38 @@ export function parseCloudBackup(value: unknown): CloudBackup | null {
     }
   }
 
+  let lastRead: CloudLastRead | undefined
+  const remoteLastRead = value.lastRead
+  if (
+    isRecord(remoteLastRead) &&
+    isFiniteNumber(remoteLastRead.page) &&
+    isFiniteNumber(remoteLastRead.updatedAt) &&
+    typeof remoteLastRead.deviceId === 'string' &&
+    remoteLastRead.deviceId
+  ) {
+    const verseKey = typeof remoteLastRead.verseKey === 'string' ? remoteLastRead.verseKey : ''
+    const [verseSurah, verseAyah] = verseKey.split(':').map(Number)
+    const surahId = isFiniteNumber(remoteLastRead.surahId)
+      ? Math.round(remoteLastRead.surahId)
+      : Number.isFinite(verseSurah)
+        ? verseSurah
+        : 1
+    const ayahNumber = isFiniteNumber(remoteLastRead.ayahNumber)
+      ? Math.round(remoteLastRead.ayahNumber)
+      : Number.isFinite(verseAyah)
+        ? verseAyah
+        : 1
+    lastRead = {
+      page: Math.round(remoteLastRead.page),
+      surahId: surahId >= 1 && surahId <= 114 ? surahId : 1,
+      surahName: typeof remoteLastRead.surahName === 'string' ? remoteLastRead.surahName : '',
+      ayahNumber: ayahNumber >= 1 ? ayahNumber : 1,
+      updatedAt: remoteLastRead.updatedAt,
+      deviceId: remoteLastRead.deviceId,
+      deviceLabel: typeof remoteLastRead.deviceLabel === 'string' ? remoteLastRead.deviceLabel : '',
+    }
+  }
+
   return {
     version: 1,
     app: 'mushafnotes',
@@ -150,6 +185,7 @@ export function parseCloudBackup(value: unknown): CloudBackup | null {
     notes,
     bookmarks,
     readingProgress,
+    lastRead,
     tombstones: readTombstones(value.tombstones),
   }
 }
@@ -211,6 +247,11 @@ export function mergeBackups(
     readingProgress = remote.readingProgress
   }
 
+  let lastRead = local.lastRead
+  if (remote?.lastRead && (!lastRead || remote.lastRead.updatedAt > lastRead.updatedAt)) {
+    lastRead = remote.lastRead
+  }
+
   return {
     version: 1,
     app: 'mushafnotes',
@@ -218,15 +259,17 @@ export function mergeBackups(
     notes: Array.from(notesMap.values()),
     bookmarks: Array.from(bookmarksMap.values()),
     readingProgress,
+    lastRead,
     tombstones,
   }
 }
 
 export async function exportLocalBackup(): Promise<CloudBackup> {
-  const [notes, bookmarkRows, progress, tombstoneRows] = await Promise.all([
+  const [notes, bookmarkRows, progress, lastReadRecord, tombstoneRows] = await Promise.all([
     db.notes.toArray(),
     db.bookmarks.toArray(),
     db.readingProgress.get('last'),
+    db.lastRead.get('last'),
     db.tombstones.toArray(),
   ])
 
@@ -276,6 +319,17 @@ export async function exportLocalBackup(): Promise<CloudBackup> {
           surah: progress.surah,
           verseKey: progress.verseKey,
           updatedAt: progress.updatedAt,
+        }
+      : undefined,
+    lastRead: lastReadRecord
+      ? {
+          page: lastReadRecord.page,
+          surahId: lastReadRecord.surahId,
+          surahName: lastReadRecord.surahName,
+          ayahNumber: lastReadRecord.ayahNumber,
+          updatedAt: lastReadRecord.updatedAt,
+          deviceId: lastReadRecord.deviceId,
+          deviceLabel: lastReadRecord.deviceLabel,
         }
       : undefined,
     tombstones,
@@ -345,39 +399,12 @@ export async function applyMergedBackup(backup: CloudBackup): Promise<void> {
     })),
   ]
 
-  const existingProgress = await db.readingProgress.get('last')
-  const nextProgress = backup.readingProgress
-  const progressUpdated = nextProgress
-    ? !existingProgress ||
-      existingProgress.page !== nextProgress.page ||
-      existingProgress.surah !== nextProgress.surah ||
-      existingProgress.verseKey !== nextProgress.verseKey ||
-      existingProgress.updatedAt !== nextProgress.updatedAt
-    : Boolean(existingProgress)
-
-  await db.transaction(
-    'rw',
-    [db.notes, db.bookmarks, db.readingProgress, db.tombstones],
-    async () => {
-      if (notesToDelete.length > 0) await db.notes.bulkDelete(notesToDelete)
-      if (notesToPut.length > 0) await db.notes.bulkPut(notesToPut)
-      if (bookmarksToDelete.length > 0) await db.bookmarks.bulkDelete(bookmarksToDelete)
-      if (bookmarksToPut.length > 0) await db.bookmarks.bulkPut(bookmarksToPut)
-      if (backup.readingProgress) {
-        await db.readingProgress.put({
-          key: 'last',
-          page: backup.readingProgress.page,
-          surah: backup.readingProgress.surah,
-          verseKey: backup.readingProgress.verseKey,
-          updatedAt: backup.readingProgress.updatedAt,
-        })
-      } else {
-        await db.readingProgress.delete('last')
-      }
-      await db.tombstones.clear()
-      if (tombstoneRows.length > 0) await db.tombstones.bulkPut(tombstoneRows)
-    },
-  )
-
-  notifyRemoteSync({ progressUpdated })
+  await db.transaction('rw', [db.notes, db.bookmarks, db.tombstones], async () => {
+    if (notesToDelete.length > 0) await db.notes.bulkDelete(notesToDelete)
+    if (notesToPut.length > 0) await db.notes.bulkPut(notesToPut)
+    if (bookmarksToDelete.length > 0) await db.bookmarks.bulkDelete(bookmarksToDelete)
+    if (bookmarksToPut.length > 0) await db.bookmarks.bulkPut(bookmarksToPut)
+    await db.tombstones.clear()
+    if (tombstoneRows.length > 0) await db.tombstones.bulkPut(tombstoneRows)
+  })
 }

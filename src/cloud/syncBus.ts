@@ -1,7 +1,9 @@
+import type { LastRead } from '../lib/lastRead'
+
 export type SyncChangeSource = 'local' | 'remote'
 
 export interface SyncChangeDetail {
-  progressUpdated?: boolean
+  lastRead?: LastRead | null
 }
 
 type SyncChangeListener = (source: SyncChangeSource, detail?: SyncChangeDetail) => void
