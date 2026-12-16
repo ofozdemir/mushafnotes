@@ -32,16 +32,16 @@ export function VerseView({
       {...tapHandlers}
       className={`verse-block group relative cursor-pointer scroll-mt-28 rounded-xl px-1.5 py-2 transition-colors sm:px-2 ${
         playing
-          ? 'verse-playing bg-emerald-soft/55 ring-1 ring-emerald-deep/20'
+          ? 'verse-playing bg-emerald-soft/55 ring-1 ring-emerald-deep/20 dark:bg-emerald-800/45 dark:ring-amber-300/30'
           : active
-            ? 'bg-gold-200/35'
+            ? 'bg-gold-200/35 dark:bg-amber-400/15 dark:ring-1 dark:ring-amber-300/30'
             : ''
       }`}
     >
       <p
         lang="ar"
         dir="rtl"
-        className="font-arabic text-right text-[1.5rem] font-normal leading-[2.3] text-ink-950 sm:text-[1.72rem] sm:leading-[2.35]"
+        className="font-arabic text-right text-[1.5rem] font-normal leading-[2.3] text-ink-950 dark:text-[#f5f0e6] sm:text-[1.72rem] sm:leading-[2.35]"
       >
         {verse.ar}
         <span className="inline-flex items-center [vertical-align:-0.4em]">

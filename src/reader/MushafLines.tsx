@@ -303,7 +303,7 @@ export function MushafLines({
               </span>
             )}
             {tokens.length > 0 && (
-              <p className="mushaf-line-text w-full text-ink-950" dir="rtl" lang="ar">
+              <p className="mushaf-line-text w-full text-ink-950 dark:text-[#f5f0e6]" dir="rtl" lang="ar">
                 <span className="mushaf-line-inner">
                   {tokens.map((token, tokenIndex) => {
                     const firstInVerse = !seenVerse.has(token.k)

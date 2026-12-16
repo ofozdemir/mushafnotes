@@ -129,9 +129,9 @@ export function MushafPage({
                     }}
                     className={`verse-block group flex cursor-pointer items-start gap-2 rounded-xl px-2 py-1.5 transition-colors ${
                       playing
-                        ? 'verse-playing bg-emerald-soft/55 ring-1 ring-emerald-deep/20'
+                        ? 'verse-playing bg-emerald-soft/55 ring-1 ring-emerald-deep/20 dark:bg-emerald-800/45 dark:ring-amber-300/30'
                         : active
-                          ? 'bg-gold-200/35'
+                          ? 'bg-gold-200/35 dark:bg-amber-400/15 dark:ring-1 dark:ring-amber-300/30'
                           : ''
                     }`}
                   >
