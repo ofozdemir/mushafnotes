@@ -110,8 +110,7 @@ export function QiblaCompass({ onClose }: QiblaCompassProps) {
       setGeoMessage('Bu tarayıcı konum servisini desteklemiyor.')
       return
     }
-    setGeoStatus('locating')
-    setGeoMessage(null)
+    // Kullanıcı tıklaması zinciri içinde beklemeden (await/setTimeout olmadan) senkron çağır.
     navigator.geolocation.getCurrentPosition(
       (position) => {
         setCoords({
@@ -129,6 +128,8 @@ export function QiblaCompass({ onClose }: QiblaCompassProps) {
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
     )
+    setGeoStatus('locating')
+    setGeoMessage(null)
   }, [])
 
   const selectCity = useCallback((cityId: string) => {
