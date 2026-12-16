@@ -33,6 +33,7 @@
 | Faz 24 | Cihazlar arası okuma devamlılığı ve "Okumaya Devam Et" bildirimi | Tamamlandı |
 | Faz 26 | Yerel namaz vakitleri: AlAdhan API · Diyanet method=13, IndexedDB önbelleği ve canlı geri sayım | Tamamlandı |
 | Faz 27 | Kıble Pusulası izin akışı ve cihazlar arası "Devam Et" bildirimi düzeltmesi | Tamamlandı |
+| Faz 28 | Arayüz sadeleştirme, yer imi işaretleri ve namaz vakti düzenlemeleri | Tamamlandı |
 
 ## Mimari Kararlar
 
@@ -102,6 +103,7 @@
 - **Namaz vakitleri arayüzü (Faz 26):** `PrayerTimesProvider` tüm okuyucuyu sarmalar; saniyelik geri sayım yalnızca `PrayerTimeIndicator` ve `PrayerTimesModal` tüketicilerini yeniler. Üst barda sade kapsül `İkindi · 01:24` biçiminde sıradaki vakit ve kalan süreyi gösterir (mobilde ve kompakt yatayda yalnızca ikon, `reader-prayer-chip`), tıklanınca `Namaz Vakitleri` modalı açılır. Modalda seçili konum adı, Hicri tarih, yeşil öne çıkan sıradaki vakit/kalan süre kartı, altı vaktin listesi (aktif vakit vurgusu ve `Aktif`/`Sıradaki` rozetleri), canlı `SS:DD:SS` geri sayımı, `Konumumu Kullan` düğmesi, gruplu şehir seçimi ve tek tıkla `Kıble Pusulası` geçiş düğmesi bulunur. Ayarlar ve Fihrist/katalogdaki Kıble satırına da komşu `Namaz Vakitleri` kısayolu eklendi.
 - **Kıble Pusulası izin akışı (Faz 27):** `QiblaCompass` açılışta `navigator.geolocation` isteğini otomatik çağırmaz; konum izni henüz verilmediyse ortada belirgin **“Konum ve Pusula İzni Ver”** düğmesi gösterir. Tek tıklamada (`onClick` senkron çağrı zinciri) önce `getCurrentPosition({ enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 })`, ardından `DeviceOrientationEvent.requestPermission` mevcutsa iOS yön sensörü izin isteği çağrılır. Konum izni kalıcı engellendiğinde (`err.code === 1`) modalın altında Türkiye (81 il) / Dünya şehirlerini içeren **Türkiye / Dünya Şehir Seçici** açılır; seçilen şehrin koordinatlarıyla Kıble açısı, yön tarifi ve mesafe hesaplanır.
 - **Cihazlar arası “Okumaya Devam Et” sağlamlaştırması (Faz 27):** `lastRead.updatedAt` yalnızca kullanıcı oturumda aktif olarak sayfa/ayet değiştirdiğinde yazılır; ilk açılışta `userNavigatedRef`/`progressDirtyRef` ve Mushaf sayfa verisi eşleşmesi korunarak mevcut açık sayfanın `Date.now()` ile ezilmesi engellenir. `ScrollReader` programatik ilk kaydırma/smooth scroll olaylarını kullanıcı niyeti algısıyla ayırarak başlangıç `updatedAt` değerini korur. Drive `lastRead` kontrolü uygulama açılışı, `visibilitychange` ve 30 saniyelik hafif zamanlayıcıyla sürer; farklı `deviceId`, farklı sayfa veya ayet ve `×` ile reddedilmemiş `updatedAt` koşulunda `ContinueReadingBanner` gösterilir. Bulut panelindeki **“Şimdi Eşitle”** düğmesi eşitleme sonrası Drive’daki diğer cihaz konumunu da kontrol edip farklıysa bildirimi tetikler.
+- **Arayüz sadeleştirme, yer imi işaretleri ve namaz vakti düzenlemeleri (Faz 28):** `ReaderApp` yer imli ayet anahtarlarını (`bookmarkedVerseKeys`) ve defter satırlarını türetip `MushafPage`, `MushafLines`, `ScrollReader` ve `NotebookPanel` bileşenlerine geçirir. Yer imli ayetlerin Mushaf satırlarında `AyahRose` yanında, sayfa altı meal listesinde ve `VerseView` akış/meal görünümünde `Bookmark` ikonu `text-red-600 fill-red-600` sınıflarıyla gösterilir; yer imi kaldırılınca kaybolur. `PrayerTimesModal` aktif vakit satırındaki `Aktif` rozeti kaldırıldı, vurgulu arka plan/çerçeve korundu. `SettingsPanel` yalnızca uygulama ayarlarına indirildi; Namaz Vakitleri ve Kıble Pusulası kısayolları yalnızca Fihrist/katalogda kalır. Defter satırlarındaki sağdaki sabit `BookmarkPlus` düğmeleri kaldırıldı; satır numarası bir düğmeye dönüştürülüp dokunulunca satır yer imi eklenip kaldırılıyor ve yer imli satır numarası yanında kırmızı `Bookmark` ikonu ile kırmızı vurgu gösteriliyor. Üst bardaki `PrayerTimeIndicator` etiketi mobil dikeyde gizli kalırken yatay (`landscape`) ve `sm+` genişliklerde vakit adı + ikon birlikte gösteriliyor; kompakt yatay CSS'teki gizleme ve daraltma kuralları kaldırıldı.
 
 ## Tamamlanan Modüller
 
@@ -170,6 +172,19 @@
 - [x] Faz 26: Üst bar vakit göstergesi (`reader-prayer-chip`), konum/Hicri tarih/altı vakit/aktif vurgu/canlı geri sayım içeren `Namaz Vakitleri` modalı, tek tık Kıble Pusulası geçişi ve Ayarlar/Fihrist kısayolları
 - [x] Faz 27: Kıble Pusulası'nda otomatik konum isteğinin kaldırılıp tıklama tetiklemeli “Konum ve Pusula İzni Ver” akışına geçirilmesi; aynı `onClick` içinde geolocation + iOS `DeviceOrientationEvent.requestPermission` çağrısı ve `err.code === 1` için Türkiye/Dünya şehir seçici
 - [x] Faz 27: İlk açılışta ve akış modunda `lastRead.updatedAt` ezilmesinin engellenmesi, 30 saniyelik Drive `lastRead` kontrolü ve Bulut panelinde “Şimdi Eşitle” ile diğer cihaz konumunun taranıp `ContinueReadingBanner` tetiklenmesi
+- [x] Faz 28: Yer imli ayetlerin Mushaf ayet gülü yanında ve satır arası meal listesinde kırmızı yer imi ikonuyla (`text-red-600 fill-red-600`) işaretlenmesi; yer imi kaldırılınca işaretin kalkması
+- [x] Faz 28: Namaz Vakitleri modalında aktif vakit satırındaki `Aktif` rozetinin kaldırılması (vurgulu satır korunarak) ve Ayarlar menüsünden Namaz Vakitleri/Kıble Pusulası kartlarının çıkarılıp yalnızca Fihrist'te bırakılması
+- [x] Faz 28: Mobil Çalışma Defteri'nde sağdaki sabit yer imi düğmelerinin kaldırılıp satır numarasına dokunarak yer imi ekleme/kaldırma ve satır numarası yanında kırmızı yer imi işareti gösterilmesi
+- [x] Faz 28: Üst bardaki sıradaki namaz vakti göstergesinin mobil dikeyde ikon olarak kalması, mobil yatayda vakit adı + sembol birlikte gösterilmesi
+
+## Doğrulama (Faz 28)
+
+- `npm run check` (oxlint + `tsc -b` + `vite build`): başarılı; 32 PWA ön-önbellek girdisi. Mevcut 8 `react(set-state-in-effect)` uyarısı korunuyor; yeni uyarı/hata yoktur.
+- Playwright + Chrome (1440×900 masaüstü; 390×844 mobil dikey; 844×390 mobil yatay):
+  - Masaüstü `/oku/sayfa/3` sayfasında `2:6` ayetine Ayet İşlemleri > İşaret ile yer imi eklendi; hem Mushaf ayet gülü yanında hem sayfa altı meal listesinde `svg.fill-red-600` işareti göründü (`mealMark: 1`, `lineMark: 1`). Katalog > Yer İmi sekmesinden silme onayı verilince işaretler kayboldu (`mealMarkAfter: 0`, `lineMarkAfter: 0`).
+  - Ayarlar panelinde `Namaz Vakitleri` ve `Kıble Pusulası` bulunmadı (`false`, `false`); Fihrist/katalogda ikisi de mevcut (`true`, `true`). Namaz Vakitleri modalında aktif `data-prayer` satırı bulundu ve satır metninde `Aktif` rozeti yoktu (`hasAktifBadgeInActiveRow: false`).
+  - Mobil dikeyde üst bar namaz etiketi `display: none` kaldı; Defter görünümünde sağdaki sabit yer imi düğmesi sayısı `0` ölçüldü. 1. satır numarasına dokununca `aria-label` “1. satırın yer imini kaldır” oldu, satır numarası kırmızı renge döndü ve yanında `svg.fill-red-600` ikonu göründü; tekrar dokununca yer imi kaldırıldı ve ikon kayboldu.
+  - Mobil yatayda `reader-shell is-landscape-compact is-mobile-controls is-landscape-player` sınıflarıyla üst bar namaz etiketi görünür kaldı (`display: block`, genişlik `81.125px`, yükseklik `28px`). Tüm senaryolarda konsol ve sayfa hatası yok.
 
 ## Doğrulama (Faz 27)
 
@@ -469,6 +484,19 @@
 - Üretim bağımlılıkları `npm audit --omit=dev`: 0 güvenlik açığı. (Geliştirme bağımlılığı `vite-plugin-pwa > workbox-build > glob/minimatch` zincirinde 4 orta seviye uyarı; üretim çıktısını etkilemez, zorlayıcı sürüm düşürmesi yapılmadı.)
 
 ## Commit Geçmişi
+
+### 2026-12-16 — Faz 28 tamamlandı
+
+`git log --oneline` (Faz 28 özellik commit'i sonrası):
+
+```text
+0cec71c fix: refine verse bookmarks, prayer UI and mobile notebook
+cd6b5d9 fix: allow self geolocation and sensors in permissions policy
+3fae8e5 docs: record phase 27 progress and verification
+```
+
+- **0cec71c** — Yer imli ayetlerin Mushaf gülü ve satır arası meal listesinde kırmızı ikonla işaretlenmesi, Namaz Vakitleri aktif satır rozetinin kaldırılması, Namaz Vakitleri/Kıble Pusulası erişiminin Ayarlar'dan çıkarılıp yalnızca Fihrist'te bırakılması, defter satır numarasıyla yer imi ekleme/kaldırma ve kırmızı satır işareti, mobil yatayda üst bar namaz vakit adı + sembolünün gösterilmesi.
+- Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
 
 ### 2026-12-16 — Faz 27 tamamlandı
 
