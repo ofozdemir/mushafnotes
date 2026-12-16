@@ -37,6 +37,7 @@
 | Faz 29 | Yer imi otomatik isimlendirme ve Fihrist'te satır içi yeniden adlandırma | Tamamlandı |
 | Faz 30 | Besmele çerçeve taşması ve iOS PWA üst durum çubuğu uyumu | Tamamlandı |
 | Faz 31 | Sure başlık kutusu ve Besmele hizalama düzeltmesi | Tamamlandı |
+| Faz 32 | Koyu temada ayet ve kelime vurgu kontrastı düzeltmesi | Tamamlandı |
 
 ## Mimari Kararlar
 
@@ -107,6 +108,7 @@
 - **Kıble Pusulası izin akışı (Faz 27):** `QiblaCompass` açılışta `navigator.geolocation` isteğini otomatik çağırmaz; konum izni henüz verilmediyse ortada belirgin **“Konum ve Pusula İzni Ver”** düğmesi gösterir. Tek tıklamada (`onClick` senkron çağrı zinciri) önce `getCurrentPosition({ enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 })`, ardından `DeviceOrientationEvent.requestPermission` mevcutsa iOS yön sensörü izin isteği çağrılır. Konum izni kalıcı engellendiğinde (`err.code === 1`) modalın altında Türkiye (81 il) / Dünya şehirlerini içeren **Türkiye / Dünya Şehir Seçici** açılır; seçilen şehrin koordinatlarıyla Kıble açısı, yön tarifi ve mesafe hesaplanır.
 - **Cihazlar arası “Okumaya Devam Et” sağlamlaştırması (Faz 27):** `lastRead.updatedAt` yalnızca kullanıcı oturumda aktif olarak sayfa/ayet değiştirdiğinde yazılır; ilk açılışta `userNavigatedRef`/`progressDirtyRef` ve Mushaf sayfa verisi eşleşmesi korunarak mevcut açık sayfanın `Date.now()` ile ezilmesi engellenir. `ScrollReader` programatik ilk kaydırma/smooth scroll olaylarını kullanıcı niyeti algısıyla ayırarak başlangıç `updatedAt` değerini korur. Drive `lastRead` kontrolü uygulama açılışı, `visibilitychange` ve 30 saniyelik hafif zamanlayıcıyla sürer; farklı `deviceId`, farklı sayfa veya ayet ve `×` ile reddedilmemiş `updatedAt` koşulunda `ContinueReadingBanner` gösterilir. Bulut panelindeki **“Şimdi Eşitle”** düğmesi eşitleme sonrası Drive’daki diğer cihaz konumunu da kontrol edip farklıysa bildirimi tetikler.
 - **Arayüz sadeleştirme, yer imi işaretleri ve namaz vakti düzenlemeleri (Faz 28):** `ReaderApp` yer imli ayet anahtarlarını (`bookmarkedVerseKeys`) ve defter satırlarını türetip `MushafPage`, `MushafLines`, `ScrollReader` ve `NotebookPanel` bileşenlerine geçirir. Yer imli ayetlerin Mushaf satırlarında `AyahRose` yanında, sayfa altı meal listesinde ve `VerseView` akış/meal görünümünde `Bookmark` ikonu `text-red-600 fill-red-600` sınıflarıyla gösterilir; yer imi kaldırılınca kaybolur. `PrayerTimesModal` aktif vakit satırındaki `Aktif` rozeti kaldırıldı, vurgulu arka plan/çerçeve korundu. `SettingsPanel` yalnızca uygulama ayarlarına indirildi; Namaz Vakitleri ve Kıble Pusulası kısayolları yalnızca Fihrist/katalogda kalır. Defter satırlarındaki sağdaki sabit `BookmarkPlus` düğmeleri kaldırıldı; satır numarası bir düğmeye dönüştürülüp dokunulunca satır yer imi eklenip kaldırılıyor ve yer imli satır numarası yanında kırmızı `Bookmark` ikonu ile kırmızı vurgu gösteriliyor. Üst bardaki `PrayerTimeIndicator` etiketi mobil dikeyde gizli kalırken yatay (`landscape`) ve `sm+` genişliklerde vakit adı + ikon birlikte gösteriliyor; kompakt yatay CSS'teki gizleme ve daraltma kuralları kaldırıldı.
+- **Koyu temada ayet ve kelime vurgu kontrastı (Faz 32):** `src/index.css` içine Tailwind v4 `@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *))` eklenerek `dark:` yardımcı sınıfları sistem tercihi yerine uygulamanın `data-theme="dark"` kök özniteliğine bağlandı. `VerseView` ve `MushafPage` meal satırlarında açık tema vurguları (`verse-playing bg-emerald-soft/55 ring-1 ring-emerald-deep/20` ve `bg-gold-200/35`) korunurken koyu tema için çalan/seçili ayet `dark:bg-emerald-800/45 dark:ring-amber-300/30`, aktif ayet `dark:bg-amber-400/15 dark:ring-1 dark:ring-amber-300/30` aldı. Arapça metin `text-ink-950 dark:text-[#f5f0e6]` ile her iki temada opak kaldı. `MushafLines` kelime kutucukları için koyu tema kuralları `.mushaf-token-playing` zeminini `rgba(6, 95, 70, 0.45)` ve amber-300/30 halkayla, `.mushaf-token-active` zeminini `rgba(251, 191, 36, 0.15)` ve amber-300/30 halkayla değiştirip metin rengini `#f5f0e6`, opaklığı `1` yaptı; koyu `verse-playing` gölgesi de altın tonlu iç çizgiye güncellendi. Böylece koyu temada kelime/ayet kutucukları açık/beyazımsı zeminden koyu zümrüt-altın tonlu yarı saydam zemine geçti.
 - **Sure başlık kutusu ve Besmele hizalama düzeltmesi (Faz 31):** Sayfa ortasında başlayan surelerin 15 satırlı Mushaf içindeki `MushafSurahHeading` banner'ı `mushaf-surah-heading-stacked` / `mushaf-surah-heading-inline` sınıflarına ayrıldı. Dikey (iki satır kaplayan) banner'a `pb-6` (`1.5rem`), yatay banner'a `pb-3` alt dolgu verildi; Besmele satırına ortak `mushaf-surah-basmala` sınıfıyla `line-height: 2.1`, `padding-bottom: 0.35em` ve `overflow: visible` uygulandı, yatay banner'daki `truncate` kaldırılıp `flex-wrap` ile dar ekranlarda alt satıra sarkması sağlandı. `SurahBanner` çerçevesi `overflow: visible` ve daha geniş alt dolgularla (`clamp(2rem, 3.4vw, 2.75rem)`, mobil `2.25rem`) güçlendirildi; Besmele satırı `line-height: 2.25` + `padding-bottom: 0.5em` ile alt harekeler ve *Mim* kuyruğu için en az 12px'lik ek pay sağlandı.
 - **Besmele taşması ve iOS PWA üst bar uyumu (Faz 30):** `SurahBanner` çerçevesi `h-auto pb-5` ile esnek yüksekliğe alındı; alt iç boşluk masaüstünde `clamp(1.75rem, 3vw, 2.25rem)`, mobilde `1.85rem` olacak şekilde artırıldı ve Besmele satırına `leading-relaxed` / `line-height: 2.2` + `padding-bottom: 0.35em` verilerek alt harekeler ile *Mim* uzantısının çerçeve dışına taşması engellendi. `index.html`'e `viewport-fit=cover`, `apple-mobile-web-app-capable` ve `apple-mobile-web-app-status-bar-style=black-translucent` eklendi; `theme-color` başlangıçta açık krem `#f6f2e6` olarak tanımlandı ve `useTheme` tema değişiminde açık `#f6f2e6` / koyu `#111a16` değerlerini günceller. `ReaderHeader` ve `SiteHeader` üst barlarına `pt-[env(safe-area-inset-top)]` eklendi; okuyucu üst bar yüksekliği `--reader-header-content-h` + güvenli alan toplamı (`--reader-header-h`) olarak hesaplanarak sabit panellerin ve yan çubukların konumuyla uyumlu tutuldu.
 
@@ -184,6 +186,15 @@
 - [x] Faz 30: `SurahBanner` Besmele satırının alt harekeler ve Mim uzantısıyla çerçeveden taşmasının esnek yükseklik, artırılmış alt dolgu ve satır yüksekliğiyle engellenmesi
 - [x] Faz 30: iOS PWA `black-translucent` durum çubuğu, `viewport-fit=cover`, temaya göre dinamik `theme-color` (`#f6f2e6` / `#111a16`) ve üst barlarda `safe-area-inset-top` dolgusuyla çentik alanının kesintisiz bütünleşmesi
 - [x] Faz 31: Sayfa ortasında başlayan surelerin `MushafSurahHeading` çerçevesine `pb-6`, Besmele satırına `line-height: 2.1`, alt pay ve görünür taşma verilmesi; yatay banner'da `truncate` kaldırılıp sarmalı düzene geçilmesi ve `SurahBanner` alt dolgusunun artırılmasıyla Besmele harekelerinin çerçeve alt çizgisi içinde kalması
+- [x] Faz 32: Koyu temada Mushaf kelime kutucukları ile Akış/Mushaf ayet vurgularında açık renkli yarı saydam zemin yerine `data-theme="dark"` bağlı koyu zümrüt/altın yarı saydam zemin, amber halka ve opak `#f5f0e6` metin rengi
+
+## Doğrulama (Faz 32)
+
+- `npm run check` (oxlint + `tsc -b` + `vite build`): başarılı; 32 PWA ön-önbellek girdisi. Mevcut 8 `react(set-state-in-effect)` uyarısı korunuyor; yeni uyarı/hata yoktur.
+- Uygulama içi tarayıcı (`/oku/sayfa/1`, `document.documentElement.dataset.theme = 'dark'`):
+  - `.mushaf-token.mushaf-token-playing`: arka plan `rgba(6, 95, 70, 0.45)`, `box-shadow` `rgba(252, 211, 77, 0.3)` + iç altın çizgi, metin `rgb(245, 240, 230)`, opaklık `1`.
+  - `.mushaf-token.mushaf-token-active`: arka plan `rgba(251, 191, 36, 0.15)`, amber `rgba(252, 211, 77, 0.3)` halka, metin `rgb(245, 240, 230)`, opaklık `1`. Açık temada mevcut `.mushaf-token-active` zemini `rgba(236, 217, 168, 0.5)` korundu.
+  - Akış ayet vurgusu: `dark:bg-emerald-800/45` + `dark:ring-amber-300/30` çalan bloğu yaklaşık `oklab(... / 0.45)` zemin ve amber halkayla, `dark:bg-amber-400/15` + `dark:ring-1 dark:ring-amber-300/30` aktif bloğu `1px` amber halkayla boyadı; Arapça metin `rgb(245, 240, 230)` opak kaldı. Konsol ve sayfa hatası yok.
 
 ## Doğrulama (Faz 31)
 
@@ -501,6 +512,19 @@
 - Üretim bağımlılıkları `npm audit --omit=dev`: 0 güvenlik açığı. (Geliştirme bağımlılığı `vite-plugin-pwa > workbox-build > glob/minimatch` zincirinde 4 orta seviye uyarı; üretim çıktısını etkilemez, zorlayıcı sürüm düşürmesi yapılmadı.)
 
 ## Commit Geçmişi
+
+### 2026-12-16 — Faz 32 tamamlandı
+
+`git log --oneline` (Faz 32 özellik commit'i sonrası):
+
+```text
+4aab803 fix: improve dark mode verse highlight contrast
+7226871 docs: record phase 31 progress and verification
+53a745b fix: align basmala inside mid-page surah heading frames
+```
+
+- **4aab803** — `data-theme="dark"` için `dark:` varyantı, Mushaf kelime kutucukları ve Akış/Mushaf ayet vurgularında koyu zümrüt/altın yarı saydam zemin + amber halka, Arapça metinde opak `#f5f0e6`; `npm run check` (oxlint + tsc + vite build) başarılı.
+- Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
 
 ### 2026-12-16 — Faz 31 tamamlandı
 
