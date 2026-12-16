@@ -27,7 +27,7 @@ export function SiteHeader() {
   return (
     <header
       id="top"
-      className="sticky top-0 z-50 border-b border-gold-400/25 bg-parchment-50/85 backdrop-blur-xl"
+      className="sticky top-0 z-50 border-b border-gold-400/25 bg-parchment-50/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl"
     >
       <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-3 px-5 sm:px-8">
         <a href="#top" className="group flex items-center gap-3">

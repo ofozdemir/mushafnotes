@@ -104,7 +104,7 @@ function BannerOrnament({ side }: { side: 'left' | 'right' }) {
 export function SurahBanner({ surah, showBasmala = false }: { surah: SurahMeta; showBasmala?: boolean }) {
   return (
     <header className="surah-banner my-5 first:mt-0" aria-label={`${surah.number}. sure: ${surah.name}`}>
-      <div className="surah-banner-frame">
+      <div className="surah-banner-frame h-auto pb-5">
         <span className="surah-banner-corner surah-banner-corner-tl" aria-hidden="true" />
         <span className="surah-banner-corner surah-banner-corner-tr" aria-hidden="true" />
         <span className="surah-banner-corner surah-banner-corner-bl" aria-hidden="true" />
@@ -137,7 +137,7 @@ export function SurahBanner({ surah, showBasmala = false }: { surah: SurahMeta; 
             <p
               lang="ar"
               dir="rtl"
-              className="font-arabic surah-banner-basmala mt-5 border-t border-gold-400/30 pt-4 text-[clamp(1.75rem,2.6vw,2.15rem)] leading-[2] text-ink-900"
+              className="font-arabic surah-banner-basmala mt-5 border-t border-gold-400/30 pt-4 text-[clamp(1.75rem,2.6vw,2.15rem)] leading-relaxed text-ink-900"
             >
               {basmalaLine()}
             </p>

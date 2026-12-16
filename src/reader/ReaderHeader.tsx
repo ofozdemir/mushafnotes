@@ -45,8 +45,8 @@ export function ReaderHeader({
   onGoToVerse,
 }: ReaderHeaderProps) {
   return (
-    <header className="reader-header sticky top-0 z-[60] border-b border-gold-400/25 bg-parchment-50/90 backdrop-blur-xl">
-      <div className="reader-header-inner flex h-[var(--reader-header-h)] items-center justify-between gap-1.5 px-2 sm:gap-2 sm:px-4 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+    <header className="reader-header sticky top-0 z-[60] border-b border-gold-400/25 bg-parchment-50/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+      <div className="reader-header-inner flex h-[var(--reader-header-content-h)] items-center justify-between gap-1.5 px-2 sm:gap-2 sm:px-4 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
           <button
             type="button"

@@ -21,7 +21,7 @@ function applyTheme(resolved: ResolvedTheme) {
   root.dataset.theme = resolved
   root.style.colorScheme = resolved
   const meta = document.querySelector('meta[name="theme-color"]')
-  if (meta) meta.setAttribute('content', resolved === 'dark' ? '#111815' : '#0f4c3a')
+  if (meta) meta.setAttribute('content', resolved === 'dark' ? '#111a16' : '#f6f2e6')
 }
 
 export function useTheme(preference: ThemePreference): ResolvedTheme {

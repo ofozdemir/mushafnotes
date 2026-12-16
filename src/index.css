@@ -43,7 +43,9 @@
 }
 
 :root {
-  --reader-header-h: 3.9rem;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --reader-header-content-h: 3.9rem;
+  --reader-header-h: calc(var(--reader-header-content-h) + var(--safe-top));
   --mobile-bar-h: 4.3rem;
 }
 
@@ -718,7 +720,9 @@
 
 .surah-banner-frame {
   position: relative;
-  padding: clamp(1.35rem, 2.6vw, 1.9rem) clamp(3.4rem, 13vw, 5.5rem);
+  height: auto;
+  padding: clamp(1.35rem, 2.6vw, 1.9rem) clamp(3.4rem, 13vw, 5.5rem)
+    clamp(1.75rem, 3vw, 2.25rem);
   border: 1.5px solid rgba(199, 159, 81, 0.7);
   border-radius: 1.05rem;
   text-align: center;
@@ -747,7 +751,9 @@
 
 .surah-banner-basmala {
   width: 100%;
-  padding-bottom: 0.15em;
+  padding-bottom: 0.35em;
+  line-height: 2.2;
+  overflow: visible;
 }
 
 .surah-banner-ornament {
@@ -907,7 +913,7 @@ html[data-theme='dark'] .surah-banner-ornament {
 
 /* ---------- Compact landscape chrome (static) ---------- */
 .reader-shell.is-landscape-compact {
-  --reader-header-h: 2.5rem;
+  --reader-header-content-h: 2.5rem;
   --mobile-bar-h: 2.5rem;
 }
 
@@ -1146,7 +1152,7 @@ html[data-theme='dark'] .mushaf-token:hover {
   }
 
   .surah-banner-frame {
-    padding: 1.25rem 2.9rem 1.2rem;
+    padding: 1.25rem 2.9rem 1.85rem;
   }
 
   .surah-banner-ornament {
