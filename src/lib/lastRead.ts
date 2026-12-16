@@ -1,3 +1,5 @@
+import { normalizeSurahName } from './search'
+
 export interface LastRead {
   page: number
   surahId: number
@@ -88,6 +90,9 @@ export function formatLastReadLocation(
   lastRead: Pick<LastRead, 'surahId' | 'surahName' | 'ayahNumber' | 'page'>,
   fallbackSurahName?: string,
 ): string {
-  const surahName = lastRead.surahName.trim() || fallbackSurahName || 'Kur’an'
+  const surahName =
+    normalizeSurahName(lastRead.surahName.trim()) ||
+    (fallbackSurahName ? normalizeSurahName(fallbackSurahName) : '') ||
+    'Kur’an'
   return `${surahName} ${lastRead.surahId}:${lastRead.ayahNumber} (Sayfa ${lastRead.page})`
 }

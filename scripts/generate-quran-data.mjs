@@ -2,6 +2,18 @@ import { mkdir, readdir, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
 const root = path.resolve(import.meta.dirname, '..')
+
+const TURKISH_CIRCUMFLEX_MAP = {
+  â: 'a',
+  î: 'i',
+  û: 'u',
+  Â: 'A',
+  Î: 'İ',
+  Û: 'U',
+}
+
+const normalizeSurahName = (name) =>
+  String(name).replace(/[âîûÂÎÛ]/g, (char) => TURKISH_CIRCUMFLEX_MAP[char] ?? char)
 const outDir = path.join(root, 'public/quran')
 const pagesDir = path.join(outDir, 'pages')
 const surahsDir = path.join(outDir, 'surahs')
@@ -155,7 +167,7 @@ for (const arabicSurah of arabicSurahs) {
 
   surahData.set(number, {
     number,
-    name: chapter.translated_name?.name ?? chapter.name_simple,
+    name: normalizeSurahName(chapter.translated_name?.name ?? chapter.name_simple),
     arabicName: chapter.name_arabic ?? arabicSurah.name.replace(/^سُورَةُ\s*/u, ''),
     revelationPlace: chapter.revelation_place === 'madinah' ? 'Medine' : 'Mekke',
     revelationOrder: chapter.revelation_order,
@@ -168,7 +180,7 @@ for (const arabicSurah of arabicSurahs) {
 
   surahMeta.push({
     number,
-    name: chapter.translated_name?.name ?? chapter.name_simple,
+    name: normalizeSurahName(chapter.translated_name?.name ?? chapter.name_simple),
     arabicName: chapter.name_arabic ?? arabicSurah.name.replace(/^سُورَةُ\s*/u, ''),
     revelationPlace: chapter.revelation_place === 'madinah' ? 'Medine' : 'Mekke',
     versesCount: outVerses.length,

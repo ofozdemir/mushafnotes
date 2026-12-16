@@ -39,7 +39,7 @@ export function HeroPreview() {
           <div className="mushaf-preview relative border-b border-gold-400/30 px-4 py-5 sm:border-b-0 sm:border-r sm:px-5 sm:py-6">
             <div className="tezhip-frame relative rounded-xl bg-[#fffdf8] px-3.5 py-4 sm:px-4">
               <p className="text-center text-[0.56rem] font-extrabold uppercase tracking-[0.18em] text-gold-600">
-                Fâtiha Sûresi
+                Fatiha Sûresi
               </p>
               <div className="mt-2 flex items-center justify-center gap-2" aria-hidden="true">
                 <span className="h-px w-8 bg-gold-400/60" />

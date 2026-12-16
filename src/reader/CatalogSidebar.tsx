@@ -15,6 +15,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { BookmarkRecord } from '../db/database'
 import type { JuzMeta, QuranMeta, SurahMeta } from '../lib/quran'
 import { juzForPage, surahAtPage } from '../lib/quran'
+import { normalizeTurkishSearch } from '../lib/search'
 
 type CatalogTab = 'surahs' | 'juzs' | 'pages' | 'bookmarks'
 
@@ -40,9 +41,7 @@ const tabs: Array<{ id: CatalogTab; label: string; icon: typeof BookOpen }> = [
   { id: 'bookmarks', label: 'Yer İmi', icon: Bookmark },
 ]
 
-function normalize(text: string) {
-  return text.toLocaleLowerCase('tr-TR').trim()
-}
+const normalize = normalizeTurkishSearch
 
 export function CatalogSidebar({
   meta,
