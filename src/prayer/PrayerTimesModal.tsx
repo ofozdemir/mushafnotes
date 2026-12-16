@@ -258,11 +258,6 @@ export function PrayerTimesModal({ onClose, onOpenQibla }: PrayerTimesModalProps
                             aria-hidden="true"
                           />
                           <span className="text-sm font-bold">{slot.name}</span>
-                          {active && (
-                            <span className="rounded-full bg-emerald-deep px-1.5 py-0.5 text-[0.52rem] font-extrabold uppercase tracking-wide text-cream">
-                              Aktif
-                            </span>
-                          )}
                           {next && !active && (
                             <span className="rounded-full border border-gold-400/40 px-1.5 py-0.5 text-[0.52rem] font-extrabold uppercase tracking-wide text-gold-600">
                               Sıradaki

@@ -1,3 +1,4 @@
+import { Bookmark } from 'lucide-react'
 import type { QuranMeta, QuranPageData, Verse } from '../lib/quran'
 import { hizbForPage, juzForPage } from '../lib/quran'
 import { HizbMark, JuzMark, JuzRose, SurahBanner } from './Ornaments'
@@ -10,6 +11,7 @@ interface MushafPageProps {
   showMeal: boolean
   activeVerseKey?: string
   playingVerseKey?: string
+  bookmarkedVerseKeys?: ReadonlySet<string>
   onVerseAction?: (verse: Verse) => void
 }
 
@@ -19,6 +21,7 @@ export function MushafPage({
   showMeal,
   activeVerseKey,
   playingVerseKey,
+  bookmarkedVerseKeys,
   onVerseAction,
 }: MushafPageProps) {
   const juz = juzForPage(meta, page.p)
@@ -67,6 +70,7 @@ export function MushafPage({
             page={page}
             activeVerseKey={activeVerseKey}
             playingVerseKey={playingVerseKey}
+            bookmarkedVerseKeys={bookmarkedVerseKeys}
             onVerseSelect={onVerseAction ? (key) => {
               const verse = page.v.find((item) => item.k === key)
               if (verse) onVerseAction(verse)
@@ -96,6 +100,7 @@ export function MushafPage({
                     showMeal={showMeal}
                     active={activeVerseKey === verse.k}
                     playing={playingVerseKey === verse.k}
+                    bookmarked={bookmarkedVerseKeys?.has(verse.k) ?? false}
                     onInteract={onVerseAction ? () => onVerseAction(verse) : undefined}
                   />
                 </div>
@@ -110,6 +115,7 @@ export function MushafPage({
               {page.v.map((verse) => {
                 const playing = playingVerseKey === verse.k
                 const active = activeVerseKey === verse.k
+                const bookmarked = bookmarkedVerseKeys?.has(verse.k) ?? false
                 return (
                   <article
                     key={verse.k}
@@ -133,6 +139,13 @@ export function MushafPage({
                       <span className="mr-2 inline-block rounded-md bg-emerald-soft/70 px-1.5 py-0.5 align-middle text-[0.62rem] font-extrabold tracking-wide text-emerald-deep">
                         {verse.s}:{verse.a}
                       </span>
+                      {bookmarked && (
+                        <Bookmark
+                          className="ms-1 inline-block h-3.5 w-3.5 shrink-0 align-middle fill-red-600 text-red-600"
+                          role="img"
+                          aria-label="Yer imli ayet"
+                        />
+                      )}
                       {verse.tr}
                     </p>
                   </article>

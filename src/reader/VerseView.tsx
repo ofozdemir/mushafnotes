@@ -1,3 +1,4 @@
+import { Bookmark } from 'lucide-react'
 import type { Verse } from '../lib/quran'
 import { useVerseTap } from '../lib/useVerseTap'
 import { AyahRose } from './Ornaments'
@@ -7,6 +8,7 @@ interface VerseViewProps {
   showMeal: boolean
   active?: boolean
   playing?: boolean
+  bookmarked?: boolean
   onInteract?: () => void
 }
 
@@ -15,6 +17,7 @@ export function VerseView({
   showMeal,
   active = false,
   playing = false,
+  bookmarked = false,
   onInteract,
 }: VerseViewProps) {
   const anchor = `ayet-${verse.s}-${verse.a}`
@@ -41,7 +44,16 @@ export function VerseView({
         className="font-arabic text-right text-[1.5rem] font-normal leading-[2.3] text-ink-950 sm:text-[1.72rem] sm:leading-[2.35]"
       >
         {verse.ar}
-        <AyahRose number={verse.a} />
+        <span className="inline-flex items-center [vertical-align:-0.4em]">
+          <AyahRose number={verse.a} />
+          {bookmarked && (
+            <Bookmark
+              className="ms-0.5 inline-block h-[0.82em] w-[0.82em] shrink-0 fill-red-600 text-red-600"
+              role="img"
+              aria-label="Yer imli ayet"
+            />
+          )}
+        </span>
       </p>
 
       {showMeal && (
@@ -49,6 +61,13 @@ export function VerseView({
           <span className="mr-2 inline-block rounded-md bg-emerald-soft/70 px-1.5 py-0.5 align-middle text-[0.62rem] font-extrabold tracking-wide text-emerald-deep">
             {verse.s}:{verse.a}
           </span>
+          {bookmarked && (
+            <Bookmark
+              className="ms-1 inline-block h-3.5 w-3.5 shrink-0 align-middle fill-red-600 text-red-600"
+              role="img"
+              aria-label="Yer imli ayet"
+            />
+          )}
           {verse.tr}
         </p>
       )}

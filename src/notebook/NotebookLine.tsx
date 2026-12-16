@@ -1,4 +1,4 @@
-import { BookmarkPlus } from 'lucide-react'
+import { Bookmark } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import type { NotebookFont } from '../hooks/useReaderSettings'
 import { toggleWrap } from './formatting'
@@ -11,6 +11,7 @@ interface NotebookLineProps {
   font: NotebookFont
   editing: boolean
   highlighted: boolean
+  bookmarked: boolean
   caretPosition?: number
   onStartEdit: (line: number) => void
   onCommit: (line: number, text: string) => void
@@ -31,6 +32,7 @@ export function NotebookLine({
   font,
   editing,
   highlighted,
+  bookmarked,
   caretPosition,
   onStartEdit,
   onCommit,
@@ -145,12 +147,30 @@ export function NotebookLine({
         editing ? 'bg-emerald-soft/25' : 'hover:bg-emerald-soft/15'
       } ${highlighted ? 'notebook-line-flash' : ''}`}
     >
-      <span
-        className="w-7 shrink-0 select-none pr-1 text-right text-[0.58rem] font-bold tabular-nums text-ink-500/60"
-        aria-hidden="true"
+      <button
+        type="button"
+        onClick={(event) => {
+          event.stopPropagation()
+          onBookmark(line)
+        }}
+        aria-label={
+          bookmarked
+            ? `${line + 1}. satırın yer imini kaldır`
+            : `${line + 1}. satıra yer imi ekle`
+        }
+        aria-pressed={bookmarked}
+        title={bookmarked ? 'Yer imini kaldır' : 'Satıra yer imi ekle'}
+        className={`flex w-8 shrink-0 select-none items-center justify-end gap-0.5 pr-1 text-right text-[0.58rem] font-bold tabular-nums transition ${
+          bookmarked
+            ? 'text-red-600'
+            : 'text-ink-500/60 hover:text-emerald-deep'
+        }`}
       >
-        {line + 1}
-      </span>
+        <span>{line + 1}</span>
+        {bookmarked && (
+          <Bookmark className="h-3 w-3 shrink-0 fill-red-600 text-red-600" aria-hidden="true" />
+        )}
+      </button>
 
       <div className="relative min-w-0 flex-1 pl-2">
         {editing ? (
@@ -190,19 +210,6 @@ export function NotebookLine({
           </div>
         )}
       </div>
-
-      <button
-        type="button"
-        onClick={(event) => {
-          event.stopPropagation()
-          onBookmark(line)
-        }}
-        className="ml-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-gold-600 opacity-70 transition hover:bg-gold-200/60 hover:text-emerald-deep focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
-        aria-label={`${line + 1}. defter satırına yer imi ekle`}
-        title="Bu satıra yer imi ekle"
-      >
-        <BookmarkPlus className="h-3.5 w-3.5" aria-hidden="true" />
-      </button>
     </div>
   )
 }

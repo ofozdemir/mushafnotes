@@ -534,13 +534,28 @@ export function ReaderApp() {
     [bookmarks, currentPage],
   )
 
-  const handleBookmarkLine = useCallback((page: number, line: number) => {
-    setBookmarkDraft({
-      page,
-      line,
-      defaultName: `${page}. sayfa · Defter satırı ${line + 1}`,
-    })
-  }, [])
+  const handleToggleBookmarkLine = useCallback(
+    async (page: number, line: number) => {
+      const existing = bookmarks.find(
+        (bookmark) =>
+          bookmark.page === page &&
+          bookmark.line === line &&
+          bookmark.verseKey === undefined,
+      )
+      if (existing?.id !== undefined) {
+        await deleteBookmark(existing.id)
+        showToast('Yer imi kaldırıldı')
+        return
+      }
+      await addBookmark({
+        name: `${page}. sayfa · Defter satırı ${line + 1}`,
+        page,
+        line,
+      })
+      showToast('Yer imi eklendi')
+    },
+    [bookmarks, addBookmark, deleteBookmark, showToast],
+  )
 
   const handleSaveBookmark = useCallback(
     async (name: string) => {
@@ -1045,12 +1060,28 @@ export function ReaderApp() {
     onOpenPrayerTimes: handleOpenPrayerTimes,
   }
 
+  const bookmarkedVerseKeys = new Set(
+    bookmarks
+      .filter((bookmark) => bookmark.verseKey !== undefined && bookmark.line === undefined)
+      .map((bookmark) => bookmark.verseKey as string),
+  )
+  const bookmarkedNotebookLines = new Set(
+    bookmarks
+      .filter(
+        (bookmark) =>
+          bookmark.page === currentPage &&
+          bookmark.line !== undefined &&
+          bookmark.verseKey === undefined,
+      )
+      .map((bookmark) => bookmark.line as number),
+  )
   const notebookProps = {
     page: currentPage,
     surahName: activeSurah?.name,
     font: settings.notebookFont,
     target: notebookTarget,
-    onBookmarkLine: handleBookmarkLine,
+    bookmarkedLines: bookmarkedNotebookLines,
+    onToggleBookmarkLine: (page: number, line: number) => void handleToggleBookmarkLine(page, line),
   }
 
   return (
@@ -1112,8 +1143,6 @@ export function ReaderApp() {
           cloudUser={cloud.user}
           cloudLastSyncedAt={cloud.lastSyncedAt}
           onOpenCloud={handleOpenCloud}
-          onOpenQibla={handleOpenQibla}
-          onOpenPrayerTimes={handleOpenPrayerTimes}
           onClose={handleCloseSettings}
         />
       )}
@@ -1206,6 +1235,7 @@ export function ReaderApp() {
                       showMeal={settings.showMeal}
                       activeVerseKey={highlightVerseKey}
                       playingVerseKey={audio.currentVerseKey}
+                      bookmarkedVerseKeys={bookmarkedVerseKeys}
                       onVerseAction={setActionVerse}
                     />
                   )}
@@ -1219,6 +1249,7 @@ export function ReaderApp() {
                     startSurah={scrollStart.surah}
                     targetVerse={scrollStart.verse}
                     playingVerseKey={audio.currentVerseKey}
+                    bookmarkedVerseKeys={bookmarkedVerseKeys}
                     followVerseKey={followVerseKey}
                     onVerseAction={setActionVerse}
                     onPositionChange={handlePositionChange}

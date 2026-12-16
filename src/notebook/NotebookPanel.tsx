@@ -15,7 +15,8 @@ interface NotebookPanelProps {
   surahName?: string
   font: NotebookFont
   target: NotebookTarget | null
-  onBookmarkLine: (page: number, line: number) => void
+  bookmarkedLines: ReadonlySet<number>
+  onToggleBookmarkLine: (page: number, line: number) => void
   player?: ReactNode
 }
 
@@ -26,7 +27,8 @@ export function NotebookPanel({
   surahName,
   font,
   target,
-  onBookmarkLine,
+  bookmarkedLines,
+  onToggleBookmarkLine,
   player,
 }: NotebookPanelProps) {
   const { notes, loaded, setLine, flushLine, replaceNotes } = usePageNotes(page)
@@ -124,6 +126,7 @@ export function NotebookPanel({
                   font={font}
                   editing={editingLine === line}
                   highlighted={highlightLine === line}
+                  bookmarked={bookmarkedLines.has(line)}
                   caretPosition={caretTarget?.line === line ? caretTarget.position : undefined}
                   onStartEdit={(targetLine) => {
                     setCaretTarget(null)
@@ -136,7 +139,7 @@ export function NotebookPanel({
                     setEditingLine((current) => (current === targetLine ? null : current))
                   }
                   onMove={moveTo}
-                  onBookmark={(targetLine) => onBookmarkLine(page, targetLine)}
+                  onBookmark={(targetLine) => onToggleBookmarkLine(page, targetLine)}
                 />
               ))}
             </div>
@@ -155,7 +158,7 @@ export function NotebookPanel({
         {noteCount === 0 && loaded && (
           <p className="mt-3 px-3 text-center text-[0.7rem] leading-5 text-ink-500">
             Bir satıra tıklayıp yazmaya başlayın; notlarınız sayfa ve satır numarasıyla otomatik
-            kaydedilir. Enter ile alt satıra geçebilirsiniz.
+            kaydedilir. Satır numarasına dokunarak yer imi ekleyip kaldırabilirsiniz.
           </p>
         )}
       </div>

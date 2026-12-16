@@ -1,3 +1,4 @@
+import { Bookmark } from 'lucide-react'
 import { Fragment, useLayoutEffect, useRef, type CSSProperties } from 'react'
 import { basmalaLine } from '../lib/arabic'
 import type { MushafToken, QuranMeta, QuranPageData, SurahMeta } from '../lib/quran'
@@ -9,6 +10,7 @@ interface MushafLinesProps {
   page: QuranPageData
   activeVerseKey?: string
   playingVerseKey?: string
+  bookmarkedVerseKeys?: ReadonlySet<string>
   onVerseSelect?: (verseKey: string) => void
 }
 
@@ -92,6 +94,7 @@ function TokenSpan({
   tokenIndex,
   active,
   playing,
+  bookmarked,
   onSelect,
 }: {
   token: MushafToken
@@ -101,6 +104,7 @@ function TokenSpan({
   tokenIndex: number
   active: boolean
   playing: boolean
+  bookmarked: boolean
   onSelect?: () => void
 }) {
   const verseNo = Number(token.k.split(':')[1])
@@ -121,7 +125,20 @@ function TokenSpan({
       className={`mushaf-token ${highlight}`}
       {...tapHandlers}
     >
-      {token.e ? <AyahRose number={verseNo} /> : (token.t ?? '')}
+      {token.e ? (
+        <span className="inline-flex items-center [vertical-align:-0.3em]">
+          <AyahRose number={verseNo} />
+          {bookmarked && (
+            <Bookmark
+              className="ms-0.5 inline-block h-[0.78em] w-[0.78em] shrink-0 fill-red-600 text-red-600"
+              role="img"
+              aria-label="Yer imli ayet"
+            />
+          )}
+        </span>
+      ) : (
+        (token.t ?? '')
+      )}
     </span>
   )
 }
@@ -131,6 +148,7 @@ export function MushafLines({
   page,
   activeVerseKey,
   playingVerseKey,
+  bookmarkedVerseKeys,
   onVerseSelect,
 }: MushafLinesProps) {
   const lines = page.l ?? []
@@ -301,6 +319,7 @@ export function MushafLines({
                           tokenIndex={tokenIndex}
                           active={activeVerseKey === token.k}
                           playing={playingVerseKey === token.k}
+                          bookmarked={bookmarkedVerseKeys?.has(token.k) ?? false}
                           onSelect={
                             onVerseSelect ? () => onVerseSelect(token.k) : undefined
                           }
