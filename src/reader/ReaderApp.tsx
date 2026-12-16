@@ -1244,6 +1244,7 @@ export function ReaderApp() {
                       meta={meta}
                       page={pageData}
                       showMeal={settings.showMeal}
+                      colorLafzatullah={settings.colorLafzatullah}
                       activeVerseKey={highlightVerseKey}
                       playingVerseKey={audio.currentVerseKey}
                       bookmarkedVerseKeys={bookmarkedVerseKeys}
@@ -1257,6 +1258,7 @@ export function ReaderApp() {
                     key={`${scrollStart.surah}-${scrollStart.verse ?? ''}-${scrollStart.session}`}
                     meta={meta}
                     showMeal={settings.showMeal}
+                    colorLafzatullah={settings.colorLafzatullah}
                     startSurah={scrollStart.surah}
                     targetVerse={scrollStart.verse}
                     playingVerseKey={audio.currentVerseKey}

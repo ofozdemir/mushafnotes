@@ -13,6 +13,7 @@ interface ScrollReaderProps {
   playingVerseKey?: string
   bookmarkedVerseKeys?: ReadonlySet<string>
   followVerseKey?: string
+  colorLafzatullah?: boolean
   onVerseAction?: (verse: Verse) => void
   onPositionChange: (
     surah: number,
@@ -31,6 +32,7 @@ export function ScrollReader({
   playingVerseKey,
   bookmarkedVerseKeys,
   followVerseKey,
+  colorLafzatullah = true,
   onVerseAction,
   onPositionChange,
 }: ScrollReaderProps) {
@@ -322,6 +324,7 @@ export function ScrollReader({
                   active={activeVerseKey === verse.k || highlightKey === verse.k}
                   playing={playingVerseKey === verse.k}
                   bookmarked={bookmarkedVerseKeys?.has(verse.k) ?? false}
+                  colorLafzatullah={colorLafzatullah}
                   onInteract={onVerseAction ? () => onVerseAction(verse) : undefined}
                 />
               </div>

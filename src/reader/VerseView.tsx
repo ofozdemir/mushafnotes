@@ -1,6 +1,7 @@
 import { Bookmark } from 'lucide-react'
 import type { Verse } from '../lib/quran'
 import { useVerseTap } from '../lib/useVerseTap'
+import { ArabicText } from './ArabicText'
 import { AyahRose } from './Ornaments'
 
 interface VerseViewProps {
@@ -9,6 +10,7 @@ interface VerseViewProps {
   active?: boolean
   playing?: boolean
   bookmarked?: boolean
+  colorLafzatullah?: boolean
   onInteract?: () => void
 }
 
@@ -18,6 +20,7 @@ export function VerseView({
   active = false,
   playing = false,
   bookmarked = false,
+  colorLafzatullah = true,
   onInteract,
 }: VerseViewProps) {
   const anchor = `ayet-${verse.s}-${verse.a}`
@@ -43,7 +46,7 @@ export function VerseView({
         dir="rtl"
         className="font-arabic text-right text-[1.5rem] font-normal leading-[2.3] text-ink-950 dark:text-[#f5f0e6] sm:text-[1.72rem] sm:leading-[2.35]"
       >
-        {verse.ar}
+        <ArabicText text={verse.ar} colorize={colorLafzatullah} />
         <span className="inline-flex items-center [vertical-align:-0.4em]">
           <AyahRose number={verse.a} />
           {bookmarked && (

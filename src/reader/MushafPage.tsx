@@ -12,6 +12,7 @@ interface MushafPageProps {
   activeVerseKey?: string
   playingVerseKey?: string
   bookmarkedVerseKeys?: ReadonlySet<string>
+  colorLafzatullah?: boolean
   onVerseAction?: (verse: Verse) => void
 }
 
@@ -22,6 +23,7 @@ export function MushafPage({
   activeVerseKey,
   playingVerseKey,
   bookmarkedVerseKeys,
+  colorLafzatullah = true,
   onVerseAction,
 }: MushafPageProps) {
   const juz = juzForPage(meta, page.p)
@@ -71,6 +73,7 @@ export function MushafPage({
             activeVerseKey={activeVerseKey}
             playingVerseKey={playingVerseKey}
             bookmarkedVerseKeys={bookmarkedVerseKeys}
+            colorLafzatullah={colorLafzatullah}
             onVerseSelect={onVerseAction ? (key) => {
               const verse = page.v.find((item) => item.k === key)
               if (verse) onVerseAction(verse)
@@ -101,6 +104,7 @@ export function MushafPage({
                     active={activeVerseKey === verse.k}
                     playing={playingVerseKey === verse.k}
                     bookmarked={bookmarkedVerseKeys?.has(verse.k) ?? false}
+                    colorLafzatullah={colorLafzatullah}
                     onInteract={onVerseAction ? () => onVerseAction(verse) : undefined}
                   />
                 </div>

@@ -3,6 +3,7 @@ import {
   Cloud,
   CloudOff,
   HelpCircle,
+  Highlighter,
   Languages,
   Lightbulb,
   LoaderCircle,
@@ -246,6 +247,39 @@ export function SettingsPanel({
                 <span
                   className={`absolute top-0.5 h-4 w-4 rounded-full bg-[#fffdf8] shadow transition ${
                     settings.wakeLockEnabled ? 'left-[1.15rem]' : 'left-0.5'
+                  }`}
+                />
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                onUpdateSettings({ colorLafzatullah: !settings.colorLafzatullah })
+              }
+              aria-pressed={settings.colorLafzatullah}
+              className="flex w-full items-center justify-between gap-3 rounded-xl border border-gold-400/30 bg-parchment-50 px-3 py-2.5 text-left transition hover:border-gold-400"
+            >
+              <span className="flex items-center gap-2.5">
+                <Highlighter className="h-4 w-4 text-gold-600" aria-hidden="true" />
+                <span>
+                  <span className="block text-sm font-bold text-ink-950">
+                    Lafzatullah ve Durakları Renklendir
+                  </span>
+                  <span className="block text-[0.64rem] font-semibold text-ink-500">
+                    Allah ve Rab kelimeleri ile durak işaretlerini kırmızı göster
+                  </span>
+                </span>
+              </span>
+              <span
+                className={`relative h-5 w-9 shrink-0 rounded-full transition ${
+                  settings.colorLafzatullah ? 'bg-emerald-deep' : 'bg-ink-500/30'
+                }`}
+                aria-hidden="true"
+              >
+                <span
+                  className={`absolute top-0.5 h-4 w-4 rounded-full bg-[#fffdf8] shadow transition ${
+                    settings.colorLafzatullah ? 'left-[1.15rem]' : 'left-0.5'
                   }`}
                 />
               </span>

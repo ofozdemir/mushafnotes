@@ -3,6 +3,7 @@ import { Fragment, useLayoutEffect, useRef, type CSSProperties } from 'react'
 import { basmalaLine } from '../lib/arabic'
 import type { MushafToken, QuranMeta, QuranPageData, SurahMeta } from '../lib/quran'
 import { useVerseTap } from '../lib/useVerseTap'
+import { ArabicText } from './ArabicText'
 import { AyahRose } from './Ornaments'
 
 interface MushafLinesProps {
@@ -11,6 +12,7 @@ interface MushafLinesProps {
   activeVerseKey?: string
   playingVerseKey?: string
   bookmarkedVerseKeys?: ReadonlySet<string>
+  colorLafzatullah?: boolean
   onVerseSelect?: (verseKey: string) => void
 }
 
@@ -95,6 +97,7 @@ function TokenSpan({
   active,
   playing,
   bookmarked,
+  colorLafzatullah,
   onSelect,
 }: {
   token: MushafToken
@@ -105,6 +108,7 @@ function TokenSpan({
   active: boolean
   playing: boolean
   bookmarked: boolean
+  colorLafzatullah: boolean
   onSelect?: () => void
 }) {
   const verseNo = Number(token.k.split(':')[1])
@@ -137,7 +141,7 @@ function TokenSpan({
           )}
         </span>
       ) : (
-        (token.t ?? '')
+        <ArabicText text={token.t ?? ''} colorize={colorLafzatullah} />
       )}
     </span>
   )
@@ -149,6 +153,7 @@ export function MushafLines({
   activeVerseKey,
   playingVerseKey,
   bookmarkedVerseKeys,
+  colorLafzatullah = true,
   onVerseSelect,
 }: MushafLinesProps) {
   const lines = page.l ?? []
@@ -320,6 +325,7 @@ export function MushafLines({
                           active={activeVerseKey === token.k}
                           playing={playingVerseKey === token.k}
                           bookmarked={bookmarkedVerseKeys?.has(token.k) ?? false}
+                          colorLafzatullah={colorLafzatullah}
                           onSelect={
                             onVerseSelect ? () => onVerseSelect(token.k) : undefined
                           }

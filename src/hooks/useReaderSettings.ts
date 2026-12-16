@@ -14,6 +14,7 @@ export interface ReaderSettings {
   theme: ThemePreference
   followEnabled: boolean
   wakeLockEnabled: boolean
+  colorLafzatullah: boolean
 }
 
 const DEFAULT_SETTINGS: ReaderSettings = {
@@ -24,6 +25,7 @@ const DEFAULT_SETTINGS: ReaderSettings = {
   theme: 'light',
   followEnabled: true,
   wakeLockEnabled: true,
+  colorLafzatullah: true,
 }
 
 const SETTINGS_KEY = 'reader'
@@ -41,6 +43,7 @@ function normalize(value: unknown): ReaderSettings {
     theme,
     followEnabled: candidate.followEnabled !== false,
     wakeLockEnabled: candidate.wakeLockEnabled !== false,
+    colorLafzatullah: candidate.colorLafzatullah !== false,
   }
 }
 
