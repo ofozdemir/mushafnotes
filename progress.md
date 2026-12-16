@@ -32,6 +32,7 @@
 | Faz 23 | Donanım entegrasyonları: Ekran açık tutma, Media Session ve kıble pusulası | Tamamlandı |
 | Faz 24 | Cihazlar arası okuma devamlılığı ve "Okumaya Devam Et" bildirimi | Tamamlandı |
 | Faz 26 | Yerel namaz vakitleri: AlAdhan API · Diyanet method=13, IndexedDB önbelleği ve canlı geri sayım | Tamamlandı |
+| Faz 27 | Kıble Pusulası izin akışı ve cihazlar arası "Devam Et" bildirimi düzeltmesi | Tamamlandı |
 
 ## Mimari Kararlar
 
@@ -99,6 +100,8 @@
 - **Drive `lastRead` kontrolü ve “Okumaya Devam Et” bildirimi (Faz 24):** `syncEngine.ts` içindeki `checkRemoteLastRead()` uygulama açılışında, `visibilitychange` (sekme görünür olduğunda) ve `window.focus` olaylarında Drive yedeğini arka planda sessizce okuyup uzak `lastRead` kaydını yayınlar; normal eşitleme de indirilen uzak kaydı bildirir. `mergeBackups` Drive dosyasında en yeni `lastRead`’i korur, ancak `applyMergedBackup` uzak konumu yerel `lastRead`/`readingProgress` üzerine yazmaz; böylece Faz 5’teki zorla sayfa yönlendirmesi kaldırılmıştır. `ContinueReadingBanner` yalnızca kayıt farklı `deviceId`’ye aitse, `remote.updatedAt > local.updatedAt` ise ve mevcut sayfa/ayetten farklıysa üst-orta bölümde zarif, kapatılabilir kart gösterir (`Diğer cihazda kaldığınız yer: Kıyâmet 75:1 (Sayfa 577)`). **Devam Et** hedef sayfa ve ayete kaydırıp vurgular, yerel `lastRead` bilgisini cihaz kimliğiyle ve saat kaymasına karşı `max(now, remote.updatedAt + 1)` zaman damgasıyla günceller; `×` bildirimi kapatır ve bu `updatedAt` damgasını reddedildi olarak işaretleyerek aynı önerinin tekrar gösterilmesini engeller.
 - **Yerel namaz vakitleri veri katmanı (Faz 26):** `src/prayer/prayerTimes.ts` AlAdhan REST API `GET https://api.aladhan.com/v1/calendar/{YYYY}/{MM}?latitude={lat}&longitude={lon}&method=13` (Diyanet usulü) isteğiyle aylık vakitleri ve Hicri tarih bilgisini çeker; yanıt `Fajr/Imsak`, `Sunrise`, `Dhuhr`, `Asr`, `Maghrib`, `Isha` alanlarından `İmsak, Güneş, Öğle, İkindi, Akşam, Yatsı` olarak normalize edilir. Dexie v5 şemasına eklenen `prayerTimes` (`&key, updatedAt`) tablosu `${YYYY-MM}:${lat}:${lon}` anahtarıyla ay bazlı önbellek tutar; aynı ay içinde kayıtlı konumla açılış doğrudan IndexedDB'den okunur ve API'ye istek atılmaz. `navigator.geolocation.getCurrentPosition` `enableHighAccuracy: false` ile çağrılır; BigDataCloud `reverse-geocode-client` (`localityLanguage=tr`) uç noktasından ilçe/şehir adı çıkarılır ve konum `localStorage` (`mushafnotes.prayerLocation`) içinde saklanır. GPS izni verilmezse 81 Türkiye ili + dünya şehirlerinden oluşan manuel seçim listesi kullanılabilir; aktif vakit, sıradaki vakit, Türkiye saat dilimi farkındalıklı zaman damgaları, Hicri tarih etiketi ve canlı geri sayım hesaplanır.
 - **Namaz vakitleri arayüzü (Faz 26):** `PrayerTimesProvider` tüm okuyucuyu sarmalar; saniyelik geri sayım yalnızca `PrayerTimeIndicator` ve `PrayerTimesModal` tüketicilerini yeniler. Üst barda sade kapsül `İkindi · 01:24` biçiminde sıradaki vakit ve kalan süreyi gösterir (mobilde ve kompakt yatayda yalnızca ikon, `reader-prayer-chip`), tıklanınca `Namaz Vakitleri` modalı açılır. Modalda seçili konum adı, Hicri tarih, yeşil öne çıkan sıradaki vakit/kalan süre kartı, altı vaktin listesi (aktif vakit vurgusu ve `Aktif`/`Sıradaki` rozetleri), canlı `SS:DD:SS` geri sayımı, `Konumumu Kullan` düğmesi, gruplu şehir seçimi ve tek tıkla `Kıble Pusulası` geçiş düğmesi bulunur. Ayarlar ve Fihrist/katalogdaki Kıble satırına da komşu `Namaz Vakitleri` kısayolu eklendi.
+- **Kıble Pusulası izin akışı (Faz 27):** `QiblaCompass` açılışta `navigator.geolocation` isteğini otomatik çağırmaz; konum izni henüz verilmediyse ortada belirgin **“Konum ve Pusula İzni Ver”** düğmesi gösterir. Tek tıklamada (`onClick` senkron çağrı zinciri) önce `getCurrentPosition({ enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 })`, ardından `DeviceOrientationEvent.requestPermission` mevcutsa iOS yön sensörü izin isteği çağrılır. Konum izni kalıcı engellendiğinde (`err.code === 1`) modalın altında Türkiye (81 il) / Dünya şehirlerini içeren **Türkiye / Dünya Şehir Seçici** açılır; seçilen şehrin koordinatlarıyla Kıble açısı, yön tarifi ve mesafe hesaplanır.
+- **Cihazlar arası “Okumaya Devam Et” sağlamlaştırması (Faz 27):** `lastRead.updatedAt` yalnızca kullanıcı oturumda aktif olarak sayfa/ayet değiştirdiğinde yazılır; ilk açılışta `userNavigatedRef`/`progressDirtyRef` ve Mushaf sayfa verisi eşleşmesi korunarak mevcut açık sayfanın `Date.now()` ile ezilmesi engellenir. `ScrollReader` programatik ilk kaydırma/smooth scroll olaylarını kullanıcı niyeti algısıyla ayırarak başlangıç `updatedAt` değerini korur. Drive `lastRead` kontrolü uygulama açılışı, `visibilitychange` ve 30 saniyelik hafif zamanlayıcıyla sürer; farklı `deviceId`, farklı sayfa veya ayet ve `×` ile reddedilmemiş `updatedAt` koşulunda `ContinueReadingBanner` gösterilir. Bulut panelindeki **“Şimdi Eşitle”** düğmesi eşitleme sonrası Drive’daki diğer cihaz konumunu da kontrol edip farklıysa bildirimi tetikler.
 
 ## Tamamlanan Modüller
 
@@ -165,6 +168,22 @@
 - [x] Faz 24: Açılış, `focus` ve `visibilitychange` tetiklemeli sessiz Drive `lastRead` kontrolü; zorla yönlendirme yerine kapatılabilir “Okumaya Devam Et” bildirim kartı, **Devam Et** navigasyon/vurgulama ve `×` reddetme kalıcılığı
 - [x] Faz 26: AlAdhan API `method=13` (Diyanet) aylık takvim ve Hicri tarih çekimi, Dexie v5 `prayerTimes` ay bazlı IndexedDB önbelleği, `enableHighAccuracy: false` geolocation + BigDataCloud ters coğrafi kodlama ve Türkiye/dünya şehirleriyle manuel seçim
 - [x] Faz 26: Üst bar vakit göstergesi (`reader-prayer-chip`), konum/Hicri tarih/altı vakit/aktif vurgu/canlı geri sayım içeren `Namaz Vakitleri` modalı, tek tık Kıble Pusulası geçişi ve Ayarlar/Fihrist kısayolları
+- [x] Faz 27: Kıble Pusulası'nda otomatik konum isteğinin kaldırılıp tıklama tetiklemeli “Konum ve Pusula İzni Ver” akışına geçirilmesi; aynı `onClick` içinde geolocation + iOS `DeviceOrientationEvent.requestPermission` çağrısı ve `err.code === 1` için Türkiye/Dünya şehir seçici
+- [x] Faz 27: İlk açılışta ve akış modunda `lastRead.updatedAt` ezilmesinin engellenmesi, 30 saniyelik Drive `lastRead` kontrolü ve Bulut panelinde “Şimdi Eşitle” ile diğer cihaz konumunun taranıp `ContinueReadingBanner` tetiklenmesi
+
+## Doğrulama (Faz 27)
+
+- `npm run check` (oxlint + `tsc -b` + `vite build`): başarılı; 32 PWA ön-önbellek girdisi. Mevcut 8 `react(set-state-in-effect)` uyarısı korunuyor; yeni uyarı/hata yoktur.
+- Playwright + Chrome (390×844 mobil bağlam; sahte geolocation ve `DeviceOrientationEvent.requestPermission`):
+  - Kıble Pusulası açıldığında konum isteği otomatik tetiklenmedi; “Konum ve Pusula İzni Ver” düğmesi görünürdü. Tıklamada çağrı sırası `geolocation → orientation` oldu ve seçenekler `enableHighAccuracy: false`, `timeout: 10000`, `maximumAge: 300000` gönderildi. İstanbul koordinatlarıyla `152°`, `güneydoğu` ve ~`2.405 km` gösterildi.
+  - İzin reddi (`code: 1`) senaryosunda hata mesajıyla birlikte 99 seçenekli (81 Türkiye + dünya + başlangıç) “Kıble için il veya şehir seç” dropdown’ı açıldı; `İstanbul` seçilince `152°`, `Konum: İstanbul` ve yığın taşması olmadan sonuç görüntülendi. Konsol ve sayfa hatası yok.
+- Yerel `lastRead` testi (Playwright + Chrome 1440×900):
+  - IndexedDB’ye `page: 37`, `updatedAt: 1700000000000` kaydı yazılıp `/oku` açıldığında 1,5 sn sonra dahi `updatedAt` değişmedi; `ArrowLeft` ile 38. sayfaya geçilince `updatedAt` arttı.
+  - Akış modu ayarında `Kıyâmet 75:1` / `updatedAt: 1650000000000` kaydıyla `/oku` açıldığında programatik kaydırma sonrası `/sure/75` adresinde `updatedAt` korundu.
+- Sahte Google OAuth oturumu ve Drive API yanıtlarıyla (Playwright + Chrome 1440×900):
+  - Cihaz B açılışında Drive’daki cihaz A kaydı (`Kıyâmet 75:1`, sayfa 577) için “Diğer cihazda kaldığınız yer: Kıyâmet 75:1 (Sayfa 577)” bildirimi çıktı; yerel `lastRead.updatedAt` ve `deviceId` değeri korundu. `×` ile kapatınca reddedilen `updatedAt` `localStorage`’a yazıldı ve bildirim kalktı.
+  - Uzak kayıt `Nisâ 4:10` / sayfa 100 olarak değiştirilip 30 saniyelik zamanlayıcı hızlandırılarak beklendiğinde bildirim otomatik yeniden göründü.
+  - Ayarlar > Google Drive Yedeği panelindeki “Şimdi Eşitle” tıklaması, uzak kayıt cihaz A’da `Kıyâmet 75:1` olarak değiştirildiğinde eşitleme sonrası `ContinueReadingBanner`’ı tetikledi. Tüm senaryolarda konsol ve sayfa hatası yok.
 
 ## Doğrulama (Faz 26)
 
@@ -450,6 +469,19 @@
 - Üretim bağımlılıkları `npm audit --omit=dev`: 0 güvenlik açığı. (Geliştirme bağımlılığı `vite-plugin-pwa > workbox-build > glob/minimatch` zincirinde 4 orta seviye uyarı; üretim çıktısını etkilemez, zorlayıcı sürüm düşürmesi yapılmadı.)
 
 ## Commit Geçmişi
+
+### 2026-12-16 — Faz 27 tamamlandı
+
+`git log --oneline` (Faz 27 özellik commit'i sonrası):
+
+```text
+fca018e fix: gate qibla permissions and harden cross-device continue reading
+964fd25 feat: add local prayer times with Diyanet method and live countdown
+b6b6f5b feat: add cross-device lastRead continuation banner
+```
+
+- **fca018e** — Kıble Pusulası'nda otomatik `useEffect` konum isteğinin kaldırılması, “Konum ve Pusula İzni Ver” `onClick` akışında geolocation + iOS `requestPermission` çağrısı ve izin reddinde Türkiye/Dünya şehir seçici; `lastRead.updatedAt` yalnızca kullanıcı kaynaklı sayfa/ayet değişimlerinde güncellenecek ve `ScrollReader` programatik kaydırmaları yok sayacak şekilde sıkılaştırılması; 30 saniyelik Drive `lastRead` kontrolü ve bulut panelinde “Şimdi Eşitle” sonrası uzak konum kontrolü.
+- Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
 
 ### 2026-12-15 — Faz 14 & 15 tamamlandı
 
