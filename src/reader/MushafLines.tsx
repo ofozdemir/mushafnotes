@@ -1,5 +1,5 @@
 import { Bookmark } from 'lucide-react'
-import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { Fragment, useLayoutEffect, useRef, type CSSProperties } from 'react'
 import { basmalaLine } from '../lib/arabic'
 import type { MushafToken, QuranMeta, QuranPageData, SurahMeta } from '../lib/quran'
 import { useVerseTap } from '../lib/useVerseTap'
@@ -155,7 +155,6 @@ export function MushafLines({
   const special = page.p === 1 || page.p === 2
   const rowCount = special ? 8 : 15
   const gridRef = useRef<HTMLDivElement>(null)
-  const [centeredLines, setCenteredLines] = useState<ReadonlySet<number>>(() => new Set())
   const surahMap = new Map(meta.surahs.map((surah) => [surah.number, surah]))
 
   useLayoutEffect(() => {
@@ -172,37 +171,14 @@ export function MushafLines({
       const lineElements = Array.from(
         grid.querySelectorAll<HTMLElement>('.mushaf-line-text'),
       )
-      const currentFit = Number(grid.style.getPropertyValue('--mushaf-fit')) || 1
       let maxNatural = 0
       let available = 0
-      const metrics: Array<{
-        line: HTMLElement
-        natural: number
-        width: number
-        surahEnd: boolean
-      }> = []
       for (const line of lineElements) {
         const inner = line.firstElementChild as HTMLElement | null
         if (!inner) continue
-        const tokens = Array.from(
-          inner.querySelectorAll<HTMLElement>('.mushaf-token'),
-        )
-        if (tokens.length === 0) continue
         const width = line.clientWidth
         if (width > 0) available = width
-        const gap = Number.parseFloat(getComputedStyle(inner).columnGap) || 0
-        let naturalCurrent = gap * Math.max(0, tokens.length - 1)
-        for (const token of tokens) {
-          naturalCurrent += token.getBoundingClientRect().width
-        }
-        const natural = naturalCurrent / currentFit
-        maxNatural = Math.max(maxNatural, natural)
-        metrics.push({
-          line,
-          natural,
-          width: width || availableWidth,
-          surahEnd: line.dataset.surahEnd === 'true',
-        })
+        maxNatural = Math.max(maxNatural, inner.offsetWidth)
       }
       const fit =
         maxNatural > 0 && available > 0 && maxNatural > available
@@ -212,28 +188,6 @@ export function MushafLines({
       if (grid.style.getPropertyValue('--mushaf-fit') !== next) {
         grid.style.setProperty('--mushaf-fit', next)
       }
-      const nextCentered = new Set<number>()
-      if (!special) {
-        for (const item of metrics) {
-          if (!item.surahEnd) continue
-          if (item.natural * fit < item.width * 0.65) {
-            nextCentered.add(Number(item.line.dataset.lineIndex))
-          }
-        }
-      }
-      setCenteredLines((previous) => {
-        if (previous.size === nextCentered.size) {
-          let same = true
-          for (const value of nextCentered) {
-            if (!previous.has(value)) {
-              same = false
-              break
-            }
-          }
-          if (same) return previous
-        }
-        return nextCentered
-      })
     }
 
     const scheduleFit = () => {
@@ -329,19 +283,12 @@ export function MushafLines({
 
         const tokens = lines[lineIndex] ?? []
         const lineMarks = marks.get(lineIndex)
-        const endsSurah = tokens.some((token) => {
-          if (!token.e) return false
-          const [surahNo, ayahNo] = token.k.split(':').map(Number)
-          const surah = surahMap.get(surahNo)
-          return surah !== undefined && ayahNo === surah.versesCount
-        })
-        const centered = special || centeredLines.has(lineIndex)
         return (
           <div
             key={`line-${lineIndex}`}
             data-mushaf-line={lineIndex + 1}
             style={{ gridRow: lineIndex + 1 }}
-            className="mushaf-line relative flex min-h-0 w-full items-center"
+            className="mushaf-line relative flex min-h-0 items-center"
           >
             {lineMarks && (
               <span className="absolute -left-3 top-1/2 z-10 hidden -translate-y-1/2 flex-col gap-0.5 sm:flex">
@@ -356,27 +303,14 @@ export function MushafLines({
               </span>
             )}
             {tokens.length > 0 && (
-              <p
-                data-line-index={lineIndex}
-                data-surah-end={endsSurah ? 'true' : undefined}
-                className={`mushaf-line-text flex w-full items-center ${
-                  centered ? 'justify-center' : 'justify-between'
-                } text-ink-950 dark:text-[#f5f0e6]`}
-                dir="rtl"
-                lang="ar"
-              >
-                <span
-                  className={`mushaf-line-inner flex w-full items-center ${
-                    centered
-                      ? 'justify-center gap-[0.3em]'
-                      : 'justify-between gap-[0.14em]'
-                  }`}
-                >
+              <p className="mushaf-line-text w-full text-ink-950 dark:text-[#f5f0e6]" dir="rtl" lang="ar">
+                <span className="mushaf-line-inner">
                   {tokens.map((token, tokenIndex) => {
                     const firstInVerse = !seenVerse.has(token.k)
                     seenVerse.add(token.k)
                     return (
                       <Fragment key={`${lineIndex}-${tokenIndex}`}>
+                        {tokenIndex > 0 ? ' ' : null}
                         <TokenSpan
                           token={token}
                           pageNo={page.p}
