@@ -34,6 +34,7 @@
 | Faz 26 | Yerel namaz vakitleri: AlAdhan API · Diyanet method=13, IndexedDB önbelleği ve canlı geri sayım | Tamamlandı |
 | Faz 27 | Kıble Pusulası izin akışı ve cihazlar arası "Devam Et" bildirimi düzeltmesi | Tamamlandı |
 | Faz 28 | Arayüz sadeleştirme, yer imi işaretleri ve namaz vakti düzenlemeleri | Tamamlandı |
+| Faz 29 | Yer imi otomatik isimlendirme ve Fihrist'te satır içi yeniden adlandırma | Tamamlandı |
 
 ## Mimari Kararlar
 
@@ -773,3 +774,17 @@ b4f939a docs: record phase 21 progress and verification
 ### 2026-12-16 — Mobil katalog butonu etiketi
 
 - Mobil alt kontrol barındaki (dikey ve yatay görünüm) `Katalog` buton etiketi `Fihrist` olarak değiştirildi (`src/reader/MobileBottomBar.tsx`).
+
+### 2026-12-16 — Faz 29 tamamlandı
+
+`git log --oneline` (Faz 29 özellik commit'i sonrası):
+
+```text
+90a0dae feat: auto-name note bookmarks and allow inline bookmark rename
+a80def4 docs: record phase 28 progress and verification
+0cec71c fix: refine verse bookmarks, prayer UI and mobile notebook
+cd6b5d9 fix: allow self geolocation and sensors in permissions policy
+```
+
+- **90a0dae** — Defter satır numarasından yer imi ekleme tek dokunuşta ve isim penceresi açmadan sürer; `createLineBookmarkName` (`src/notebook/formatting.ts`) satır metnindeki satır içi markdown işaretlerini ve baş/son boşlukları temizleyip en fazla 60 karakterlik otomatik ad üretir, boş satırda `Sayfa {page} · Satır {line}` varsayılanına düşer. Fihrist'teki **Yer İmi** sekmesinde tüm ayet ve defter satırı yer imlerine kalem ikonlu düzenleme düğmesi eklendi; tıklanınca mevcut ad seçili satır içi metin kutusu açılır, `Enter` veya onay ikonu `updateBookmark` ile adı IndexedDB'ye kaydedip Google Drive senkronizasyonuna yansıtır, `Escape` veya iptal ikonu değişikliği geri alır. README güncellendi; `npm run check` (oxlint + tsc + vite build) başarılı.
+- Bu güncelleme ayrı bir `docs:` commit'i ile kaydedilir ve ardından `origin/main` dalına push edilir.
