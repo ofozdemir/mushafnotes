@@ -2,10 +2,8 @@ import {
   BookOpen,
   Bookmark,
   Check,
-  Compass,
   FileText,
   Layers,
-  MoonStar,
   Pencil,
   Search,
   Trash2,
@@ -30,8 +28,6 @@ interface CatalogSidebarProps {
   onOpenBookmark: (bookmark: BookmarkRecord) => void
   onRenameBookmark: (id: number, name: string) => void
   onDeleteBookmark: (id: number) => void
-  onOpenQibla: () => void
-  onOpenPrayerTimes: () => void
 }
 
 const tabs: Array<{ id: CatalogTab; label: string; icon: typeof BookOpen }> = [
@@ -54,8 +50,6 @@ export function CatalogSidebar({
   onOpenBookmark,
   onRenameBookmark,
   onDeleteBookmark,
-  onOpenQibla,
-  onOpenPrayerTimes,
 }: CatalogSidebarProps) {
   const [tab, setTab] = useState<CatalogTab>('surahs')
   const [query, setQuery] = useState('')
@@ -192,27 +186,6 @@ export function CatalogSidebar({
             className="w-full bg-transparent text-sm text-ink-900 outline-none placeholder:text-ink-500/70"
           />
         </label>
-
-        <div className="mt-2 grid grid-cols-2 gap-1.5">
-          <button
-            type="button"
-            onClick={onOpenPrayerTimes}
-            title="Namaz Vakitleri"
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-gold-400/30 bg-parchment-50 px-2 py-2 text-[0.68rem] font-bold text-ink-900 transition hover:border-gold-400 hover:text-emerald-deep"
-          >
-            <MoonStar className="h-3.5 w-3.5 shrink-0 text-gold-600" aria-hidden="true" />
-            Namaz Vakitleri
-          </button>
-          <button
-            type="button"
-            onClick={onOpenQibla}
-            title="Kıble Pusulası · Kâbe yönü"
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-gold-400/30 bg-parchment-50 px-2 py-2 text-[0.68rem] font-bold text-ink-900 transition hover:border-gold-400 hover:text-emerald-deep"
-          >
-            <Compass className="h-3.5 w-3.5 shrink-0 text-gold-600" aria-hidden="true" />
-            Kıble Pusulası
-          </button>
-        </div>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-2.5 py-3" role="tabpanel">

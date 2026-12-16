@@ -1,5 +1,5 @@
-import { MoonStar } from 'lucide-react'
 import { formatCountdownCompact } from './prayerTimes'
+import { MosqueDomeMinaretIcon } from './MosqueDomeMinaretIcon'
 import { usePrayerTimes } from './prayerTimesContext'
 
 interface PrayerTimeIndicatorProps {
@@ -33,7 +33,7 @@ export function PrayerTimeIndicator({ open, onOpen }: PrayerTimeIndicatorProps) 
           : 'border-emerald-deep/12 bg-cream/80 text-ink-700 hover:border-gold-400 hover:text-emerald-deep'
       }`}
     >
-      <MoonStar className="h-3.5 w-3.5 shrink-0 text-gold-600" aria-hidden="true" />
+      <MosqueDomeMinaretIcon className="h-3.5 w-3.5 shrink-0 text-gold-600" />
       <span className="reader-prayer-label hidden whitespace-nowrap text-[0.66rem] font-bold tabular-nums landscape:inline sm:inline">
         {label}
       </span>

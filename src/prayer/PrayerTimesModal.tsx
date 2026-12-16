@@ -3,11 +3,11 @@ import {
   LoaderCircle,
   LocateFixed,
   MapPin,
-  MoonStar,
   RotateCw,
   X,
 } from 'lucide-react'
 import { useEffect } from 'react'
+import { MosqueDomeMinaretIcon } from './MosqueDomeMinaretIcon'
 import {
   PRAYER_CITIES,
   formatCountdownLong,
@@ -69,7 +69,7 @@ export function PrayerTimesModal({ onClose, onOpenQibla }: PrayerTimesModalProps
         <div className="flex items-center justify-between gap-2 border-b border-gold-400/25 bg-gradient-to-l from-emerald-soft/50 to-transparent px-4 py-3">
           <div className="flex items-center gap-2.5">
             <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-soft text-emerald-deep">
-              <MoonStar className="h-4 w-4" aria-hidden="true" />
+              <MosqueDomeMinaretIcon className="h-4 w-4" />
             </span>
             <div>
               <h2 id="prayer-times-title" className="font-display text-lg font-semibold text-ink-950">

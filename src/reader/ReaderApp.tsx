@@ -971,13 +971,6 @@ export function ReaderApp() {
     setPrayerOpen(false)
     setCloudOpen(true)
   }, [])
-  const handleOpenQibla = useCallback(() => {
-    setSettingsOpen(false)
-    setCloudOpen(false)
-    setPrayerOpen(false)
-    setMobileCatalogOpen(false)
-    setQiblaOpen(true)
-  }, [])
   const handleCloseQibla = useCallback(() => setQiblaOpen(false), [])
   const handleOpenPrayerTimes = useCallback(() => {
     setSettingsOpen(false)
@@ -1066,8 +1059,6 @@ export function ReaderApp() {
     onOpenBookmark: handleOpenBookmark,
     onRenameBookmark: handleRenameBookmark,
     onDeleteBookmark: handleDeleteBookmark,
-    onOpenQibla: handleOpenQibla,
-    onOpenPrayerTimes: handleOpenPrayerTimes,
   }
 
   const bookmarkedVerseKeys = new Set(
