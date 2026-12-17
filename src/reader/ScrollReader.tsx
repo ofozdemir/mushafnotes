@@ -4,6 +4,15 @@ import { loadSurah } from '../lib/quran'
 import { ErrorBlock, HizbMark, JuzMark, LoadingBlock, PageDivider, SurahBanner } from './Ornaments'
 import { VerseView } from './VerseView'
 
+function normalizeMealText(text: string) {
+  return text.trim().replace(/\s+/g, ' ')
+}
+
+interface MealGroup {
+  start: Verse
+  end: Verse
+}
+
 interface ScrollReaderProps {
   meta: QuranMeta
   showMeal: boolean
@@ -294,6 +303,28 @@ export function ScrollReader({
       firstVerse?.p !== undefined &&
       previousSurahLast.p !== firstVerse.p
 
+    // Ardışık ayetlerde birebir aynı meal metnini tek blokta grupla; veri korunur,
+    // yalnızca akış görünümünde tekrar eden meal satırları gizlenir.
+    const mealGroups = new Map<string, MealGroup>()
+    for (let start = 0; start < surah.verses.length; ) {
+      let end = start
+      const normalized = normalizeMealText(surah.verses[start].tr)
+      while (
+        normalized &&
+        end + 1 < surah.verses.length &&
+        normalizeMealText(surah.verses[end + 1].tr) === normalized
+      ) {
+        end += 1
+      }
+      for (let index = start; index <= end; index += 1) {
+        mealGroups.set(surah.verses[index].k, {
+          start: surah.verses[start],
+          end: surah.verses[end],
+        })
+      }
+      start = end + 1
+    }
+
     return (
       <section
         key={`surah-${surah.number}`}
@@ -313,6 +344,12 @@ export function ScrollReader({
               previousVerse.p !== undefined &&
               verse.p !== undefined &&
               previousVerse.p !== verse.p
+            const mealGroup = mealGroups.get(verse.k)
+            const showGroupedMeal = showMeal && mealGroup?.end.k === verse.k
+            const mealLabel =
+              mealGroup && mealGroup.start.k !== mealGroup.end.k
+                ? `${verse.s}:${mealGroup.start.a}–${verse.a}`
+                : undefined
             return (
               <div key={verse.k}>
                 {pageBreak && index > 0 && <PageDivider page={verse.p!} />}
@@ -320,7 +357,8 @@ export function ScrollReader({
                 {startsHizb && !startsJuz && <HizbMark number={verse.h} juz={verse.j} />}
                 <VerseView
                   verse={verse}
-                  showMeal={showMeal}
+                  showMeal={showGroupedMeal}
+                  mealLabel={mealLabel}
                   active={activeVerseKey === verse.k || highlightKey === verse.k}
                   playing={playingVerseKey === verse.k}
                   bookmarked={bookmarkedVerseKeys?.has(verse.k) ?? false}

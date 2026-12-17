@@ -48,6 +48,7 @@ interface MediaSessionActions {
   togglePlay: () => void
   previous: () => void
   next: () => void
+  stop: () => void
 }
 
 export function useQuranAudio({
@@ -82,7 +83,67 @@ export function useQuranAudio({
     togglePlay: () => undefined,
     previous: () => undefined,
     next: () => undefined,
+    stop: () => undefined,
   })
+
+  // Kilit ekranı/bildirim merkezindeki hayalet oynatıcıyı tamamen kaldır.
+  const clearMediaSession = useCallback(() => {
+    const audio = audioRef.current
+    if (audio) {
+      audio.pause()
+      audio.removeAttribute('src')
+      audio.load()
+    }
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return
+    const session = navigator.mediaSession
+    session.playbackState = 'none'
+    session.metadata = null
+    const actions: MediaSessionAction[] = [
+      'play',
+      'pause',
+      'previoustrack',
+      'nexttrack',
+      'stop',
+    ]
+    for (const action of actions) {
+      try {
+        session.setActionHandler(action, null)
+      } catch {
+        // Tarayıcı bu aksiyonu desteklemiyorsa sessizce atla.
+      }
+    }
+  }, [])
+
+  const installMediaSessionHandlers = useCallback(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return
+    const session = navigator.mediaSession
+    const setHandler = (
+      action: MediaSessionAction,
+      handler: MediaSessionActionHandler | null,
+    ) => {
+      try {
+        session.setActionHandler(action, handler)
+      } catch {
+        // Tarayıcı bu aksiyonu desteklemiyorsa sessizce atla.
+      }
+    }
+
+    setHandler('play', () => {
+      if (!isPlayingRef.current) mediaActionsRef.current.togglePlay()
+    })
+    setHandler('pause', () => {
+      if (isPlayingRef.current) mediaActionsRef.current.togglePlay()
+    })
+    setHandler('previoustrack', () => {
+      mediaActionsRef.current.previous()
+    })
+    setHandler('nexttrack', () => {
+      mediaActionsRef.current.next()
+    })
+    setHandler('stop', () => {
+      mediaActionsRef.current.stop()
+    })
+  }, [])
 
   useEffect(() => {
     reciterRef.current = reciterId
@@ -156,6 +217,7 @@ export function useQuranAudio({
       setError(null)
       setIsLoading(autoplay)
       if (autoplay) {
+        installMediaSessionHandlers()
         audio.pause()
         isPlayingRef.current = false
         setIsPlaying(false)
@@ -202,7 +264,7 @@ export function useQuranAudio({
         reportFailure(failure)
       }
     },
-    [assignSource, reportFailure, resolveSource],
+    [assignSource, installMediaSessionHandlers, reportFailure, resolveSource],
   )
 
   const loadAndPlay = useCallback(
@@ -281,13 +343,11 @@ export function useQuranAudio({
       audio.removeEventListener('error', onError)
       requestRef.current += 1
       releaseBlobUrl()
-      audio.pause()
-      audio.removeAttribute('src')
-      audio.load()
+      clearMediaSession()
       audioRef.current = null
       isPlayingRef.current = false
     }
-  }, [handleEnded, releaseBlobUrl])
+  }, [clearMediaSession, handleEnded, releaseBlobUrl])
 
   useEffect(() => {
     const onOnline = () => {
@@ -395,12 +455,7 @@ export function useQuranAudio({
 
   const reset = useCallback(() => {
     requestRef.current += 1
-    const audio = audioRef.current
-    if (audio) {
-      audio.pause()
-      audio.removeAttribute('src')
-      audio.load()
-    }
+    clearMediaSession()
     releaseBlobUrl()
     currentVerseRef.current = undefined
     isPlayingRef.current = false
@@ -410,49 +465,28 @@ export function useQuranAudio({
     setCurrentTime(0)
     setDuration(0)
     setError(null)
-  }, [releaseBlobUrl])
+  }, [clearMediaSession, releaseBlobUrl])
 
   // Media Session: kilit ekranı kontrollerini mevcut player aksiyonlarına bağla.
   useEffect(() => {
-    mediaActionsRef.current = { togglePlay, previous, next }
-  }, [togglePlay, previous, next])
+    mediaActionsRef.current = { togglePlay, previous, next, stop: reset }
+  }, [togglePlay, previous, next, reset])
 
   useEffect(() => {
-    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return
-    const session = navigator.mediaSession
-    const setHandler = (
-      action: MediaSessionAction,
-      handler: MediaSessionActionHandler | null,
-    ) => {
-      try {
-        session.setActionHandler(action, handler)
-      } catch {
-        // Tarayıcı bu aksiyonu desteklemiyorsa sessizce atla.
-      }
-    }
-
-    setHandler('play', () => {
-      if (!isPlayingRef.current) mediaActionsRef.current.togglePlay()
-    })
-    setHandler('pause', () => {
-      if (isPlayingRef.current) mediaActionsRef.current.togglePlay()
-    })
-    setHandler('previoustrack', () => {
-      mediaActionsRef.current.previous()
-    })
-    setHandler('nexttrack', () => {
-      mediaActionsRef.current.next()
-    })
-
+    installMediaSessionHandlers()
     return () => {
-      setHandler('play', null)
-      setHandler('pause', null)
-      setHandler('previoustrack', null)
-      setHandler('nexttrack', null)
-      session.metadata = null
-      session.playbackState = 'none'
+      clearMediaSession()
     }
-  }, [])
+  }, [clearMediaSession, installMediaSessionHandlers])
+
+  useEffect(() => {
+    const onPageHide = () => {
+      const audio = audioRef.current
+      if (!audio || audio.paused) clearMediaSession()
+    }
+    window.addEventListener('pagehide', onPageHide)
+    return () => window.removeEventListener('pagehide', onPageHide)
+  }, [clearMediaSession])
 
   useEffect(() => {
     if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return

@@ -7,6 +7,7 @@ import { AyahRose } from './Ornaments'
 interface VerseViewProps {
   verse: Verse
   showMeal: boolean
+  mealLabel?: string
   active?: boolean
   playing?: boolean
   bookmarked?: boolean
@@ -17,6 +18,7 @@ interface VerseViewProps {
 export function VerseView({
   verse,
   showMeal,
+  mealLabel,
   active = false,
   playing = false,
   bookmarked = false,
@@ -62,7 +64,7 @@ export function VerseView({
       {showMeal && (
         <p className="mt-1.5 border-r-2 border-gold-400/45 pr-3 text-right text-[0.86rem] leading-7 text-ink-700 sm:text-[0.92rem] sm:leading-7">
           <span className="mr-2 inline-block rounded-md bg-emerald-soft/70 px-1.5 py-0.5 align-middle text-[0.62rem] font-extrabold tracking-wide text-emerald-deep">
-            {verse.s}:{verse.a}
+            {mealLabel ?? `${verse.s}:${verse.a}`}
           </span>
           {bookmarked && (
             <Bookmark
